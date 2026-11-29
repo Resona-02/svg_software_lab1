@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Lab1 Phase 2：插件式 SVG CLI、VSCode 文件标记与大纲、DSH 会话工具",
+  "description": "Lab1 Phase 2\uff1a\u63d2\u4ef6\u5f0f SVG CLI\u3001VSCode \u6587\u4ef6\u6807\u8bb0\u4e0e\u5927\u7eb2\u3001DSH \u4f1a\u8bdd\u5de5\u5177",
   "engines": {
     "node": ">=22.12"
   },
@@ -15,10 +15,10 @@
     "verify": "node scripts/verify-phase2.mjs",
     "verify:extensions": "node scripts/verify-extension-diffs.mjs",
     "metrics": "node scripts/metrics.mjs final p2 docs/metrics",
-    "setup:extensions": "npm --prefix extensions/vscode-svg ci && npm --prefix extensions/dsh-svg ci && npm --prefix extensions/dsh-code-atlas ci",
-    "check:all": "npm run check && npm --prefix extensions/vscode-svg run check && npm --prefix extensions/dsh-svg run check && npm --prefix extensions/dsh-code-atlas run check",
-    "test:all": "npm test && npm --prefix extensions/vscode-svg test && npm --prefix extensions/dsh-svg test && npm --prefix extensions/dsh-code-atlas test",
-    "package:extensions": "npm --prefix extensions/vscode-svg run package && npm --prefix extensions/dsh-svg run package && npm --prefix extensions/dsh-code-atlas run package",
+    "setup:extensions": "npm --prefix extensions/vscode-svg ci && npm --prefix extensions/dsh-svg ci && npm --prefix extensions/dsh-code-atlas ci && npm --prefix extensions/dsh-whale-haven ci",
+    "check:all": "npm run check && npm --prefix extensions/vscode-svg run check && npm --prefix extensions/dsh-svg run check && npm --prefix extensions/dsh-code-atlas run check && npm --prefix extensions/dsh-whale-haven run check",
+    "test:all": "npm test && npm --prefix extensions/vscode-svg test && npm --prefix extensions/dsh-svg test && npm --prefix extensions/dsh-code-atlas test && npm --prefix extensions/dsh-whale-haven test",
+    "package:extensions": "npm --prefix extensions/vscode-svg run package && npm --prefix extensions/dsh-svg run package && npm --prefix extensions/dsh-code-atlas run package && npm --prefix extensions/dsh-whale-haven run package",
     "package:assignment": "node scripts/package-assignment.mjs",
     "metrics:complete": "node scripts/metrics.mjs final p2-complete docs/metrics/complete p2-complete && node scripts/metrics-extensions.mjs p2-complete docs/metrics/extensions p2-complete"
   },

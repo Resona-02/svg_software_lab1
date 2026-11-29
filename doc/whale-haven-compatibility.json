@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-11-28",
+  "recordedAt": "2026-11-29",
   "desktop": "2.0.16",
   "packages": {
     "dsh": "0.2.0-rc.1",
@@ -17,10 +17,12 @@
   ],
   "activityEvents": [
     "session/event:turn/start",
-    "session/event:turn/end"
+    "session/event:turn/end",
+    "agent/status (initial running-state and live changes)"
   ],
   "independentChat": "Plugin-owned log and checkpoint branches; not native DSH rollback",
   "storage": "Private local data under DSH_HOME/plugins/whale-haven, excluded from source and backup credentials",
   "paidModelCallsDuringDevelopment": 0,
-  "status": "Public installed package source inspected; runtime native tests pending"
+  "status": "Installed public SDK source and no-network native Gateway runtime verified; final Desktop UI acceptance in progress",
+  "nativeRpc": 8
 }
