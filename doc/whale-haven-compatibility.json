@@ -23,6 +23,8 @@
   "independentChat": "Plugin-owned log and checkpoint branches; not native DSH rollback",
   "storage": "Private local data under DSH_HOME/plugins/whale-haven, excluded from source and backup credentials",
   "paidModelCallsDuringDevelopment": 0,
-  "status": "Installed public SDK source and no-network native Gateway runtime verified; final Desktop UI acceptance in progress",
-  "nativeRpc": 8
+  "status": "Installed public SDK and native Gateway verified. Desktop UI acceptance deferred at user request to retain the current window.",
+  "nativeRpc": 8,
+  "desktopAcceptance": false,
+  "sourceNetworkProbe": "https://example.com/ succeeded through guarded native fetcher"
 }

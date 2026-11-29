@@ -1,0 +1,31 @@
+{
+  "sourceCommit": "1dd065cad31491e97eb0ec77920edb97bdd0b6bc",
+  "url": "https://github.com/Resona-02/svg_software_lab1/actions/runs/46247170313",
+  "jobs": [
+    {
+      "name": "test",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "dsh",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "whale-haven",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "vscode",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "code-atlas",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

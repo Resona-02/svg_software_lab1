@@ -1,0 +1,12 @@
+{
+  "packageEntry": "/private/tmp/whale-dsh-home/profiles/whale-haven/node_modules/dsh-whale-haven/lib/index.js",
+  "packageVersion": "0.1.0",
+  "desktopSdk": "/Applications/DSH Desktop.app/Contents/Resources/app/node_modules/@deepseek-ai/cordis/lib/index.js",
+  "nativeRpc": 8,
+  "roomSvg": true,
+  "independentChat": true,
+  "proactiveModelDefaultOff": true,
+  "paidModelCalls": 0,
+  "verifiedAt": "2026-11-29T09:24:48.448Z",
+  "serviceUnavailableAfterUnload": true
+}

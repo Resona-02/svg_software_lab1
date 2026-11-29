@@ -1,0 +1,133 @@
+{
+  "version": "0.1.0",
+  "delivery": "preview",
+  "localDate": "2026-11-29",
+  "recordedAt": "2026-11-29T09:25:53.263395+00:00",
+  "implementationCommit": "1dd065cad31491e97eb0ec77920edb97bdd0b6bc",
+  "packageSourceCommit": "703681ed28e1dd0a932ff3e334e27282e23c4fc2",
+  "branch": "feat/dsh-whale-haven",
+  "packageSha256": "3cdf6eac76606178e3cd61f428c9a99e657426d72df71a03d794957feec2d1df",
+  "automatedTests": {
+    "passed": 395,
+    "failed": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "suite": "CLI",
+        "passed": 198,
+        "failed": 0
+      },
+      {
+        "suite": "VSCode",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "suite": "DSH SVG",
+        "passed": 14,
+        "failed": 0
+      },
+      {
+        "suite": "Code Atlas",
+        "passed": 84,
+        "failed": 0
+      },
+      {
+        "suite": "Whale Haven",
+        "passed": 89,
+        "failed": 0
+      }
+    ],
+    "baselineLog": "doc/verification/whale-haven-baseline-tests.txt",
+    "baselineLogSha256": "adbcc56d25592b6934aaab03c041a5c812485364bf84e5714e39fbc878956e85",
+    "whaleLog": "doc/verification/whale-haven-tests.txt",
+    "whaleLogSha256": "93274ef2e802d0351d795624ab8559047863757db56c677901da66c867d83f02"
+  },
+  "typeCheck": true,
+  "typeCheckGroups": 5,
+  "phase2RawByteComparisons": 4,
+  "host": {
+    "desktop": "2.0.16",
+    "dsh": "0.2.0-rc.1",
+    "cordis": "4.0.4",
+    "typescriptBuildOnly": "7.0.2"
+  },
+  "installedPackageVerification": {
+    "packageEntry": "/private/tmp/whale-dsh-home/profiles/whale-haven/node_modules/dsh-whale-haven/lib/index.js",
+    "packageVersion": "0.1.0",
+    "desktopSdk": "/Applications/DSH Desktop.app/Contents/Resources/app/node_modules/@deepseek-ai/cordis/lib/index.js",
+    "nativeRpc": 8,
+    "roomSvg": true,
+    "independentChat": true,
+    "proactiveModelDefaultOff": true,
+    "paidModelCalls": 0,
+    "verifiedAt": "2026-11-29T09:24:48.448Z",
+    "serviceUnavailableAfterUnload": true
+  },
+  "ci": {
+    "sourceCommit": "1dd065cad31491e97eb0ec77920edb97bdd0b6bc",
+    "url": "https://github.com/Resona-02/svg_software_lab1/actions/runs/46247170313",
+    "jobs": [
+      {
+        "name": "test",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "dsh",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "whale-haven",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "vscode",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "code-atlas",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "desktopAcceptance": false,
+  "desktopScreenshots": [],
+  "desktopAcceptanceReason": "User selected keeping the current DSH window and continuing other work. Original window retained; native visual end-to-end acceptance deferred. Separate browser access was forbidden by the host.",
+  "modelOnlineAcceptance": false,
+  "paidModelCalls": 0,
+  "modelScope": "No-network native fixtures and explicit local demonstrations only. No extra paid-model authorization reused.",
+  "networkSourceAcceptance": {
+    "method": "One public article fetch by the native guarded source adapter; no login, model or subscription",
+    "url": "https://example.com",
+    "requestedAt": "2026-11-29T09:21:19.685Z",
+    "success": true,
+    "actualMaterial": "article",
+    "characters": 156,
+    "sourceUrl": "https://example.com/",
+    "acquiredAt": "2026-11-29T09:21:19.689Z"
+  },
+  "originalRuntimeDeltaFromCodeAtlas030": 0,
+  "protectedPaths": [
+    "src",
+    "plugins",
+    "extensions/vscode-svg",
+    "extensions/dsh-svg",
+    "extensions/dsh-code-atlas"
+  ],
+  "privateData": "Only fictional source fixtures enter Git; actual private store and installation directories stay outside the repository.",
+  "retainedOriginalWorktreeChanges": [
+    "doc/README.md",
+    "doc/cli-vscode-review.md",
+    "doc/evidence/"
+  ],
+  "pending": [
+    "Native Desktop visual end-to-end workflow and actual screenshots",
+    "Real provider-model personality and proactive model behavior, requiring a new specific authorization"
+  ],
+  "releaseStatus": "Preview: implementation, automated/native-service checks and install package delivered; P4 desktop acceptance remains incomplete."
+}

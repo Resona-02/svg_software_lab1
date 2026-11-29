@@ -1,0 +1,10 @@
+{
+  "method": "One public article fetch by the native guarded source adapter; no login, model or subscription",
+  "url": "https://example.com",
+  "requestedAt": "2026-11-29T09:21:19.685Z",
+  "success": true,
+  "actualMaterial": "article",
+  "characters": 156,
+  "sourceUrl": "https://example.com/",
+  "acquiredAt": "2026-11-29T09:21:19.689Z"
+}
