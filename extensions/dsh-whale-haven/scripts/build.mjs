@@ -1,0 +1,12 @@
+import { build } from 'esbuild';
+import { mkdir, access, readdir, writeFile } from 'node:fs/promises';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+await mkdir(resolve(root,'lib'),{recursive:true}); await mkdir(resolve(root,'artifacts'),{recursive:true});
+const entries = {index:'src/index.ts', core:'src/domain/index.ts','typert.host':'src/typert.ts','typert.remote-client':'src/typert.remote-client.ts', 'model':'src/host/DshWhaleModel.ts','controller':'src/client/WhaleController.ts'};
+for(const [name,path] of Object.entries(entries)) if(await access(resolve(root,path)).then(()=>true,()=>false)) await build({absWorkingDir:root,entryPoints:[path],outfile:`lib/${name}.js`,bundle:true,platform:'node',format:'esm',target:'node22',sourcemap:true,external:['@deepseek-ai/*','react','react/*']});
+for(const f of await readdir(resolve(root,'src/domain')).catch(()=>[])) if(f.endsWith('.ts') && f!=='index.ts') await build({absWorkingDir:root,entryPoints:[`src/domain/${f}`],outfile:`lib/${f.replace(/\.ts$/,'')}.js`,bundle:true,platform:'node',format:'esm',target:'node22',external:['@deepseek-ai/*']});
+if(await access(resolve(root,'src/client/index.tsx')).then(()=>true,()=>false)) await build({absWorkingDir:root,entryPoints:['src/client/index.tsx'],outfile:'lib/client.js',bundle:true,platform:'browser',format:'cjs',target:'es2022',jsx:'automatic',sourcemap:true,external:['@deepseek-ai/*','react','react/*'],banner:{js:'window.__ModuleLoader__.load({id:"dsh-whale-haven",factory(require){const module={exports:{}};const exports=module.exports;'},footer:{js:'return module.exports;}});'}});
+await writeFile(resolve(root,'lib/index.d.ts'),'import type { Context } from "@deepseek-ai/cordis";\nexport declare const name: string;\nexport declare const inject: string[];\nexport declare function apply(ctx: Context, config?: {dataDir?:string}): Promise<void>;\n');
+console.log('Whale Haven host and native client built.');

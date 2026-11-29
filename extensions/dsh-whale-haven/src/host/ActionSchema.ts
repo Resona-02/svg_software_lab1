@@ -1,0 +1,34 @@
+import { z } from 'zod';
+import type { WhaleAction } from '../contracts.js';
+const str = (n = 2000) => z.string().max(n);
+const id = z.string().min(1).max(120);
+const obj = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict();
+const score = z.number().min(0).max(100);
+export const actionSchema = z.discriminatedUnion('type', [
+  obj({ type: z.literal('room.add'), kind: z.enum(['lamp','plant','books','rug','shell']) }),
+  obj({ type: z.literal('room.move'), id, x: z.number().finite(), y: z.number().finite() }),
+  obj({ type: z.literal('room.remove'), id }), obj({ type: z.literal('room.undo') }), obj({ type: z.literal('room.save') }),
+  obj({ type: z.literal('personality.save'), name: str(40), prompt: str(12000), energy: score, verbosity: score, memeFrequency: score }),
+  obj({ type: z.literal('personality.restore'), version: z.number().int().positive() }),
+  obj({ type: z.literal('chat.history'), offset: z.number().int().min(0).max(100000) }),
+  obj({ type: z.literal('chat.switch'), branchId: id }), obj({ type: z.literal('chat.new'), name: str(80) }),
+  obj({ type: z.literal('chat.archive'), title: str(120), summary: str(12000) }),
+  obj({ type: z.literal('chat.fork'), checkpointId: id, adoptCurrentPreferences: z.boolean().optional(), name: str(80).optional() }),
+  obj({ type: z.literal('chat.resume'), checkpointId: id, adoptCurrentPreferences: z.boolean().optional(), name: str(80).optional() }),
+  obj({ type: z.literal('memory.remember'), text: str(), sourceIds: z.array(id).min(1).max(50) }),
+  obj({ type: z.literal('memory.correct'), id, text: str() }), obj({ type: z.literal('memory.forget'), id }),
+  obj({ type: z.literal('learning.import'), title: str(200), kind: z.enum(['text','srt','vtt','video-link']), text: str(100000).optional(), url: str(2048).optional() }),
+  obj({ type: z.literal('learning.fetch'), url: str(2048), kind: z.enum(['article','rss']) }),
+  obj({ type: z.literal('learning.favorite'), id, kind: z.enum(['meme','news','video-note','note']), meaning: str(1000).optional(), context: str(1000).optional(), example: str(1000).optional() }),
+  obj({ type: z.literal('learning.preference'), id, disabled: z.boolean(), preference: z.number().min(-1).max(1) }),
+  obj({ type: z.literal('learning.search'), query: str(500) }), obj({ type: z.literal('learning.refresh'), id }),
+  obj({ type: z.literal('greeting.configure'), enabled: z.boolean(), minIntervalMinutes: z.number().int().min(1).max(1440), dailyLimit: z.number().int().min(0).max(24), quietStart: str(5), quietEnd: str(5), timeZone: str(100), greetOnOpen: z.boolean().optional(), greetOnTaskEnd: z.boolean().optional(), modelEnabled: z.boolean().optional(), modelDailyLimit: z.number().int().min(0).max(10).optional(), modelDailyTokenBudget: z.number().int().min(0).max(200000).optional(), modelMaxOutputTokens: z.number().int().min(64).max(2048).optional() }),
+  obj({ type: z.literal('greeting.pause'), until: z.number().finite().min(0) }),
+  obj({ type: z.literal('greeting.ack'), ignored: z.boolean() }),
+  obj({ type: z.literal('activity'), clientId: id, visible: z.boolean(), typing: z.boolean(), lastActiveAt: z.number().finite().min(0) }),
+  obj({ type: z.literal('pet'), interaction: z.enum(['wave','feed','rest']) }),
+]);
+export function parseAction(json: string): WhaleAction {
+  if (json.length > 300000) throw new Error('ACTION_LIMIT: 操作数据过大。');
+  return actionSchema.parse(JSON.parse(json));
+}
