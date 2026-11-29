@@ -129,3 +129,48 @@ test('home and widget label greeting provenance from the saved mode instead of c
     await act(async () => { home.unmount(); widget.unmount(); });
   }
 });
+
+
+test('chat metadata distinguishes local-demo replies, real model replies, user originals and system records', async () => {
+  const value = view(); value.chat.messages = [
+    { id: 'u', role: 'user', text: '原始输入', mode: 'local-demo' },
+    { id: 'l', role: 'assistant', text: '本地回应', mode: 'local-demo' },
+    { id: 's', role: 'system', text: '已取消的状态', mode: 'local-demo' },
+    { id: 'm', role: 'assistant', text: '模型回应', mode: 'deepseek-flash' },
+  ].map(message => ({ ...message, createdAt: '2026-11-28T10:00:00Z' }));
+  const f = fixture(value); let tree;
+  await act(async () => { tree = Renderer.create(React.createElement(ChatPanel, { ...f.props, chatting: false })); });
+  const metadata = tree.root.findAllByProps({ className: 'wh-msg-meta' }).map(node => node.findByType('span').children.join(''));
+  assert(metadata[0].includes('原文')); assert(metadata[1].includes('本地模板')); assert(!metadata[1].includes('模型'));
+  assert(metadata[2].includes('状态记录')); assert(metadata[3].includes('模型 · deepseek-flash'));
+  assert.equal(f.chats.length, 0); await act(async () => tree.unmount());
+});
+test('personality controls offer only real supported preference levels and save the selected levels', async () => {
+  const value = view(); value.personality.current.verbosity = 25; value.personality.current.memeFrequency = 33;
+  const f = fixture(value); let tree;
+  await act(async () => { tree = Renderer.create(React.createElement(PersonalityPanel, f.props)); });
+  const energy = tree.root.findByProps({ 'aria-label': '活泼程度' });
+  const verbosity = tree.root.findByProps({ 'aria-label': '表达长度' });
+  const memes = tree.root.findByProps({ 'aria-label': '用梗频率' });
+  assert.equal(energy.type, 'select'); assert.equal(verbosity.type, 'select');
+  assert.deepEqual(energy.findAllByType('option').map(node => node.props.value), [25, 75]);
+  assert.deepEqual(memes.findAllByType('option').map(node => node.props.value), [0, 33, 67, 100]);
+  await act(async () => energy.props.onChange({ target: { value: '75' } }));
+  await act(async () => verbosity.props.onChange({ target: { value: '75' } }));
+  await act(async () => memes.props.onChange({ target: { value: '67' } }));
+  await act(async () => button(tree, '保存为新版本').props.onClick());
+  assert.equal(f.calls[0].energy, 75); assert.equal(f.calls[0].verbosity, 75); assert.equal(f.calls[0].memeFrequency, 67);
+  assert.equal(f.chats.length, 0); await act(async () => tree.unmount());
+});
+test('a checkpoint branch shows its pinned next-turn personality while the header identifies the global version', async () => {
+  const { WhalePage } = await clientModule('export { WhalePage } from "./src/client/WhalePage.tsx";');
+  const value = view(); value.personality.current.version = 9; value.chat.personalityVersion = 2;
+  const client = { view: value, tab: 'chat', loading: false, pending: 0, chatting: false, widgetOpen: false, connection: 'live' };
+  const controller = { subscribe: () => () => {}, getSnapshot: () => client, async start() {}, setTab() {}, setWidgetOpen() {} };
+  let tree; await act(async () => { tree = Renderer.create(React.createElement(WhalePage, { controller })); });
+  const header = tree.root.findByProps({ className: 'wh-status' }).children.join('');
+  const composer = tree.root.findByProps({ className: 'wh-compose-foot' }).findAllByType('small')[0].children.join('');
+  assert(header.includes('全局人格 v9')); assert(composer.includes('本分支下轮人格 v2')); assert(!composer.includes('v9'));
+  const rendered = JSON.stringify(tree.toJSON()); assert(rendered.includes('主动模型由独立设置控制'));
+  await act(async () => tree.unmount());
+});

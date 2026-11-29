@@ -5,7 +5,7 @@ export interface WhaleView {
   status: 'resting' | 'waiting' | 'thinking' | 'attention' | 'done' | 'error';
   room: { furniture: { id: string; type: string; x: number; y: number; bounds?: {minX:number;maxX:number;minY:number;maxY:number} }[]; canUndo: boolean; dirty: boolean; svg?: string };
   personality: { current: PersonalityView; versions: PersonalityView[]; preview: { input: string; reply: string }[] };
-  chat: { branchId: string; branches: { id: string; name: string }[]; messages: { id: string; role: string; text: string; createdAt: string; mode: string; personalityVersion?: number }[];
+  chat: { branchId: string; personalityVersion?: number; branches: { id: string; name: string }[]; messages: { id: string; role: string; text: string; createdAt: string; mode: string; personalityVersion?: number }[];
     hasMore: boolean; offset: number; total: number; checkpoints: { id: string; label: string; createdAt: string; personalityVersion?: number }[]; contextNotice: string };
   memories: { id: string; text: string; sourceIds: string[]; version: number; kind?: string }[];
   learning: { items: { id: string; title: string; kind: string; status: string; sourceUrl?: string; materialType?: string; summary?: string; publishedAt?: string; fetchedAt?: string; stale?: boolean; favorite?: boolean; sourceText?: string; explanation?: string; disabled?: boolean; preference?: number }[]; query: string };

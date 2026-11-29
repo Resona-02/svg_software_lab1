@@ -29,7 +29,7 @@ export function WhalePage({ controller }: { controller: WhaleController }) {
       <div className="wh-rail-foot"><span className="wh-state-dot" />独立鲸鱼空间<br />私人资料保存在本机<br /><small>离开也没关系。</small></div>
     </aside>
     <section className="wh-main">
-      <header className="wh-topbar"><div className="wh-path">鲸归 <span>/　{names[state.tab]}</span></div><div className="wh-row"><span className="wh-status">{state.connection === 'closed' ? '同步已暂停，请重新加载' : status[view.status]}　·　人格 v{view.personality.current.version}</span><button className="wh-icon-button" aria-label="重新加载鲸归" title="重新加载" disabled={pending || state.loading} onClick={() => void controller.reload()}>↻</button></div></header>
+      <header className="wh-topbar"><div className="wh-path">鲸归 <span>/　{names[state.tab]}</span></div><div className="wh-row"><span className="wh-status">{state.connection === 'closed' ? '同步已暂停，请重新加载' : status[view.status]}　·　全局人格 v{view.personality.current.version}</span><button className="wh-icon-button" aria-label="重新加载鲸归" title="重新加载" disabled={pending || state.loading} onClick={() => void controller.reload()}>↻</button></div></header>
       {(state.error || state.notice || view.notice) && <div className={'wh-banner' + (state.error ? ' wh-banner-error' : '')} role={state.error ? 'alert' : 'status'}><span>{state.error ?? state.notice ?? view.notice}</span><button aria-label="关闭提示" onClick={() => controller.clearNotice()}>×</button></div>}
       <div className="wh-scroll"><div className="wh-content">
         {state.tab === 'home' && <HomePanel controller={controller} view={view} pending={pending} />}

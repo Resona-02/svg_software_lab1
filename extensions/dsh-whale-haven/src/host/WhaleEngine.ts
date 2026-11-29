@@ -62,7 +62,7 @@ export class WhaleEngine {
     if (this.options.lease !== false) this.releaseLease = await acquireStoreLease(this.store.root);
     try { await this.load(); } catch (error) { await this.releaseLease?.(); this.releaseLease = undefined; throw error; }
   }
-  private async load(): Promise<void> {
+  private async load(materialize = true): Promise<void> {
     await this.store.init(); const p = await this.personality.init(); const main = await this.memory.init(p.version);
     this.room = validateRoom(await this.store.read('room/state', createRoom()));
     this.learning = validateLearningState(await this.store.read('learning/state', createLearningState()));
@@ -72,9 +72,9 @@ export class WhaleEngine {
     this.app.modelDailyLimit=this.settings.modelDailyLimit;this.app.modelDailyTokenBudget=this.settings.modelDailyTokenBudget??0;this.app.modelMaxOutputTokens=this.settings.modelMaxOutputTokens??512;
     const selected=await this.memory.getBranch(this.app.branchId);this.app.historyOffset=Math.max(0,selected.messageIds.length-40);
     // Materialize defaults for complete backups; no programming-session data is copied.
-    await this.store.write('room/state', this.room); await this.store.write('learning/state', this.learning);
-    await this.store.write('greeting/settings', this.settings); await this.store.write('greeting/state', this.greeting); await this.store.write('app/state', this.app);
-    await this.memory.rebuildIndex();
+    if(materialize){await this.store.write('room/state', this.room); await this.store.write('learning/state', this.learning);
+      await this.store.write('greeting/settings', this.settings); await this.store.write('greeting/state', this.greeting); await this.store.write('app/state', this.app);
+      await this.memory.rebuildIndex();}
   }
   setModel(model?: WhaleModelPort) { this.model = model; void this.publish().catch(()=>{}); }
   setHostBusy(busy: boolean) { this.busyHost = busy; if (busy && !this.request) this.state = 'waiting'; else if (!this.request) this.state = 'resting'; void this.publish().catch(()=>{}); }
@@ -114,7 +114,7 @@ export class WhaleEngine {
     if (streamText) messages.push({ id: 'pending-stream', role: 'assistant', text: streamText, createdAt: new Date(this.now()).toISOString(), mode: 'streaming', personalityVersion: branch.pinnedPersonalityVersion ?? current.version });
     return { revision: app.revision, status: state, room: { furniture: this.room.furniture.map(f => {const spec=furnitureCatalog[f.kind];return { id: f.id, type: f.kind, x: f.x, y: f.y,bounds:{minX:spec.width/2,maxX:840-spec.width/2,minY:210,maxY:420-spec.height/2} };}), canUndo: !!this.room.undo.length, dirty: this.room.savedRevision !== this.room.revision, svg: await roomSvg(this.room) },
       personality: { current: person(current), versions: versions.slice(-50).reverse().map(person), preview: preview.inputs.map((input, i) => ({ input, reply: preview.outputs[i]! })) },
-      chat: { branchId: branch.id, branches: branches.map(b => ({ id: b.id, name: b.name })), messages, hasMore: offset + page.messages.length < page.total, offset, total: page.total,
+      chat: { branchId: branch.id,personalityVersion:branch.preferencePolicy==='checkpoint'?branch.pinnedPersonalityVersion??current.version:current.version, branches: branches.map(b => ({ id: b.id, name: b.name })), messages, hasMore: offset + page.messages.length < page.total, offset, total: page.total,
         checkpoints: cps.slice(-100).map(cp => ({ id: cp.id, label: cp.title, createdAt: cp.createdAt, personalityVersion: cp.personalityVersion })),
         contextNotice: `插件内检查点与分支，不是 DSH 原生回滚。${branch.preferencePolicy === 'checkpoint' ? `本分支固定人格 v${branch.pinnedPersonalityVersion}；` : `下轮采用当前人格 v${current.version}；`}历史共 ${page.total} 条，当前从第 ${offset + 1} 条显示。原文保留，摘要不替代原文。` },
       memories: facts.map(f => ({ id: f.factId, text: f.text, sourceIds: f.sourceMessageIds, version: f.version, kind: 'user-confirmed' })), learning: { items: items.slice(0, 80), query: this.app.learningQuery },
@@ -245,6 +245,8 @@ export class WhaleEngine {
   }
   async exportBackup(): Promise<string> { return this.run(async()=>{ this.idle(); if(this.room.savedRevision!==this.room.revision)throw new Error('ROOM_UNSAVED: 请先保存小屋再备份。'); const text=await this.backup.export();if(Buffer.byteLength(text)>24000000)throw new Error('BACKUP_TRANSFER_LIMIT: 本版原生备份传输上限24 MB，未报告已导出。');return text; }); }
   async previewRestore(text: string): Promise<string> { return this.run(async()=>{this.idle();const result=await this.backup.preview(text);this.previewUntil=this.now()+120000;return JSON.stringify({...result,warnings:[...result.warnings,'预览期间最多暂停主动问候两分钟；聊天、编辑或过期后请重新预览。']});}); }
-  async restoreBackup(text: string,fingerprint:string): Promise<WhaleView> { return this.run(async()=>{ this.idle(); const previousRevision=this.app.revision;await this.backup.restore(text,fingerprint); await this.load();this.app.revision=Math.max(previousRevision,this.app.revision);this.previewUntil=0;await this.bump('备份已恢复；历史备份可能重新包含之前遗忘的材料，请检查共同日记。'); return this.view(); }); }
+  async restoreBackup(text: string,fingerprint:string): Promise<WhaleView> { return this.run(async()=>{ this.idle(); const previousRevision=this.app.revision;await this.backup.restore(text,fingerprint); await this.load(false);this.app.revision=Math.max(previousRevision,this.app.revision);this.previewUntil=0;
+    const note='备份已恢复；历史备份可能重新包含之前遗忘的材料，请检查共同日记。';
+    try{await this.bump(note);}catch(error){this.app.revision++;this.notice=`${note}恢复已提交，但界面版本提示未能落盘：${(error as Error).message}`;await this.publish();}return this.view(); }); }
   async dispose() { this.lifetime.abort(); this.cancel(); await this.queue; this.listeners.clear(); this.clients.clear(); await this.releaseLease?.(); this.releaseLease=undefined; }
 }

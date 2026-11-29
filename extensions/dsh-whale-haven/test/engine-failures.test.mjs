@@ -141,3 +141,22 @@ test('a short restore preview pause keeps background lease ticks from invalidati
   await engine.tick(); const restored = await engine.restoreBackup(exported, preview.fingerprint);
   assert.equal(restored.chat.total, 0); assert.match(restored.notice, /备份已恢复/);
 });
+test('post-commit revision write failure reports the committed restore truthfully and restored history survives restart', async t => {
+  let failureEnabled = false, backupRevision = Infinity; const failedWrites = [];
+  const { engine, make } = await fixture(t, { storageHooks: { beforeWrite(name, payload) {
+    // The backup's old app document must stage successfully. Fail only the newer
+    // revision notification written after the replacement generation is committed.
+    if (failureEnabled && name === 'app/state' && payload.revision > backupRevision) { failedWrites.push(payload.revision); throw new Error('DISK_FULL_FIXTURE: post-commit revision'); }
+  } } });
+  await engine.chat('旧备份中确实存在的虚构对话', 'local'); const exported = await engine.exportBackup();
+  backupRevision = JSON.parse(exported).files.find(file => file.name === 'app/state').payload.revision;
+  await engine.chat('恢复后不应继续显示的后续虚构对话', 'local'); await action(engine, { type: 'pet', interaction: 'wave' });
+  const before = await engine.snapshot(), preview = JSON.parse(await engine.previewRestore(exported)); assert.equal(before.chat.total, 4);
+  failureEnabled = true; const restored = await engine.restoreBackup(exported, preview.fingerprint);
+  assert(failedWrites.length > 0, 'The injected failure must hit the post-commit app write.'); assert.equal(restored.chat.total, 2);
+  assert.equal(restored.chat.messages[0].text, '旧备份中确实存在的虚构对话'); assert(restored.revision > before.revision);
+  assert.match(restored.notice, /恢复已提交.*版本提示未能落盘/); assert.doesNotMatch(restored.notice, /已回滚|回滚成功|原数据.*保留|数据全保留/);
+  failureEnabled = false; await engine.dispose(); const restarted = await make(); const reopened = await restarted.snapshot();
+  assert.equal(reopened.chat.total, 2); assert.equal(reopened.chat.messages[0].text, '旧备份中确实存在的虚构对话');
+  assert(!reopened.chat.messages.some(message => message.text.includes('恢复后不应继续显示的后续虚构对话')));
+});

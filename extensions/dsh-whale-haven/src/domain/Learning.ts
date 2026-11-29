@@ -90,7 +90,7 @@ export const publicSourceFetcher: SourceFetcher = async (value, signal) => {
   const pinned = addresses[0]!;
   return await new Promise<FetchResponse>((resolve, reject) => {
     const req = request(url, { signal, timeout: 10_000, headers: { 'user-agent': 'WhaleHaven/0.1 (user-selected source)', accept: 'text/html,application/rss+xml,application/atom+xml,text/plain;q=0.8', 'accept-encoding': 'identity' },
-      lookup: (_hostname, _options, callback) => callback(null, pinned.address, pinned.family) }, response => {
+      lookup: (_hostname, options, callback) => options.all ? callback(null, [{ address: pinned.address, family: pinned.family }]) : callback(null, pinned.address, pinned.family) }, response => {
       const chunks: Buffer[] = []; let bytes = 0;
       response.on('data', (chunk: Buffer) => { bytes += chunk.length; if (bytes > MAX_BYTES) { response.destroy(new Error('SOURCE_TOO_LARGE: 来源超过1 MiB。')); return; } chunks.push(chunk); });
       response.on('error', reject); response.on('end', () => resolve({ status: response.statusCode ?? 0, headers: Object.fromEntries(Object.entries(response.headers).map(([key, val]) => [key, Array.isArray(val) ? val.join(', ') : val])), body: Buffer.concat(chunks).toString('utf8') }));

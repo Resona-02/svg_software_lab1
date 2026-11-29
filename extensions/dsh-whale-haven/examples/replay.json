@@ -1,0 +1,15 @@
+{
+  "method": "Local deterministic fictional fixture; no model or network call",
+  "nativeRollback": false,
+  "personalityVersion": 1,
+  "branches": 2,
+  "checkpoints": 1,
+  "sourceMessages": 2,
+  "memories": 1,
+  "learningCards": 1,
+  "subtitleMaterial": "subtitles",
+  "subtitleTimepoints": "[1–3s] 虚构小鲸把台灯放在书边。\n[4–6s] 学习是保存和检索，不是修改模型权重。",
+  "roomSaved": true,
+  "svgReuses": "Phase 1 public SVG document/shapes/codec",
+  "paidModelCalls": 0
+}

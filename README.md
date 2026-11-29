@@ -6,12 +6,15 @@
 
 **Code Atlas 0.3 在 `feat/dsh-code-atlas` 分支**：以任务为中心的只读代码审阅工作台，提供运行流程、设计取舍、小步重构计划及两次扫描间的文件变化核验。SVG 关系图保留为辅助视图。适配本机 Desktop 2.0.16 / DSH 0.2.0-rc.1，使用独立 profile。见 [安装与使用](extensions/dsh-code-atlas/README.md)、[本次设计与后续方向](doc/code-atlas-v3.md)、[实际验收范围](doc/code-atlas-verification.md)。
 
+**鲸归预览在 `feat/dsh-whale-haven` 分支**：独立鲸鱼伙伴、小屋、人格版本、可回溯记忆、问候与学习收件箱。已通过离线和原生服务检查；按使用者选择保留原 DSH 窗口，原生界面闭环仍待完成。见 [安装使用](extensions/dsh-whale-haven/README.md)、[设计取舍](doc/whale-haven-design.md)、[实际验收范围](doc/whale-haven-verification.md)。
+
 | 部分 | 代码 | 说明与验证 |
 |---|---|---|
 | VSCode 插件 | [extensions/vscode-svg](extensions/vscode-svg) | [安装、模式分析、复用评估与截图](doc/vscode.md)；SVG 文件旁的 `[]`、嵌套大纲、点击定位和编辑更新 |
 | 插件式 CLI | [src](src)、[plugins](plugins) | [四个扩展点、架构图、ADR](doc/README.md)；stats/dir/box/标签、双装配和原子回滚 |
 | DSH 插件 | [extensions/dsh-svg](extensions/dsh-svg) | [安装与实测说明](doc/dsh.md)；七个会话工具、局部撤销、会话隔离和 SVG 导出 |
 | DSH Code Atlas | [extensions/dsh-code-atlas](extensions/dsh-code-atlas) | [0.3 代码审阅与设计辅助](doc/code-atlas-v3.md)；浅/深色任务工作台、四种意图、快照路径比较、七个工具与源码核验 |
+| 鲸归 / Whale Haven | [extensions/dsh-whale-haven](extensions/dsh-whale-haven) | [0.1 预览说明](extensions/dsh-whale-haven/README.md)；私人人格、房间、检查点分支、问候与带来源学习 |
 
 ## 获取与启动
 

@@ -1,0 +1,342 @@
+{
+  "format": "whale-haven-backup",
+  "version": 1,
+  "createdAt": "2026-11-29T03:58:07.917Z",
+  "scope": {
+    "credentials": false,
+    "attachmentResources": "references-only",
+    "derivedIndex": "rebuild-on-demand"
+  },
+  "files": [
+    {
+      "name": "app/state",
+      "payload": {
+        "version": 1,
+        "revision": 9,
+        "branchId": "10b087c3-2e8a-4a86-a7bf-66d0f13a5509",
+        "historyOffset": 0,
+        "learningQuery": "",
+        "modelDailyTokenBudget": 0,
+        "modelMaxOutputTokens": 512,
+        "modelDailyLimit": 0
+      },
+      "sha256": "ad51e9462f6b8fcb1005b3344d2ab03394e26349d34e560f82d1ac3091639dcc"
+    },
+    {
+      "name": "branches/10b087c3-2e8a-4a86-a7bf-66d0f13a5509",
+      "payload": {
+        "id": "10b087c3-2e8a-4a86-a7bf-66d0f13a5509",
+        "name": "虚构检查点续聊",
+        "createdAt": "2026-11-29T03:58:07.819Z",
+        "revision": 0,
+        "messageIds": [
+          "2cadb55b-fe92-4328-b884-c6ea74631eea",
+          "155d325a-15ec-4ced-a13a-ef0cabee14a5"
+        ],
+        "checkpointIds": [
+          "9f563404-2e87-433e-ba4b-28b76185ceff"
+        ],
+        "memoryRefs": {
+          "e2c096dd-0ccb-428b-9ced-52b7f749f4a3": "ae3801fe-f135-4d5c-99ec-1b9a50ba6189"
+        },
+        "memoryVersion": 1,
+        "preferencePolicy": "checkpoint",
+        "pinnedPersonalityVersion": 1,
+        "archivedMessageCount": 2,
+        "parentCheckpointId": "9f563404-2e87-433e-ba4b-28b76185ceff",
+        "activeCheckpointId": "9f563404-2e87-433e-ba4b-28b76185ceff"
+      },
+      "sha256": "fc51e40f7a242bb85029d7493185b81cdab2e41a7f9e35e0a3aaae47c407203b"
+    },
+    {
+      "name": "branches/main",
+      "payload": {
+        "id": "main",
+        "name": "鲸归 · 主线",
+        "createdAt": "2026-11-29T03:58:07.612Z",
+        "revision": 4,
+        "messageIds": [
+          "2cadb55b-fe92-4328-b884-c6ea74631eea",
+          "155d325a-15ec-4ced-a13a-ef0cabee14a5"
+        ],
+        "checkpointIds": [
+          "9f563404-2e87-433e-ba4b-28b76185ceff"
+        ],
+        "memoryRefs": {
+          "e2c096dd-0ccb-428b-9ced-52b7f749f4a3": "ae3801fe-f135-4d5c-99ec-1b9a50ba6189"
+        },
+        "memoryVersion": 1,
+        "preferencePolicy": "current",
+        "pinnedPersonalityVersion": 1,
+        "archivedMessageCount": 2,
+        "activeCheckpointId": "9f563404-2e87-433e-ba4b-28b76185ceff"
+      },
+      "sha256": "f37a33b91f27240a348a574d19b5e25caba54fc4f15bf27a6081654362a4f149"
+    },
+    {
+      "name": "checkpoints/9f563404-2e87-433e-ba4b-28b76185ceff",
+      "payload": {
+        "id": "9f563404-2e87-433e-ba4b-28b76185ceff",
+        "branchId": "main",
+        "title": "虚构的第一章",
+        "createdAt": "2026-11-29T03:58:07.789Z",
+        "branchRevision": 3,
+        "messageIds": [
+          "2cadb55b-fe92-4328-b884-c6ea74631eea",
+          "155d325a-15ec-4ced-a13a-ef0cabee14a5"
+        ],
+        "personalityVersion": 1,
+        "memoryVersion": 1,
+        "memoryRefs": {
+          "e2c096dd-0ccb-428b-9ced-52b7f749f4a3": "ae3801fe-f135-4d5c-99ec-1b9a50ba6189"
+        },
+        "summaryId": "93296cc2-5550-4878-9129-89f9bdbc75c4",
+        "summaryIds": [
+          "93296cc2-5550-4878-9129-89f9bdbc75c4"
+        ],
+        "archivedMessageCount": 2,
+        "attachments": [],
+        "contextManifest": {
+          "personalityVersion": 1,
+          "messages": [
+            "2cadb55b-fe92-4328-b884-c6ea74631eea",
+            "155d325a-15ec-4ced-a13a-ef0cabee14a5"
+          ],
+          "summaries": [],
+          "memories": [
+            "ae3801fe-f135-4d5c-99ec-1b9a50ba6189"
+          ],
+          "budget": {
+            "maximum": 10000,
+            "fixedPrompt": 1761,
+            "outputReserve": 2048,
+            "selectedCharacters": 103
+          }
+        }
+      },
+      "sha256": "d78a7b0961f1aad34916f6c681e4dae8fd6f873e1e2dda41631840efbba367e1"
+    },
+    {
+      "name": "facts/ae3801fe-f135-4d5c-99ec-1b9a50ba6189",
+      "payload": {
+        "id": "ae3801fe-f135-4d5c-99ec-1b9a50ba6189",
+        "factId": "e2c096dd-0ccb-428b-9ced-52b7f749f4a3",
+        "branchId": "main",
+        "version": 1,
+        "createdAt": "2026-11-29T03:58:07.751Z",
+        "text": "虚构偏好：雨声里读书。",
+        "sourceMessageIds": [
+          "2cadb55b-fe92-4328-b884-c6ea74631eea"
+        ],
+        "status": "active"
+      },
+      "sha256": "a5e4d47b99454186bc0b671a44ba8d0517d8fbd53592b73030cc8f8d0a99e3e8"
+    },
+    {
+      "name": "greeting/settings",
+      "payload": {
+        "enabled": true,
+        "minIntervalMinutes": 45,
+        "dailyLimit": 4,
+        "timezone": "Asia/Shanghai",
+        "quietStart": "22:00",
+        "quietEnd": "08:00",
+        "pauseUntil": null,
+        "pausedForever": false,
+        "greetOnOpen": false,
+        "greetOnTaskEnd": false,
+        "proactiveModelEnabled": false,
+        "modelDailyLimit": 0,
+        "modelBudget": 0,
+        "modelDailyTokenBudget": 0,
+        "modelMaxOutputTokens": 512
+      },
+      "sha256": "19cdd166fd9178daeff2c0489ab7f8f8255412001e0b05c96fc9dea8d0f29169"
+    },
+    {
+      "name": "greeting/state",
+      "payload": {
+        "version": 1,
+        "startedAt": 1795924687645,
+        "lastSentAt": null,
+        "day": "",
+        "sentToday": 0,
+        "ignored": 0,
+        "lastReason": "等待合适的时机",
+        "nextAt": 1795927387645,
+        "ownerId": null,
+        "leaseUntil": 0,
+        "eventIds": [],
+        "greetingIds": [],
+        "modelCallsToday": 0,
+        "modelSpentToday": 0
+      },
+      "sha256": "bfca67ae8c5a30dd746b919ae98ddce9b4fb38f002d8d9de5e6874d4923a0da3"
+    },
+    {
+      "name": "learning/state",
+      "payload": {
+        "version": 1,
+        "items": [
+          {
+            "id": "2a9eb336-7052-4945-9846-76338a689ba4",
+            "title": "虚构小屋字幕",
+            "kind": "srt",
+            "text": "虚构小鲸把台灯放在书边。\n学习是保存和检索，不是修改模型权重。",
+            "cues": [
+              {
+                "start": 1,
+                "end": 3,
+                "text": "虚构小鲸把台灯放在书边。"
+              },
+              {
+                "start": 4,
+                "end": 6,
+                "text": "学习是保存和检索，不是修改模型权重。"
+              }
+            ],
+            "material": "subtitles",
+            "fetchedAt": "2026-11-29T03:58:07.866Z",
+            "status": "ready",
+            "warning": "依据导入字幕整理，未分析视频画面。",
+            "trust": "external-data"
+          }
+        ],
+        "cards": [
+          {
+            "id": "27dee585-4104-42ee-ac30-14e65d2e749c",
+            "itemId": "2a9eb336-7052-4945-9846-76338a689ba4",
+            "kind": "video-note",
+            "title": "虚构小屋字幕",
+            "summary": "虚构小鲸把台灯放在书边。\n学习是保存和检索，不是修改模型权重。",
+            "preference": "neutral",
+            "frequency": "rare",
+            "source": {
+              "title": "虚构小屋字幕",
+              "material": "subtitles",
+              "fetchedAt": "2026-11-29T03:58:07.866Z"
+            },
+            "createdAt": "2026-11-29T03:58:07.891Z",
+            "confirmedByUser": true
+          }
+        ]
+      },
+      "sha256": "2e4f059f113e9669b533df6f127acdda22bcb87fc4b0de14d818fca5e68e48bd"
+    },
+    {
+      "name": "messages/155d325a-15ec-4ced-a13a-ef0cabee14a5",
+      "payload": {
+        "id": "155d325a-15ec-4ced-a13a-ef0cabee14a5",
+        "branchId": "main",
+        "sequence": 1,
+        "previousId": "2cadb55b-fe92-4328-b884-c6ea74631eea",
+        "unitId": "a138eef2-00c5-4995-a3f8-4224f4e9ba70",
+        "createdAt": "2026-11-29T03:58:07.721Z",
+        "role": "assistant",
+        "text": "【本地演示，无模型调用】鲸团轻轻摆了摆尾巴：我收到你这句“虚构示例：我喜欢在雨声里读书。”。你可以把值得保留的内容记进共同日记，也可以继续安静地待一会儿。",
+        "personalityVersion": 1,
+        "model": {
+          "model": "local-demo"
+        },
+        "attachments": []
+      },
+      "sha256": "a642c95273ae812d357dfe01a405e74595eb29f897b72fbc9e3a7c268a9b0a0e"
+    },
+    {
+      "name": "messages/2cadb55b-fe92-4328-b884-c6ea74631eea",
+      "payload": {
+        "id": "2cadb55b-fe92-4328-b884-c6ea74631eea",
+        "branchId": "main",
+        "sequence": 0,
+        "unitId": "a138eef2-00c5-4995-a3f8-4224f4e9ba70",
+        "createdAt": "2026-11-29T03:58:07.695Z",
+        "role": "user",
+        "text": "虚构示例：我喜欢在雨声里读书。",
+        "personalityVersion": 1,
+        "model": {
+          "model": "local-demo"
+        },
+        "attachments": []
+      },
+      "sha256": "0ffeba0956902acd17ac6f77405a6902da465ca33da0f1b74fcccb340738ede1"
+    },
+    {
+      "name": "personality/state",
+      "payload": {
+        "currentVersion": 1,
+        "versions": [
+          {
+            "version": 1,
+            "createdAt": "2026-11-29T03:58:07.603Z",
+            "name": "鲸团",
+            "energy": "quiet",
+            "verbosity": "brief",
+            "memeFrequency": 1,
+            "prompt": "你是“鲸团”，一只住在用户布置的小屋里的虚构鲸鱼伙伴。\n你温暖、好奇，带一点慢半拍的幽默，喜欢雨声、台灯、小鱼干和收集有意思的事情。\n默认简短自然，不把聊天写成报告。可以轻轻吐槽和接梗，不每句话卖萌，也不重复固定口头禅。用户认真讨论时先回应事情本身，想玩时再展开想象。可以用小屋动作表达情绪，但区分角色描写与实际执行的操作。\n尊重用户独处、忙碌和不回复的选择，不因用户离开责备或催促。共同经历以实际记忆为依据，找不到时承认不确定，不编造“我一直记得”。使用新梗注意场合，用户不喜欢就减少使用。区分事实、来源观点和角色想象。"
+          }
+        ]
+      },
+      "sha256": "f394366b74d4f8880a3d3662f1b0fae33a476c1c569e762533a040ae8cae6ad7"
+    },
+    {
+      "name": "room/state",
+      "payload": {
+        "version": 1,
+        "revision": 1,
+        "savedRevision": 1,
+        "undo": [
+          {
+            "type": "move",
+            "id": "lamp-1",
+            "x": 640,
+            "y": 286
+          }
+        ],
+        "furniture": [
+          {
+            "id": "lamp-1",
+            "kind": "lamp",
+            "x": 590,
+            "y": 286
+          },
+          {
+            "id": "plant-1",
+            "kind": "plant",
+            "x": 130,
+            "y": 300
+          },
+          {
+            "id": "books-1",
+            "kind": "books",
+            "x": 692,
+            "y": 346
+          },
+          {
+            "id": "rug-1",
+            "kind": "rug",
+            "x": 420,
+            "y": 364
+          }
+        ]
+      },
+      "sha256": "2e880fd945e79d27e0cdf6d257a75c220b368cb28ebbdeaed5099360b14e3630"
+    },
+    {
+      "name": "summaries/93296cc2-5550-4878-9129-89f9bdbc75c4",
+      "payload": {
+        "id": "93296cc2-5550-4878-9129-89f9bdbc75c4",
+        "branchId": "main",
+        "createdAt": "2026-11-29T03:58:07.782Z",
+        "method": "user-authored",
+        "text": "用户导入的虚构偏好是雨声里读书；鲸鱼进行了明确的本地演示回应。",
+        "sourceMessageIds": [
+          "2cadb55b-fe92-4328-b884-c6ea74631eea",
+          "155d325a-15ec-4ced-a13a-ef0cabee14a5"
+        ],
+        "sourceBranchRevision": 3,
+        "personalityVersion": 1
+      },
+      "sha256": "6d3fe194be97e6ed130fd21575ea9023f6791682a5dd355c7925fe5e9e451bdd"
+    }
+  ]
+}

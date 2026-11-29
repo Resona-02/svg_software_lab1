@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" width="840" height="420">
+  <rect id="wall" x="0" y="0" width="840" height="420" fill="#f3ecdf"/>
+  <rect id="floor" x="0" y="260" width="840" height="160" fill="#dfcfb5"/>
+  <rect id="window" x="304" y="48" width="232" height="174" fill="#acc6ca"/>
+  <line id="window-middle" x1="420" y1="48" x2="420" y2="222" stroke="#f9f5ed"/>
+  <line id="furniture-0-stem" x1="590" y1="272" x2="590" y2="321" stroke="#786747"/>
+  <rect id="furniture-0" x="562" y="241" width="56" height="33" fill="#eab95a"/>
+  <text font-size="12" id="furniture-0-label" x="576" y="347" fill="#5d625d">台灯</text>
+  <rect id="furniture-1" x="109" y="300" width="42" height="35" fill="#b9856b"/>
+  <ellipse id="furniture-1-leaves" cx="130" cy="280" rx="30" ry="27" fill="#759c85"/>
+  <text font-size="12" id="furniture-1-label" x="116" y="357" fill="#5d625d">绿植</text>
+  <rect id="furniture-2" x="654" y="324" width="76" height="44" fill="#d7987e"/>
+  <text font-size="12" id="furniture-2-label" x="678" y="384" fill="#5d625d">书本</text>
+  <ellipse id="furniture-3" cx="420" cy="364" rx="115" ry="27" fill="#c9c0a6"/>
+  <text font-size="12" id="furniture-3-label" x="406" y="407" fill="#5d625d">地毯</text>
+  <ellipse id="whale-body" cx="420" cy="285" rx="88" ry="49" fill="#5f929c"/>
+  <circle id="whale-eye" cx="458" cy="276" r="4" fill="#213e48"/>
+  <ellipse id="whale-fin" cx="402" cy="319" rx="24" ry="10" fill="#477b88"/>
+</svg>
