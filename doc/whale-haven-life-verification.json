@@ -1,0 +1,164 @@
+{
+  "version": "0.3.0",
+  "date": "2026-11-30",
+  "branch": "feat/dsh-whale-haven",
+  "implementationCommit": "00c6c27da7ad02a63fec9f055e24b7804d1ec91b",
+  "desktopAcceptance": true,
+  "desktopAcceptanceScope": "Native click jump, arrival then bed pose, window singing with visible head notes, edit interruption/cancel, preset selector, rain/snow/thunder preview, opt-in sound toggle, actual tomorrow forecast and same-day cached result. Audible sound was not recorded or independently judged; clock/rare conditions covered by injected tests.",
+  "host": {
+    "desktop": "2.0.16",
+    "dsh": "0.2.0-rc.1",
+    "cordis": "4.0.4",
+    "three": "0.187.0",
+    "profile": "whale-haven"
+  },
+  "tests": {
+    "cli": 198,
+    "vscodeParser": 10,
+    "dshSvg": 14,
+    "codeAtlas": 84,
+    "whaleHaven": 216,
+    "total": 522,
+    "failed": 0,
+    "typecheck": true,
+    "finalVisualOnlyFollowup": "After a cream outline was added to symbols, typecheck and 9 real-Three motion checks passed again; installed package and native screenshot rechecked."
+  },
+  "packageSha256": "0fa9deac53615414be4ad02244a6cb782001d3ab71fec514075dfbaa39185f13",
+  "publicPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.3.0.tgz",
+    "bytes": 2702456,
+    "sha256": "0fa9deac53615414be4ad02244a6cb782001d3ab71fec514075dfbaa39185f13",
+    "characterAssets": false
+  },
+  "localPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.3.0-local.tgz",
+    "bytes": 4620004,
+    "sha256": "7db0b0f429a5fd69358411e142b5e3e26975b2c3832f2e678aa95df9afae1249",
+    "characterAssets": true,
+    "redistribution": "local-user-preview-only",
+    "nativeInstalledArchiveVerified": true
+  },
+  "native": {
+    "frontendVersion": "0.3.0",
+    "backendVersion": "0.3.0",
+    "webgl": true,
+    "clickJump": true,
+    "bedRestAfterArrival": true,
+    "singAfterWindowArrival": true,
+    "visibleMusicNotes": true,
+    "editInterruptsActivity": true,
+    "cancelEditWithoutFurnitureChanges": true,
+    "presetSwitches": [
+      "clear",
+      "cloudy",
+      "rain",
+      "snow",
+      "thunder",
+      "auto"
+    ],
+    "nativeSoundToggleOnOff": true,
+    "audibleRecording": false,
+    "sdk": {
+      "packageEntry": "/private/tmp/whale-dsh-home/profiles/whale-haven/node_modules/dsh-whale-haven/lib/index.js",
+      "packageVersion": "0.3.0",
+      "desktopSdk": "/Applications/DSH Desktop.app/Contents/Resources/app/node_modules/@deepseek-ai/cordis/lib/index.js",
+      "scene3dContract": true,
+      "editCancel": true,
+      "usageContract": true,
+      "nativeRpc": 8,
+      "roomSvg": true,
+      "independentChat": true,
+      "proactiveModelDefaultOff": true,
+      "paidModelCalls": 0,
+      "verifiedAt": "2026-11-30T15:25:39.846Z",
+      "serviceUnavailableAfterUnload": true
+    }
+  },
+  "weather": {
+    "city": "上海",
+    "timeZone": "Asia/Shanghai",
+    "targetDate": "2026-12-01",
+    "nativeProfileAttempt": {
+      "date": "2026-11-30",
+      "targetDate": "2026-12-01",
+      "startedAt": "2026-11-30T15:15:31.676Z",
+      "status": "success"
+    },
+    "forecastFetchedAt": "2026-11-30T15:15:34.323Z",
+    "sameAttemptRetainedAfterPresetSwitchesAndReload": true,
+    "queryScope": "Fixed Shanghai coordinates, tomorrow start_date=end_date, daily fields only",
+    "realAdverseForecastsObserved": false,
+    "adverseScenesAreLocalPresets": true,
+    "quotaTests": "Daily concurrency, midnight, year boundary, restart, failure, timeout, cancellation, clock rollback, old backup restore and maintenance mutual exclusion with injected clocks/fetchers."
+  },
+  "paidModelCalls": 0,
+  "preservation": {
+    "protectedRecordsChecked": 3,
+    "changedProtectedRecords": [],
+    "privateBackupsIncluded": false,
+    "personaHistoryLearningRetained": true
+  },
+  "screenshots": [
+    {
+      "file": "artifacts/whale-life-local/screenshots/01-bed-rest.jpg",
+      "bytes": 383290,
+      "sha256": "0ad0eed3aa5d4398b1a48a03f6cc01ecd74eda21c2f5c36f0f75f4c7e8022eb9"
+    },
+    {
+      "file": "artifacts/whale-life-local/screenshots/02-character-jump.jpg",
+      "bytes": 409292,
+      "sha256": "b4b12792eeced138bd69cc21aeb689c724938a8358172f5cc0c1c3aebeff122d"
+    },
+    {
+      "file": "artifacts/whale-life-local/screenshots/03-thunder-preview.jpg",
+      "bytes": 404456,
+      "sha256": "68df08322ec67d6982a5bcea34df8f3588e8d218bd1021df7275994ffc55d99d"
+    },
+    {
+      "file": "artifacts/whale-life-local/screenshots/04-installed-version.jpg",
+      "bytes": 447007,
+      "sha256": "b9dd0cc9a26fc4547d358b1e4790adfe3719da71c84a60c65206a533d9e8c561"
+    },
+    {
+      "file": "artifacts/whale-life-local/screenshots/05-window-singing.jpg",
+      "bytes": 406101,
+      "sha256": "e6a66681d2102a46f7e12c13486ce52260a711d54c508180d036de9dec03d0ac"
+    },
+    {
+      "file": "artifacts/whale-life-local/screenshots/06-snow-window-singing.jpg",
+      "bytes": 409290,
+      "sha256": "11703ae0ad1e9741f11fcea3faa26360726a359e06cfc4009fab9e836ab4558e"
+    }
+  ],
+  "localCharacterSources": [
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/idle.png",
+      "bytes": 194006,
+      "sha256": "38305389188ecc9494caead9bd2b6631093de7403772d7c71e06fb1f048e0640"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/idle.webp",
+      "bytes": 910894,
+      "sha256": "ae6c69438c6709325f9d242000f4e12f4be1c2bbcd450ed4b70b3f9273e30077"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/run.webp",
+      "bytes": 808578,
+      "sha256": "5babcb6ca57abdd95a6ed0f66ef94800b0e765a67ab678ce21c52874dac3e155"
+    }
+  ],
+  "evidence": [
+    "verification/whale-life-all-tests.txt",
+    "verification/whale-life-typecheck.txt",
+    "verification/whale-life-symbols-final.txt",
+    "verification/whale-life-installed.json"
+  ],
+  "limits": [
+    "Original art articulated as a continuous 2.5D surface, not a full 3D skeleton.",
+    "Shanghai tomorrow forecast, not live outdoor observation or official weather warnings.",
+    "No background weather requests while DSH is closed; one attempt per Shanghai date while running.",
+    "No fresh native long-press cross-position drag or screen chooser acceptance this update; historical scope remains separate.",
+    "Public placeholder package excludes local character art; local package and screenshots remain local only."
+  ],
+  "releaseTag": "whale-haven-v0.3.0"
+}

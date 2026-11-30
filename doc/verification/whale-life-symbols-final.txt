@@ -1,0 +1,17 @@
+✔ a click has anticipation, airborne height and landing, then the same event cannot replay (2.776ms)
+✔ bed rest eases onto a real mattress and movement interrupts without reviving the old event (2.748208ms)
+✔ editing, grabbing or a changed/removed bed safely cancel sleeping and keep the captured anchor only during recovery (10.726125ms)
+✔ singing is local and lasts until interrupted, while reduced motion keeps a readable static pose (14.205792ms)
+✔ bed feet follow each legal orientation and original face stays substantially still while tail moves (0.506042ms)
+✔ a fresh walk or edit consumes an arriving event instead of playing it when the blocker ends (0.243708ms)
+✔ the real Three surface lies on the mattress with the original head toward the rotated pillow, and closes all scene objects (7.39275ms)
+✔ active song indicators project above the transformed head for rotated cameras and disappear immediately on stop (13.249791ms)
+✔ sleep indicators remain beside the pillow when the bed turns in either direction (4.006042ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 298.922208
