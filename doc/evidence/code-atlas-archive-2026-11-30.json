@@ -1,0 +1,122 @@
+{
+  "date": "2026-11-30",
+  "selectedPackageSha256": "50a9d8f071822ab4e8c197222e2cd3bec065cac40a55d5f3e0af2118e40a3e09",
+  "selectedPackageBytes": 2183929,
+  "selectedPackageFiles": 27,
+  "selectedPackageEqualsInstalledHistoricalProfile": true,
+  "newRebuildSha256": "6059fe274aee56707d555013e585a003d23efd6d38fd601b46d270286de698b9",
+  "newRebuildDelivered": false,
+  "comparison": "Raw package contents differ in 10 files: 5 generated JS files contain only build-root path differences (bundle source labels/module factory keys), and their 5 source maps differ only in sources paths. All source-map sourcesContent, mappings and names are identical. After replacing the two documented build-root prefixes, every generated JS file is byte-identical. All other 17 files match exactly. The installed historical package equals the 50a9 release tgz in every unpacked file. Thus the 6059 rebuild is not byte-identical and not merely tgz metadata; evidence supports equivalent executable/source content modulo build-root labels.",
+  "scope": "Read-only archive bytes and installed package files. No installation, UI launch, model call or profile mutation.",
+  "installedFileComparison": [
+    {
+      "file": "lib/analysis.js",
+      "equal": true
+    },
+    {
+      "file": "lib/client-controller.js",
+      "equal": true
+    },
+    {
+      "file": "lib/client.js",
+      "equal": true
+    },
+    {
+      "file": "lib/core.js",
+      "equal": true
+    },
+    {
+      "file": "lib/index.js",
+      "equal": true
+    },
+    {
+      "file": "lib/map-viewport.js",
+      "equal": true
+    },
+    {
+      "file": "lib/navigation-history.js",
+      "equal": true
+    },
+    {
+      "file": "lib/remote-adapter.js",
+      "equal": true
+    },
+    {
+      "file": "lib/test-file-label.js",
+      "equal": true
+    },
+    {
+      "file": "lib/typert.host.js",
+      "equal": true
+    },
+    {
+      "file": "lib/typert.remote-client.js",
+      "equal": true
+    },
+    {
+      "file": "package.json",
+      "equal": true
+    },
+    {
+      "file": "lib/analysis.js.map",
+      "equal": true
+    },
+    {
+      "file": "lib/client-controller.js.map",
+      "equal": true
+    },
+    {
+      "file": "lib/client.js.map",
+      "equal": true
+    },
+    {
+      "file": "lib/core.js.map",
+      "equal": true
+    },
+    {
+      "file": "lib/index.js.map",
+      "equal": true
+    },
+    {
+      "file": "lib/map-viewport.js.map",
+      "equal": true
+    },
+    {
+      "file": "lib/navigation-history.js.map",
+      "equal": true
+    },
+    {
+      "file": "lib/remote-adapter.js.map",
+      "equal": true
+    },
+    {
+      "file": "lib/test-file-label.js.map",
+      "equal": true
+    },
+    {
+      "file": "lib/typert.host.js.map",
+      "equal": true
+    },
+    {
+      "file": "lib/typert.remote-client.js.map",
+      "equal": true
+    },
+    {
+      "file": "README.md",
+      "equal": true
+    },
+    {
+      "file": "THIRD_PARTY_NOTICES.md",
+      "equal": true
+    },
+    {
+      "file": "lib/index.d.ts",
+      "equal": true
+    },
+    {
+      "file": "cordis.patch.yml",
+      "equal": true
+    }
+  ],
+  "sourceUnchangedSinceAcceptedRelease": true
+}

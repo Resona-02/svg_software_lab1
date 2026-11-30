@@ -2,7 +2,7 @@
 
 ## 1. 范围、基线与运行
 
-当前 phase2-complete / p2-complete 同时交付 [VSCode 实践](vscode.md)、本页的插件式 CLI 和 [DSH 插件](dsh.md)。下文保留 CLI 架构与验收说明。沿用原仓库 main 的 `bacf584`，保留此前 Command 重构与缺陷修复；作业要求的兼容性对照仍是 `final`。`p2` 仍是原 CLI 发布快照，后续两部分在 `p2-complete` 中提供；历史标签不重写。
+当前 phase2-complete / p2-complete 同时交付 [VSCode 实践](vscode.md)、本页的插件式 CLI 和 [DSH 插件](dsh.md)。下文保留 CLI 架构与验收说明。沿用原仓库 main 的 `bacf584`，保留此前 Command 重构与缺陷修复；作业要求的兼容性对照仍是 `final`。`p2` 仍是原 CLI 发布快照，后续两部分在 `p2-complete` 中提供。**这与题目要求完整源码使用 tag `p2` 尚未完全对齐，不能把 `p2-complete` 当作已满足指定标签要求。** 2026-11-27 的 CLI 与 VSCode 验收、补充证据及待处理交付项见[专项验收记录](cli-vscode-review.md)。
 
 启动方法见[根 README](../README.md)。默认启用四个可选插件包，`--builtin-only` 关闭它们；内置六类图形及全部 Phase 1 命令始终可用。`--config <file>` 选择配置装配，不先装默认可选插件，避免重复注册。`help` 来自实际注册的命令列表。
 
@@ -44,6 +44,24 @@
 | AttributeHandler，`src/application/AttributeHandler.ts` | `EditReceiver.set` → `AttributeTransaction` | 将特定图形的属性语义与通用 set 分离 | 零命中保留 Phase 1 白名单；唯一命中执行；多命中拒绝；部分失败整体补偿，不能转入默认处理 |
 
 所有扩展实例有稳定 `name`；四种注册方法由 `PluginContext` 提供。插件是实现 `Plugin.activate` 的类实例。`ExtensionRegistry` 是唯一注册与校验入口，插件无需知道清单比较或历史栈内部结构。
+
+### 3.1 已有实现与可选扩展缺省行为
+
+| 扩展点 | 已有实现（实际源码） | 禁用相应可选扩展后的行为 |
+|---|---|---|
+| ShapeProvider | `plugins/builtin-shapes/BuiltinShapeProvider.ts`：由 `BuiltinShapesPlugin.activate` 注册 rect、circle、ellipse、line、text、g；`plugins/shape-box/BoxProvider.ts`：注册 box | 内置六类照常使用；创建 box 报未知图形；读入 `g data-kind="box"` 时由普通 g provider 读回 |
+| CommandProvider / Command | `plugins/builtin-commands/BuiltinCommandProvider.ts`：原有命令；`plugins/command-stats/StatsProvider.ts` → `StatsCommand.ts`；`plugins/command-dir/DirProvider.ts` → `DirCommand.ts` | 原有命令及其输出不变；各自独立禁用 stats 或 dir 后，help 不再列出它，执行时报 `error: unknown command: <name>` |
+| TreeDecorator | `plugins/shape-box/BoxTypeLabel.ts`：`box-type-label`；`plugins/tree-star/ModifiedStar.ts`：`modified-star` | 分别移除类型标签或星号；二者均禁用时 tree 与 Phase 1 基线逐字节一致 |
+| AttributeHandler | `plugins/shape-box/BoxAttributes.ts`：`box-attributes`，处理 box 的 fill 与 label | 未命中时保留图形本身的属性白名单；普通 rect 的 fill 仍可设置，label 报 `error: unknown attribute: label`。单独移除 box handler 后不再执行对子部件的属性传播 |
+
+### 3.2 调用位置与违反契约的处理
+
+- **ShapeProvider**：`src/domain/ShapeFactory.ts` 的 `create` / `fromSvg` 调用 `create` / `read`；上游分别是 `src/application/EditReceiver.ts:create` 与 `src/infrastructure/SvgCodec.ts:decodeShape`。未注册类型报 `unknown shape type: <type> (is the plugin loaded?)`；返回的 id 与请求不一致报 `invalid shape provider result: <name>`。参数和结构异常由 provider 抛出，由 CLI 边界加 `error:`。创建失败不插入子树，读回失败不替换当前文档。
+- **CommandProvider / Command**：`src/cli/CommandFactory.ts:parse` 查询注册表并调用 provider 的 `create`；`src/cli/CommandDispatcher.ts:execute` 交给 `src/application/CommandExecutor.ts:executeCommand` 执行命令。参数错误使用插件提供的 syntax 报用法；未知名称按上表报错。执行失败不记入历史，编辑中的恢复由 Receiver / UndoState 负责；命令不得绕过公开协议直接修改历史。
+- **TreeDecorator**：`src/application/ViewReceiver.ts:decorate` 调用每个实例的 `decorate`。空字符串不追加，非空字符串按注册顺序追加；非字符串报 `invalid tree decorator result: <name>`。回调异常传至 CLI 的错误边界，不把半棵树输出为成功结果。装饰器只读访问当前文档和保存基准，实例内保存自己的缓存。
+- **AttributeHandler**：`src/application/EditReceiver.ts:set` 先调用全部 `handles`，再调用唯一命中者的 `apply`；`src/application/AttributeTransaction.ts:set` 记录补偿。多命中报 `ambiguous attribute handlers: ...`；异步处理报 `attribute handler must be synchronous: <name>`；无效反馈报 `invalid attribute result: <name>`；越界写和关闭后写分别报 `attribute edit outside target: <id>` 与 `attribute transaction is closed`。通过事务登记的部分写入整体回滚，undo/redo 历史保留，不再尝试默认处理。
+
+四类扩展的注册共同经过 `src/application/ExtensionRegistry.ts:activate`，缺少稳定名称或必需方法的实例使当前插件激活失败，重复名称和清单不匹配使用第 4 节规定的错误并撤销全部暂存项。只读回调擅自修改模型、命令自行篡改历史、处理器绕过 `AttributeEdit` 写入都属于插件违约；进程内类型契约不提供对任意副作用的隔离，详见 ADR 001、004。
 
 ## 4. 两种装配和清单
 
@@ -91,7 +109,7 @@ box 使用 Group 的通用容器协议，核心没有 box 分支。内部必要�
 | 角色 | 对应代码 | 职责 |
 |---|---|---|
 | Client | DirectoryReceiver | 只按自身需求读取目录项、排序、格式化和归一化错误 |
-| Target | DirectoryReader | 定义 `read(path)`，返回简单的 name/kind 数据 |
+| Target | DirectoryReader | 定义 `list(path)`，返回简单的 name/kind 数据 |
 | Adaptee | Node `fs/promises.readdir` 与 Dirent | 提供平台文件系统 API |
 | Adapter | NodeDirectoryAdapter | 调用 readdir，将 Dirent 转为 Target 的目录项 |
 

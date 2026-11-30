@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "date": "2026-11-30",
+  "scope": [
+    "CLI",
+    "VSCode SVG",
+    "DSH Code Atlas",
+    "DSH Whale Haven"
+  ],
+  "packages": [
+    {
+      "source": "extensions/vscode-svg/svg-software-lab-0.1.0.vsix",
+      "destination": "packages/vscode/svg-software-lab-0.1.0.vsix",
+      "purpose": "VSCode SVG badge and native Outline extension",
+      "version": "0.1.0",
+      "bytes": 57652,
+      "sha256": "de216202c57ef70d5952b083e5fd7fbbda91a7a9bc2eda9a02b5b4485b739cd9",
+      "localOnly": false
+    },
+    {
+      "source": "extensions/dsh-code-atlas/artifacts/dsh-code-atlas-0.3.0.tgz",
+      "destination": "packages/dsh-code-atlas/dsh-code-atlas-0.3.0.tgz",
+      "purpose": "Exact Code Atlas 0.3.0 archive used in the documented native acceptance; retained rather than a path-dependent rebuild",
+      "version": "0.3.0",
+      "bytes": 2183929,
+      "sha256": "50a9d8f071822ab4e8c197222e2cd3bec065cac40a55d5f3e0af2118e40a3e09",
+      "localOnly": false
+    },
+    {
+      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.2.0.tgz",
+      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.2.0.tgz",
+      "purpose": "Whale Haven public placeholder build without character art",
+      "version": "0.2.0",
+      "bytes": 2649571,
+      "sha256": "bcb931871fec9b7034fdbbdf80ed2b74540d262a4b7598c3cd98953a1fe7263b",
+      "localOnly": false
+    },
+    {
+      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.2.0-local.tgz",
+      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.2.0-local.tgz",
+      "purpose": "Whale Haven local character build accepted in native Desktop",
+      "version": "0.2.0",
+      "bytes": 4567620,
+      "sha256": "31fbcf83bddf9b7a1f294071a44bd6958fe93e191f4b6b1c5da3ca64af516889",
+      "localOnly": true
+    },
+    {
+      "source": "extensions/dsh-svg/artifacts/dsh-svg-workbench-0.1.0.tgz",
+      "destination": "optional/legacy-dsh-svg/dsh-svg-workbench-0.1.0.tgz",
+      "purpose": "Legacy SVG tools for the separate rc.5 host",
+      "version": "0.1.0",
+      "bytes": 202148,
+      "sha256": "2e3379642d13deac4071425606095a00362d1a78e1c029f3fd5a4751d924aed0",
+      "localOnly": false
+    }
+  ],
+  "nodeTests": {
+    "cli": 198,
+    "vscodeParser": 10,
+    "legacyDshSvg": 14,
+    "codeAtlas": 84,
+    "whaleHaven": 162,
+    "total": 468,
+    "failed": 0
+  },
+  "vscodeInstalledHost": {
+    "checks": 14,
+    "passed": true,
+    "version": "1.146.0",
+    "evidence": "evidence/vscode-vsix-2026-11-30.json"
+  },
+  "evidence": [
+    "verification/whale-3d-cli-regression.txt",
+    "verification/whale-3d-vscode-regression.txt",
+    "verification/whale-3d-svg-regression.txt",
+    "verification/whale-3d-atlas-regression.txt",
+    "verification/whale-3d-tests.txt",
+    "verification/whale-3d-typecheck.txt",
+    "whale-haven-3d-verification.json",
+    "code-atlas-verification.md",
+    "dsh-package-evidence.json"
+  ],
+  "historicalEvidence": "cli-vscode-review.md and evidence/*2026-11-27.json are dated historical records, not the hash of the newly rebuilt VSIX.",
+  "runtimeSource": {
+    "whaleImplementationCommit": "a7cb892dade31af9a854a95c77af69fd14ed19a4",
+    "atlasRelease": "code-atlas-v0.3.0"
+  },
+  "paidModelCallsDuringThisDelivery": 0,
+  "limits": [
+    "No fresh mouse-driven Atlas or VSCode acceptance is claimed; existing native screenshots retained.",
+    "Whale screen chooser returns NotSupportedError; no capture or transmission.",
+    "Whale native hand-drag confirmed by user; low/2D mode checks are browser/offline coverage.",
+    "Published p2 remains CLI-only and is not overwritten; use the new comprehensive tag/bundle for this delivery."
+  ],
+  "gitTag": "coursework-complete-2026-11-30",
+  "atlasArchiveSelection": {
+    "selectedSha256": "50a9d8f071822ab4e8c197222e2cd3bec065cac40a55d5f3e0af2118e40a3e09",
+    "sourceUnchangedSinceRelease": true,
+    "evidence": "evidence/code-atlas-archive-2026-11-30.json",
+    "reason": "Use the original natively accepted archive. Rebuild differs only in bundler path labels and source-map paths, but is not byte-identical."
+  }
+}

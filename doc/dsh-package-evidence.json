@@ -4,7 +4,7 @@
     "cordis": "4.1.0",
     "dsh": "0.2.2-rc.5"
   },
-  "packageSha256": "72cf3cfe3bf98f2c2aaa70eec21018aab8821cbe047ba15e4b4ca3e05a080aee",
+  "packageSha256": "2e3379642d13deac4071425606095a00362d1a78e1c029f3fd5a4751d924aed0",
   "isolation": "Package extracted outside repository sources; host SDK peers supplied separately",
   "checks": [
     "bundle manifest and patch",
