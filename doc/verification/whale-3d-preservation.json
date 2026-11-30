@@ -1,0 +1,26 @@
+{
+  "preservedOriginalDocuments": [
+    {
+      "name": "personality/state.json",
+      "unchanged": true
+    },
+    {
+      "name": "branches/main.json",
+      "unchanged": true
+    },
+    {
+      "name": "room/state.json",
+      "unchanged": true
+    }
+  ],
+  "personalityVersions": [
+    1,
+    2
+  ],
+  "currentPersonalityVersion": 2,
+  "roomVersion": 2,
+  "legacyLayoutRetained": true,
+  "savedRevision": 6,
+  "revision": 6,
+  "localModelRequests": 0
+}

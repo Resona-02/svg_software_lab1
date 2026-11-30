@@ -1,0 +1,35 @@
+
+> dsh-svg-workbench@0.1.0 check
+> tsc --noEmit
+
+
+> dsh-svg-workbench@0.1.0 test
+> npm run build && node --test test/*.test.mjs
+
+
+> dsh-svg-workbench@0.1.0 build
+> node scripts/build.mjs
+
+Built lib/index.js (shared SVG core included, DSH services external).
+✔ real Cordis + DSH Tools + Native executor register seven model-visible tools and unload them (33.351167ms)
+✔ tools fail explicitly without an Agent instead of sharing a global canvas (9.886875ms)
+✔ official tool schema rejects malformed operations and non-string arguments before model edits (125.301ms)
+✔ create/edit/undo/redo reuse box semantics and local history through the real DSH pipeline (157.387292ms)
+✔ inspect returns actual attributes to both canonical data and model-facing content (28.821958ms)
+✔ invalid domain edits and protected box component operations preserve document, revision and redo (45.975292ms)
+✔ two Agent sessions keep their document and undo histories isolated (108.968083ms)
+✔ same-session concurrent calls are serialized in admission order (58.676042ms)
+✔ export and inspect preserve undo/redo and do not create a save barrier (168.300334ms)
+✔ open accepts generated SVG including box, then invalid or duplicate-id XML leaves session intact (78.888833ms)
+✔ text is passed directly as arguments and never interpreted as a shell or CLI line (37.97425ms)
+✔ agent disposal and explicit close remove only that conversation; plugin reload starts empty (91.037167ms)
+✔ pre-aborted calls and invalid numeric dimensions leave an existing document intact (56.724667ms)
+✔ large inputs are rejected before changing the active document or history (55.429ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1466.890625

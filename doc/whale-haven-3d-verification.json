@@ -1,0 +1,133 @@
+{
+  "version": "0.2.0",
+  "date": "2026-11-30",
+  "branch": "feat/dsh-whale-haven",
+  "implementationCommit": "a7cb892dade31af9a854a95c77af69fd14ed19a4",
+  "desktopAcceptance": true,
+  "desktopAcceptanceScope": "Documented local-character native Desktop paths; cross-position long-press drag confirmed by user and committed drop receipts. Low-quality and 2D switch checked in browser fixture plus automated tests, not claimed as native manual coverage.",
+  "host": {
+    "desktop": "2.0.16",
+    "dsh": "0.2.0-rc.1",
+    "cordis": "4.0.4",
+    "three": "0.187.0",
+    "profile": "whale-haven"
+  },
+  "tests": {
+    "core": 198,
+    "vscode": 10,
+    "dshSvg": 14,
+    "codeAtlas": 84,
+    "whaleHaven": 162,
+    "total": 468,
+    "failed": 0,
+    "typecheck": true
+  },
+  "packageSha256": "bcb931871fec9b7034fdbbdf80ed2b74540d262a4b7598c3cd98953a1fe7263b",
+  "publicPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.2.0.tgz",
+    "bytes": 2649571,
+    "characterAssets": false,
+    "validated": "build, package boundary and offline feature checks"
+  },
+  "localPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.2.0-local.tgz",
+    "bytes": 4567620,
+    "sha256": "31fbcf83bddf9b7a1f294071a44bd6958fe93e191f4b6b1c5da3ca64af516889",
+    "characterAssets": true,
+    "redistribution": "local-user-preview-only",
+    "nativeInstalledArchiveVerified": true
+  },
+  "native": {
+    "sidePanel": true,
+    "webgl": true,
+    "characterAnimation": true,
+    "cameraRotateZoomReset": true,
+    "groundWalking": true,
+    "hotspotAcrossDoor": true,
+    "stop": true,
+    "motionClearsAfterCompletion": true,
+    "layoutSave": true,
+    "layoutRotateUndoCancel": true,
+    "undoTransactionBoundary": true,
+    "draftAcrossDrawer": true,
+    "widgetVisibility": true,
+    "uninstallEntryAndWidgetAbsent": true,
+    "nativeRpcCount": 8,
+    "serviceUnavailableAfterUnload": true,
+    "samePlaceLongPressDrop": true,
+    "crossPlaceLongPressDrop": "user-confirmed",
+    "committedDropReceipts": 2
+  },
+  "screen": {
+    "apiExists": true,
+    "actualChooser": "NotSupportedError",
+    "localFramesCaptured": 0,
+    "framesTransmitted": 0,
+    "modelsInvoked": 0,
+    "fallback": "subtitle/text/link reading"
+  },
+  "preservation": {
+    "originalDocuments": [
+      {
+        "name": "personality/state.json",
+        "unchanged": true
+      },
+      {
+        "name": "branches/main.json",
+        "unchanged": true
+      },
+      {
+        "name": "room/state.json",
+        "unchanged": true
+      }
+    ],
+    "personalityVersions": [
+      1,
+      2
+    ],
+    "currentVersion": 2,
+    "legacyLayoutRetained": true,
+    "privateDataInPublicGitOrZip": false
+  },
+  "paidModelCalls": 0,
+  "onlineModelAcceptance": false,
+  "browserFixture": {
+    "virtualDataOnly": true,
+    "nativeDshAcceptance": false,
+    "viewportCases": [
+      {
+        "width": 1366,
+        "height": 768
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "captureWidth": 1910
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "horizontalOverflow": false
+      }
+    ],
+    "lowQualityDrawCalls": 105,
+    "standardDrawCalls": 214,
+    "guaranteedFps": false
+  },
+  "limitations": [
+    "Desktop 2.0.16 system display selection unsupported; no screen understanding",
+    "No new paid/online model call or online personality evaluation",
+    "Native manual mode-switch/forced WebGL failure not claimed; browser/offline coverage only",
+    "Public archive excludes unlicensed character art; native screenshots with role art stay in local-only delivery"
+  ],
+  "nativeScreenshots": {
+    "scope": "local-only due to character asset permissions",
+    "home": "screenshots/15-native-home-release.jpg",
+    "grabDrop": "screenshots/12-native-grab-drop-final.jpg",
+    "undoBoundary": "screenshots/11-native-undo-boundary-final.jpg",
+    "status": "screenshots/13-native-status-final.jpg",
+    "screenFallback": "screenshots/08-native-screen-unsupported.jpg",
+    "draft": "screenshots/07-native-draft-preserved.jpg",
+    "widget": "screenshots/14-native-widget-return.jpg"
+  }
+}

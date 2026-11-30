@@ -1,0 +1,26 @@
+
+> svg-software-lab@0.1.0 check
+> tsc -p . --noEmit
+
+
+> svg-software-lab@0.1.0 test
+> npm run compile --silent && node --test dist/test/*.test.js
+
+✔ root, nested groups, leaves and unnamed SVG elements retain source order (7.146083ms)
+✔ one parser instance reflects successive edits, incomplete content and recovery (1.095584ms)
+✔ UTF-16 offsets are exact after CRLF, Chinese and supplementary Unicode (1.200958ms)
+✔ quoted >, comments, CDATA and processing instructions do not invent outline nodes (2.198458ms)
+✔ namespace prefixes and SVG tags beyond the CLI whitelist are preserved (0.61725ms)
+✔ numeric and predefined entities in id are decoded while source locations are untouched (0.417166ms)
+✔ unclosed, mismatched, malformed and multiple-root XML clears the outline (91.746042ms)
+✔ DOCTYPE and ENTITY declarations are rejected; declarations written as comments are harmless (0.677791ms)
+✔ non-SVG XML roots and unrelated root namespaces do not populate SVG outline (0.500709ms)
+✔ element ranges include complete non-self-closing elements and nested selections stay contained (0.8555ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 413.141042
