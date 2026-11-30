@@ -1,8 +1,9 @@
+import { balconyRestHotspot } from './BalconyRestHotspot.js';
 import { hotspotsForRoom, isPositionWalkable, type Room3DState, type RoomHotspot } from './Room3D.js';
 
 /** A small real extension boundary: propose local interest points, never chat or model commands. */
 export interface RoomHotspotProvider { readonly id:string; provide(room:Readonly<Room3DState>):readonly RoomHotspot[] }
-export const roomHotspotProviders: readonly RoomHotspotProvider[] = [];
+export const roomHotspotProviders: readonly RoomHotspotProvider[] = [balconyRestHotspot];
 export function validateExtraHotspots(room:Room3DState,extra:readonly RoomHotspot[]):RoomHotspot[]{
   if(!Array.isArray(extra)||extra.length>24)throw new Error('ROOM_HOTSPOT_INVALID: 扩展热点数量无效。');
   const seen=new Set(hotspotsForRoom(room).map(h=>h.id));
