@@ -37,7 +37,7 @@ materials/                          任务原文、提供的课件/笔记与实�
 history/svg-software-lab1.bundle     可离线恢复的选定 Git 历史
 ```
 
-源码中保留全部必要实现文件和依赖锁文件。没有塞入可重新安装的 `node_modules`、缓存、临时测试 profile、私人人格/聊天存档、真实备份或凭据。安装包已经准备好；重新开发及运行源码测试时再安装依赖。安装、重新构建和官方宿主测试下载可能访问软件源，这与插件运行时调用模型是两回事。
+源码中保留全部必要实现文件和依赖锁文件。没有塞入可重新安装的 `node_modules`、缓存、临时测试 profile、私人人格/聊天存档、真实备份或凭据。安装包已经准备好；重新开发及运行源码测试时再安装依赖。总包重建脚本另需 Git、tar 与 Python 3（标准库 ZIP）；安装、重新构建和官方宿主测试下载可能访问软件源，这与插件运行时调用模型是两回事。
 
 本次带 `local` 的总包包含课程参考 PDF、本机角色安装包及真实角色截图，供本次本机交付使用。默认不加 `--local-extras` 的代码归档不含这些本机附加内容，安装小屋时选用公开占位包。公开 Git 只提交源码、文档和允许公开的占位素材；本机角色素材尚无明确公开分发许可，不把整包直接发布为公共 Release。
 
@@ -220,7 +220,7 @@ npm --prefix extensions/vscode-svg run test:vsix
 源码的准确提交及选定 refs 记录在 `manifest.json`。历史包不复制原工作目录 `.git`、凭据、工作树配置或 reflog；需要恢复版本时可运行：
 
 ```sh
-git clone --branch coursework-complete-2026-11-30 history/svg-software-lab1.bundle coursework-repo
+git clone --branch coursework-complete-2026-11-30-r1 history/svg-software-lab1.bundle coursework-repo
 cd coursework-repo
 git log --oneline --decorate -15
 ```

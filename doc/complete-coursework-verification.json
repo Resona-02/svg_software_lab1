@@ -92,7 +92,7 @@
     "Whale native hand-drag confirmed by user; low/2D mode checks are browser/offline coverage.",
     "Published p2 remains CLI-only and is not overwritten; use the new comprehensive tag/bundle for this delivery."
   ],
-  "gitTag": "coursework-complete-2026-11-30",
+  "gitTag": "coursework-complete-2026-11-30-r1",
   "atlasArchiveSelection": {
     "selectedSha256": "50a9d8f071822ab4e8c197222e2cd3bec065cac40a55d5f3e0af2118e40a3e09",
     "sourceUnchangedSinceRelease": true,

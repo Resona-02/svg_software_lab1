@@ -107,8 +107,21 @@ try {
   await writeFile(resolve(base, 'SHA256SUMS.txt'), checksums.join('\n') + '\n');
   await mkdir(dirname(output), { recursive: true });
   await rm(temporaryOutput, { force: true });
-  execFileSync('zip', ['-qr', temporaryOutput, 'SoftwareDesignAssignment'], { cwd: staging });
-  execFileSync('unzip', ['-tq', temporaryOutput], { stdio: 'pipe' });
+  // Python's standard ZIP writer sets the UTF-8 filename flag. The macOS zip
+  // command can omit it, leaving Chinese names unreadable in other extractors.
+  execFileSync('python3', ['-c', `
+from pathlib import Path
+import sys, zipfile
+base, output = Path(sys.argv[1]), Path(sys.argv[2])
+with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+    for path in sorted(base.rglob('*')):
+        if path.is_file():
+            archive.write(path, path.relative_to(base.parent))
+with zipfile.ZipFile(output) as archive:
+    invalid = archive.testzip()
+    if invalid:
+        raise RuntimeError('Invalid archive member: ' + invalid)
+`, base, temporaryOutput]);
   await rename(temporaryOutput, output);
   const result = { archive: output, sourceCommit: commit, localOnly: localExtras, bytes: (await stat(output)).size, files: checksums.length + 1, sha256: sha256(await readFile(output)), zipIntegrityPassed: true };
   await writeFile(output.replace(/\.zip$/, '.json'), JSON.stringify(result, null, 2) + '\n');

@@ -2,7 +2,7 @@
 
 基于 [Resona-02/svg_software_lab1](https://github.com/Resona-02/svg_software_lab1) 的 Phase 1，交付插件式 SVG CLI、VSCode SVG 扩展，以及 DSH Code Atlas 和鲸归 3D 小屋。整包目录、安装步骤、设计模式与验收边界见 [完整作业说明](doc/complete-coursework-guide.md)。
 
-本次完整源码在 **`feat/dsh-whale-haven` 分支**；综合交付使用 `coursework-complete-2026-11-30` 标签。`final` 保留 Phase 1，`p2-complete` 是历史 CLI / VSCode 补齐快照。原已发布的 `p2` 缺少 VSCode 源码，尚未获授权改写；因此课程要求的 `p2` 标签交付仍需处理，不能把新压缩包等同于这一标签要求已完成。
+本次完整源码在 **`feat/dsh-whale-haven` 分支**；综合交付使用 `coursework-complete-2026-11-30-r1` 标签。`final` 保留 Phase 1，`p2-complete` 是历史 CLI / VSCode 补齐快照。原已发布的 `p2` 缺少 VSCode 源码，尚未获授权改写；因此课程要求的 `p2` 标签交付仍需处理，不能把新压缩包等同于这一标签要求已完成。
 
 **Code Atlas 0.3 在 `feat/dsh-code-atlas` 分支**：以任务为中心的只读代码审阅工作台，提供运行流程、设计取舍、小步重构计划及两次扫描间的文件变化核验。SVG 关系图保留为辅助视图。适配本机 Desktop 2.0.16 / DSH 0.2.0-rc.1，使用独立 profile。见 [安装与使用](extensions/dsh-code-atlas/README.md)、[本次设计与后续方向](doc/code-atlas-v3.md)、[实际验收范围](doc/code-atlas-verification.md)。
 
