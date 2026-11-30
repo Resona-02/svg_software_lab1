@@ -63,7 +63,7 @@ export class WhaleEngine {
   private readonly owner = randomUUID();
   constructor(dataDir: string, private readonly options: { clock?: () => number; fetcher?: SourceFetcher; model?: WhaleModelPort; lease?: boolean; storageHooks?: { beforeWrite?: (name:string,payload:unknown)=>void|Promise<void> } } = {}) {
     this.store = new PrivateStore(dataDir,options.storageHooks); this.personality = new PersonalityRepository(this.store); this.memory = new MemoryRepository(this.store); this.backup = new BackupManager(this.store,{'app/state':validateAppState}); this.model = options.model;
-    this.scene = new RoomSceneService(this.store, { clock: () => this.now(), onChange: snapshot => { if (this.app && !this.lifetime.signal.aborted) void this.run(async () => { const event=snapshot.lastInteraction; if(event && event.eventId!==this.lastRoomInteraction){this.lastRoomInteraction=event.eventId;if(event.interaction==='rest'){this.state='resting';this.notice='大肥鱼到床边休息了。这是本地动作。';}} await this.bump(); }).catch(() => {}); } });
+    this.scene = new RoomSceneService(this.store, { clock: () => this.now(), onChange: snapshot => { if (this.app && !this.lifetime.signal.aborted) void this.run(async () => { const event=snapshot.lastInteraction; if(event && event.eventId!==this.lastRoomInteraction){this.lastRoomInteraction=event.eventId;if(event.interaction==='rest'){if(!this.request)this.state='resting';this.notice='大肥鱼在选定的位置休息了。这是本地动作。';}} await this.bump(); }).catch(() => {}); } });
   }
   private now() { return (this.options.clock ?? Date.now)(); }
   async init(): Promise<void> {
