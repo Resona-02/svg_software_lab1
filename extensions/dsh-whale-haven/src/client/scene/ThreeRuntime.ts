@@ -61,7 +61,7 @@ class ThreeRoom implements SceneRuntime {
   private size = { width: 1, height: 1 };
   constructor(private readonly three: ThreeModule, private readonly container: HTMLElement, private props: SceneProps) {
     try {
-    this.actorPoint = { ...props.room.character };
+    this.actorPoint = { x: props.room.character.x, z: props.room.character.z };
     this.scene = new three.Scene(); this.scene.background = new three.Color('#e9e4d8');
     this.camera = new three.OrthographicCamera(-16, 16, 10, -10, 0.1, 100);
     try { this.renderer = new three.WebGLRenderer({ antialias: props.quality !== 'low', alpha: false, powerPreference: 'low-power' }); }
@@ -184,8 +184,8 @@ class ThreeRoom implements SceneRuntime {
   private frame(now: number, delta: number) {
     if (this.life.disposed || (this.props.quality === 'low' && now - this.lastRender < 32)) return; this.lastRender = now;
     const motion = this.props.motion?.roomRevision !== undefined && this.props.motion.roomRevision !== this.props.room.revision ? undefined : this.props.motion;
-    const sampled = sampleMotion(motion, this.props.room.character, Date.now());
-    const previous = this.actorPoint; this.actorPoint = this.dragPoint ?? sampled.point;
+    const sampled = sampleMotion(motion, { x: this.props.room.character.x, z: this.props.room.character.z }, Date.now());
+    const previous = this.actorPoint; this.actorPoint = this.dragPoint ?? { x: sampled.point.x, z: sampled.point.z };
     const mode = sampled.moving && !this.dragPoint ? 'run' : 'idle';
     if (!this.textures.has('still')) void this.ensureTexture('still'); else void this.ensureTexture(mode);
     const texture = this.textures.get(mode) ?? this.textures.get('idle') ?? this.textures.get('still');
@@ -216,7 +216,7 @@ class ThreeRoom implements SceneRuntime {
     if (this.gesture) return; event.preventDefault(); const hit = this.pick(event); this.gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, previousX: event.clientX, previousY: event.clientY, kind: event.button === 2 ? 'camera' : hit.kind, furnitureId: hit.id, moved: false, grabbed: false };
     this.renderer.domElement.setPointerCapture(event.pointerId);
     if (hit.kind === 'furniture' && this.props.editing && hit.id) this.props.onFurnitureSelect(hit.id);
-    if (hit.kind === 'character' && event.button !== 2) this.pressTimer = setTimeout(() => { if (this.gesture?.id === event.pointerId && !this.gesture.moved) { this.gesture.grabbed = true; this.dragPoint = { ...this.actorPoint }; this.renderer.domElement.style.cursor = 'grabbing'; } }, 450);
+    if (hit.kind === 'character' && event.button !== 2) this.pressTimer = setTimeout(() => { if (this.gesture?.id === event.pointerId && !this.gesture.moved) { this.gesture.grabbed = true; this.dragPoint = { x: this.actorPoint.x, z: this.actorPoint.z }; this.renderer.domElement.style.cursor = 'grabbing'; } }, 450);
   }
   private pointerMove(event: PointerEvent) {
     const g = this.gesture; if (!g || event.pointerId !== g.id) return; const dx = event.clientX - g.previousX, dy = event.clientY - g.previousY; g.previousX = event.clientX; g.previousY = event.clientY;

@@ -23,6 +23,23 @@ function controllerFixture(initial = view()) {
   return { controller, calls, chats };
 }
 
+test('SceneHome forwards only x and z from character drops, walks and furniture movement', async () => {
+  const { SceneHome, RoomScene } = await clientModule('export { SceneHome } from "./src/client/SceneHome.tsx"; export { RoomScene } from "./src/client/scene/RoomScene.tsx";', { crypto: { randomUUID: () => 'scene-point-fixture' } });
+  const value = view(); value.scene = { room: { revision: 1, lighting: 'day', character: { x: -3, z: 1, facing: 0.7 }, furniture: [{ id: 'desk-fixture', kind: 'desk', x: -5, z: -3, rotation: 0 }] }, editing: false, dirty: false, canUndo: false, hotspots: [] };
+  const f = controllerFixture(value), props = { controller: f.controller, view: value, pending: false, quality: 'low', mode: '2d', onPanel() {}, onScreen() {}, onStatus() {} }; let tree;
+  await act(async () => { tree = Renderer.create(React.createElement(SceneHome, props)); });
+  const point = { x: -3, z: 1, facing: 0.7, futureRendererMetadata: 'must remain local' };
+  await act(async () => tree.root.findByType(RoomScene).props.onCharacterDrop(point));
+  await act(async () => tree.root.findByType(RoomScene).props.onWalk(point));
+  assert.deepEqual({ ...f.calls[0] }, { type: 'scene.drop', x: -3, z: 1, requestId: 'scene-point-fixture' });
+  assert.deepEqual({ ...f.calls[1] }, { type: 'scene.walk', x: -3, z: 1, requestId: 'scene-point-fixture' });
+  const editing = { ...value, scene: { ...value.scene, editing: true } };
+  await act(async () => tree.update(React.createElement(SceneHome, { ...props, view: editing })));
+  await act(async () => tree.root.findByType(RoomScene).props.onFurnitureMove('desk-fixture', point));
+  assert.deepEqual({ ...f.calls[2] }, { type: 'scene.move', id: 'desk-fixture', x: -3, z: 1 });
+  assert.equal(f.chats.length, 0); await act(async () => tree.unmount());
+});
+
 test('chat drafts survive panel remounts, are isolated per branch and never cross controllers', async () => {
   const first = view(), second = view(); second.chat.branchId = 'another';
   const f = controllerFixture(first), props = { controller: f.controller, pending: false, chatting: false };

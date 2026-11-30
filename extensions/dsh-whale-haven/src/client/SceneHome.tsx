@@ -37,11 +37,11 @@ export function SceneHome({ controller, view, pending, quality, mode, onPanel, o
   return <section className="wh-scene-home" aria-label="大肥鱼的生活小屋">
     <div className="wh-room-bar"><div><span className="wh-caption">HOME, AT YOUR PACE</span><span className="wh-room-state">{scene.editing ? '正在布置 · 角色暂时休息' : scene.motion ? '正在走过去' : '客厅 · 卧室 · 阳台'}</span></div><div className="wh-row"><button className="wh-room-quiet" aria-pressed={lighting} onClick={() => setLighting(!lighting)}>光线</button><button className="wh-room-quiet" onClick={onScreen}>屏幕共看</button><button className="wh-room-quiet" disabled={pending || scene.editing} onClick={() => void controller.act({ type: 'scene.edit' })}>{scene.editing ? '布置中' : '布置小屋'}</button></div></div>
     <RoomScene room={scene.room} motion={scene.motion} walls={ROOM_WALLS} hotspots={scene.hotspots} editing={scene.editing} selectedId={selected} quality={quality} mode={mode}
-      onWalk={point => { if (!scene.editing) void controller.act({ type: 'scene.walk', ...point, requestId: requestId() }); }}
+      onWalk={point => { if (!scene.editing) void controller.act({ type: 'scene.walk', x: point.x, z: point.z, requestId: requestId() }); }}
       onCharacter={() => onPanel('chat')}
-      onCharacterDrop={point => { if (!scene.editing) void controller.act({ type: 'scene.drop', ...point, requestId: requestId() }); }}
+      onCharacterDrop={point => { if (!scene.editing) void controller.act({ type: 'scene.drop', x: point.x, z: point.z, requestId: requestId() }); }}
       onFurnitureSelect={setSelected}
-      onFurnitureMove={(id, point) => { if (scene.editing) void controller.act({ type: 'scene.move', id, ...point }); }}
+      onFurnitureMove={(id, point) => { if (scene.editing) void controller.act({ type: 'scene.move', id, x: point.x, z: point.z }); }}
       onHotspot={hotspotId => { if (!scene.editing) void controller.act({ type: 'scene.interact', hotspotId, requestId: requestId() }); }}
       onMotionEnd={id => void controller.act({ type: 'scene.finish', requestId: id })}
       onStatus={onStatus} />
