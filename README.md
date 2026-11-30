@@ -2,18 +2,18 @@
 
 基于 [Resona-02/svg_software_lab1](https://github.com/Resona-02/svg_software_lab1) 的 Phase 1，交付插件式 SVG CLI、VSCode SVG 扩展，以及 DSH Code Atlas 和鲸归 3D 小屋。整包目录、安装步骤、设计模式与验收边界见 [完整作业说明](doc/complete-coursework-guide.md)。
 
-本次完整源码在 **`feat/dsh-whale-haven` 分支**；综合交付使用 `coursework-complete-2026-11-30-r1` 标签。`final` 保留 Phase 1，`p2-complete` 是历史 CLI / VSCode 补齐快照。原已发布的 `p2` 缺少 VSCode 源码，尚未获授权改写；因此课程要求的 `p2` 标签交付仍需处理，不能把新压缩包等同于这一标签要求已完成。
+本次完整源码在 **`feat/dsh-whale-haven` 分支**；此前包含小屋 0.2 的综合交付使用 `coursework-complete-2026-11-30-r1` 标签；本次小屋升级单独交付为 `whale-haven-v0.3.0`。`final` 保留 Phase 1，`p2-complete` 是历史 CLI / VSCode 补齐快照。原已发布的 `p2` 缺少 VSCode 源码，尚未获授权改写；因此课程要求的 `p2` 标签交付仍需处理，不能把新压缩包等同于这一标签要求已完成。
 
 **Code Atlas 0.3 在 `feat/dsh-code-atlas` 分支**：以任务为中心的只读代码审阅工作台，提供运行流程、设计取舍、小步重构计划及两次扫描间的文件变化核验。SVG 关系图保留为辅助视图。适配本机 Desktop 2.0.16 / DSH 0.2.0-rc.1，使用独立 profile。见 [安装与使用](extensions/dsh-code-atlas/README.md)、[本次设计与后续方向](doc/code-atlas-v3.md)、[实际验收范围](doc/code-atlas-verification.md)。
 
-**鲸归 0.2.0**：三维生活小屋、可移动角色与家具、聊天抽屉、人格版本、可回溯记忆、问候与学习收件箱。已完成文档列明的 DSH 原生主路径验收，跨位置长按拖放由使用者实际确认。见 [上手指南](doc/whale-haven-3d-quickstart.md)、[安装与卸载](extensions/dsh-whale-haven/README.md)、[本版验收范围](doc/whale-haven-3d-verification.md)。
+**鲸归 0.3.0**：三维生活小屋、可移动角色与家具、聊天抽屉、人格版本、可回溯记忆、问候与学习收件箱。已完成文档列明的 DSH 原生主路径验收，跨位置长按拖放由使用者实际确认。本次新增点击跳跃、床边躺下、窗边哼歌，以及上海明日天气和五种窗景。见 [生活互动与天气](doc/whale-haven-life-interactions.md)、[安装与卸载](extensions/dsh-whale-haven/README.md)；历史 0.2 验收保留在 [三维小屋验收](doc/whale-haven-3d-verification.md)。
 
 | 部分 | 代码 | 说明与验证 |
 |---|---|---|
 | VSCode 插件 | [extensions/vscode-svg](extensions/vscode-svg) | [安装、模式分析、复用评估与截图](doc/vscode.md)；SVG 文件旁的 `[]`、嵌套大纲、点击定位和编辑更新 |
 | 插件式 CLI | [src](src)、[plugins](plugins) | [四个扩展点、架构图、ADR](doc/README.md)；stats/dir/box/标签、双装配和原子回滚 |
 | DSH Code Atlas | [extensions/dsh-code-atlas](extensions/dsh-code-atlas) | [0.3 代码审阅与设计辅助](doc/code-atlas-v3.md)；浅/深色任务工作台、四种意图、快照路径比较、七个工具与源码核验 |
-| 鲸归 / Whale Haven | [extensions/dsh-whale-haven](extensions/dsh-whale-haven) | [0.2 三维小屋](doc/whale-haven-3d-quickstart.md)；三分区、家具编辑、人格、检查点分支与带来源学习 |
+| 鲸归 / Whale Haven | [extensions/dsh-whale-haven](extensions/dsh-whale-haven) | [0.3 三维小屋](doc/whale-haven-3d-quickstart.md)；三分区、家具编辑、人格、检查点分支与带来源学习 |
 | 旧 DSH SVG 工具（附加） | [extensions/dsh-svg](extensions/dsh-svg) | [安装与实测说明](doc/dsh.md)；七个 SVG 会话工具，宿主版本与上述两个插件不同 |
 
 ## 获取与启动
@@ -31,7 +31,7 @@ CLI 需要 Node.js 22.12+；完整测试建议 **Node.js 24.9+**，CI 使用 Nod
 | 组件 | 目标宿主 |
 |---|---|
 | VSCode SVG | VSCode 1.95+；本次真实宿主检查使用 1.146.0 |
-| Code Atlas 0.3 / 鲸归 0.2 | Desktop 2.0.16 / DSH 0.2.0-rc.1 / Cordis 4.0.4 |
+| Code Atlas 0.3 / 鲸归 0.3 | Desktop 2.0.16 / DSH 0.2.0-rc.1 / Cordis 4.0.4 |
 | 旧 DSH SVG 工具 | DSH 0.2.2-rc.5 / Cordis 4.1.0 / Node.js 24.9+；不要混装到上述旧版 Desktop |
 
 CLI：
@@ -76,7 +76,7 @@ npm --prefix extensions/vscode-svg run test:vsix
 npm --prefix extensions/dsh-svg run verify:package
 ```
 
-本轮 468 项 Node 测试通过：CLI 198、VSCode 解析器 10、旧 DSH SVG 14、Code Atlas 84、鲸归 162。另有新构建 VSIX 在真实 VSCode 宿主中的 14 项检查通过；它们不计入上述 468 项。宿主测试会启动临时编辑器窗口，Linux CI 使用 `xvfb-run -a`。
+0.2 综合交付时 468 项 Node 测试通过；0.3 小屋升级后的最新数量与逐项范围见 [生活互动验收记录](doc/whale-haven-life-verification.md)。另有新构建 VSIX 在真实 VSCode 宿主中的 14 项检查通过；它们不计入上述 468 项。宿主测试会启动临时编辑器窗口，Linux CI 使用 `xvfb-run -a`。
 
 鲸归原生验收覆盖安装、页面、移动、编辑、草稿保留及卸载恢复；低功耗 / 二维切换仅在真实组件浏览器预览和离线检查中验证。本机系统屏幕选择返回不支持，没有采集或上传画面。本轮整包验证没有新增模型调用，具体历史在线验证范围以各版记录为准。
 

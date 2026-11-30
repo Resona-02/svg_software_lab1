@@ -43,7 +43,7 @@ export function RoomScene(props: SceneProps) {
     </div>
     <div className="wh-scene-bottom">
       {!props.editing && !!props.hotspots?.length && <div className="wh-scene-hotspots" aria-label="可用的房间对象">{props.hotspots.map(hotspot => <button key={hotspot.id} onClick={() => props.onHotspot(hotspot.id)}>去{hotspot.label}</button>)}</div>}
-      <p>{props.editing ? '布置模式：拖动或选中家具后按方向键移动。旋转、撤销、保存与取消由布置面板操作。' : fallback ? '点击地面走动 · 点大肥鱼互动 · 长按大肥鱼后拖动位置' : '点击地面走动 · 拖动镜头 · 滚轮缩放 · 长按大肥鱼后抓起'}</p>
+      <p>{props.editing ? '布置模式：拖动或选中家具后按方向键移动。旋转、撤销、保存与取消由布置面板操作。' : fallback ? '点击地面走动 · 点大肥鱼跳跃 · 长按大肥鱼后拖动位置' : '点击地面走动 · 点大肥鱼跳一跳 · 拖动镜头 · 长按角色后抓起'}</p>
       {(fallback || status.assets === 'missing' || status.assets === 'failed' || status.assets === 'static') && <p role="status">{status.message}</p>}
     </div>
   </section>;

@@ -16,7 +16,12 @@ async function host(t){
   const owner=await ctx.plugin({name:'whale-test-host',async apply(c){await c.plugin(SessionStore);await c.plugin(TypertRegistry);await c.plugin(TypertGatewayService,{});}});
   await ctx.plugin({name:'whale-test-manifest',inject:['typert'],apply(c){c.typert.register(TYPERT);}});
   const programming=ctx.sessions.create(SessionId('programming-main'));
-  const fiber=await ctx.plugin(plugin,{dataDir:join(path,'private')});
+  // Native registration tests never request public forecasts. Seed the durable
+  // setting before installing the host, whose ready callback evaluates policy.
+  const dataDir=join(path,'private'),seed=new plugin.WhaleEngine(dataDir,{weatherFetcher:async()=>{throw new Error('TEST_WEATHER_NETWORK_FORBIDDEN');}});
+  await seed.init();
+  try{await seed.act(JSON.stringify({type:'weather.configure',enabled:false,preset:'auto'}));}finally{await seed.dispose();}
+  const fiber=await ctx.plugin(plugin,{dataDir});
   t.after(async()=>{await owner.dispose();await rm(path,{recursive:true,force:true});});
   const raw=(method,args={},signal)=>ctx.typertGateway.invoke({namespace:'whaleHaven',method,args,signal});
   const invoke=async(method,args={})=>JSON.parse(await raw(method,args));

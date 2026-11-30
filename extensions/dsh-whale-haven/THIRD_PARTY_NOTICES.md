@@ -77,3 +77,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+## Open-Meteo forecast data
+
+Automatic Shanghai tomorrow forecasts are fetched from [Open-Meteo](https://open-meteo.com/) at runtime; no forecast dataset or API implementation is bundled. The UI attributes the data to Open-Meteo and links [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Scene mapping and reminders are local adaptations, not official alerts. See the provider's [licence](https://open-meteo.com/en/licence), [terms](https://open-meteo.com/en/terms) and [API documentation](https://open-meteo.com/en/docs). The free endpoint is for non-commercial use; this course/local demonstration uses one daily request per installation. Commercial deployments must arrange the provider's appropriate service.

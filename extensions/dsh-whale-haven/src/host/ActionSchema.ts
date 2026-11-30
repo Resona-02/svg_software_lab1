@@ -5,6 +5,7 @@ const id = z.string().min(1).max(120);
 const obj = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict();
 const score = z.number().min(0).max(100);
 export const actionSchema = z.discriminatedUnion('type', [
+  obj({type:z.literal('weather.configure'),enabled:z.boolean(),preset:z.enum(['auto','clear','cloudy','rain','snow','thunder'])}),
   obj({type:z.literal('scene.edit')}), obj({type:z.literal('scene.undo')}), obj({type:z.literal('scene.save')}), obj({type:z.literal('scene.cancel')}), obj({type:z.literal('scene.stop')}),
   obj({type:z.literal('scene.move'),id,x:z.number().finite(),z:z.number().finite()}),
   obj({type:z.literal('scene.rotate'),id,rotation:z.union([z.literal(0),z.literal(90),z.literal(180),z.literal(270)])}),

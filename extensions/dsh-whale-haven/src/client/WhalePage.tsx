@@ -75,7 +75,7 @@ export function WhalePage({ controller }: { controller: WhaleController }) {
     </header>
     {(state.error || state.notice || view.notice) && <div className={'wh-banner' + (state.error ? ' wh-banner-error' : '')} role={state.error ? 'alert' : 'status'}><span>{state.error ?? state.notice ?? view.notice}</span><button aria-label="关闭提示" onClick={() => controller.clearNotice()}>×</button></div>}
     <div className={'wh-house-workspace' + (drawer ? ' has-drawer' : '')}>
-      <SceneHome controller={controller} view={view} pending={pending} quality={quality} mode={sceneMode} onPanel={openPanel} onScreen={openScreen} onStatus={setSceneStatus} />
+      <SceneHome visible={state.pageVisible} controller={controller} view={view} pending={pending} quality={quality} mode={sceneMode} onPanel={openPanel} onScreen={openScreen} onStatus={setSceneStatus} />
       <aside className="wh-house-drawer" hidden={!drawer} aria-label={title || '小屋工具'}>
         <header className="wh-drawer-heading"><div><span className="wh-caption">小屋一直在这里</span><h2>{title}</h2></div><button ref={closeButton} className="wh-icon-button" aria-label="关闭面板，回到小屋" onClick={closeDrawer}>×</button></header>
         <div className="wh-drawer-scroll">

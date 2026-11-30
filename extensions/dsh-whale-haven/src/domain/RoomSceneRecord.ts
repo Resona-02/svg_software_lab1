@@ -13,7 +13,7 @@ function validateReceipt(value:OperationReceipt):OperationReceipt {
   const a=value?.action;
   if(!value||typeof value.requestId!=='string'||!idPattern.test(value.requestId)||typeof value.key!=='string'||value.key.length>1000||!a||a.id!==value.requestId||a.requestId!==value.requestId||!['move','interact','drop'].includes(a.kind)||!['requested','moving','completed','failed','cancelled'].includes(a.status)
     ||!Number.isFinite(a.startedAt)||a.startedAt<0||!Number.isFinite(a.updatedAt)||a.updatedAt<a.startedAt||!Number.isSafeInteger(a.roomRevision)||a.roomRevision<0||!Number.isFinite(a.speed)||a.speed<=0||a.speed>10||!point(a.position)||!point(a.target)||!Array.isArray(a.path)||a.path.length>128||!a.path.every(point)||!Number.isInteger(a.pathIndex)||a.pathIndex<0||a.pathIndex>a.path.length
-    ||(a.kind==='interact'&&(typeof a.hotspotId!=='string'||!a.hotspotId||a.hotspotId.length>120||(a.interaction!==undefined&&!['chat','journal','learning','rest','lighting'].includes(a.interaction))||(['moving','completed'].includes(a.status)&&a.interaction===undefined)))||(a.reason!==undefined&&(typeof a.reason!=='string'||a.reason.length>1000))
+    ||(a.kind==='interact'&&(typeof a.hotspotId!=='string'||!a.hotspotId||a.hotspotId.length>120||(a.interaction!==undefined&&!['chat','journal','learning','rest','lighting','sing'].includes(a.interaction))||(['moving','completed'].includes(a.status)&&a.interaction===undefined)))||(a.reason!==undefined&&(typeof a.reason!=='string'||a.reason.length>1000))
     ||(a.completedAt!==undefined&&(!Number.isFinite(a.completedAt)||a.completedAt<a.startedAt))||value.key!==keyFromAction(a))throw new Error('ROOM_SCENE_RECEIPT_INVALID: 房间操作收据无效。');
   return clone(value);
 }

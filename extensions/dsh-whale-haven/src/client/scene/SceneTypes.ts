@@ -26,6 +26,12 @@ export interface SceneStatus {
   textures?: number;
   drawCalls?: number;
 }
+export interface CharacterActivity {
+  id: string;
+  kind: 'jump' | 'rest' | 'sing';
+  startedAt: number;
+  furnitureId?: string;
+}
 export interface SceneProps {
   room: SceneRoom;
   motion?: SceneMotion;
@@ -35,6 +41,9 @@ export interface SceneProps {
   selectedId?: string;
   quality?: 'normal' | 'low';
   mode?: 'auto' | '2d';
+  characterActivity?: CharacterActivity;
+  weather?: { preset: 'clear' | 'cloudy' | 'rain' | 'snow' | 'thunder'; preview: boolean };
+  reducedMotion?: boolean;
   className?: string;
   onWalk(point: GroundPoint): void;
   onCharacter(): void;

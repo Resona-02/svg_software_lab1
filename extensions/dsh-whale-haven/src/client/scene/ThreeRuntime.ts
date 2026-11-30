@@ -2,6 +2,9 @@ import type * as Three from 'three';
 import { ROOM_BOUNDS, ROOM_REGIONS, ROOM_WALLS, furniture3DCatalog, type Room3DFurnitureKind } from '../../domain/Room3D.js';
 import { loadCharacterArt } from '../CharacterAssets.js';
 import { CharacterTexture } from './CharacterTexture.js';
+import { CharacterMotion } from './CharacterMotion.js';
+import { CharacterRig } from './CharacterRig.js';
+import { WeatherBackdrop } from './WeatherBackdrop.js';
 import { SceneLifetime, VisibleFrameLoop, browserFrameDriver } from './SceneLifecycle.js';
 import { sampleMotion, type GroundPoint, type SceneFurniture, type SceneProps, type SceneRuntime, type SceneStatus } from './SceneTypes.js';
 
@@ -23,7 +26,11 @@ class ThreeRoom implements SceneRuntime {
   private readonly furniture: Three.Group;
   private readonly ground: Three.Mesh;
   private windowMesh?: Three.Mesh;
-  private readonly sprite: Three.Sprite;
+  private readonly actor: CharacterRig;
+  private readonly characterMotion = new CharacterMotion();
+  private readonly weather: WeatherBackdrop;
+  private readonly reducedMotion: MediaQueryList;
+  private actorFacing = 1;
   private readonly actorHit: Three.Mesh;
   private readonly actorShadow: Three.Mesh;
   private readonly actorMarker: Three.Mesh;
@@ -70,7 +77,7 @@ class ThreeRoom implements SceneRuntime {
     this.renderer.outputColorSpace = three.SRGBColorSpace; this.renderer.toneMapping = three.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.1;
     this.renderer.shadowMap.enabled = props.quality !== 'low'; this.renderer.shadowMap.type = three.PCFSoftShadowMap;
     const canvas = this.renderer.domElement; canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;outline:none;'; canvas.tabIndex = 0;
-    canvas.setAttribute('aria-label', '大肥鱼的三维生活小屋，点击地面走动，拖动旋转镜头，长按角色后可抓起。');
+    canvas.setAttribute('aria-label', '大肥鱼的三维生活小屋，点击角色跳跃，点击地面走动，拖动旋转镜头，长按角色后可抓起。');
     container.appendChild(canvas); this.life.add(() => { this.renderer.dispose(); this.renderer.forceContextLoss(); canvas.remove(); });
     this.cube = this.life.own(new three.BoxGeometry(1, 1, 1)); this.cylinder = this.life.own(new three.CylinderGeometry(1, 1, 1, props.quality === 'low' ? 18 : 32)); this.sphere = this.life.own(new three.SphereGeometry(1, 16, 10));
     this.staticWorld = new three.Group(); this.furniture = new three.Group(); this.scene.add(this.staticWorld, this.furniture);
@@ -81,8 +88,9 @@ class ThreeRoom implements SceneRuntime {
     this.pointLight = new three.PointLight('#ffce80', 0, 10, 2); this.pointLight.position.set(-2.5, 1.4, -3.2); this.scene.add(this.pointLight);
     this.ground = this.box(this.staticWorld, '#dac6a7', 18.4, 0.25, 12.4, 0, -0.17, 0); this.ground.userData.pick = { kind: 'floor' } satisfies PickData;
     this.buildStatic();
-    const spriteMaterial = this.life.own(new three.SpriteMaterial({ color: '#ffffff', transparent: true, alphaTest: 0.06, depthWrite: false }));
-    this.sprite = new three.Sprite(spriteMaterial); this.sprite.center.set(0.5, 0.11); this.sprite.scale.set(3.2, 3.2, 1); this.sprite.visible = false; this.scene.add(this.sprite);
+    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.actor = new CharacterRig(three, this.scene, this.life);
+    this.weather = new WeatherBackdrop(three, this.scene, this.life, { quality: props.quality, reducedMotion: props.reducedMotion ?? this.reducedMotion.matches });
     this.actorHit = new three.Mesh(this.cube, this.life.own(new three.MeshBasicMaterial({ visible: false }))); this.actorHit.scale.set(1.2, 2.2, 0.75); this.actorHit.userData.pick = { kind: 'character' } satisfies PickData; this.scene.add(this.actorHit);
     this.actorMarker = new three.Mesh(this.cylinder, this.material('#719daa')); this.actorMarker.scale.set(0.24, 0.75, 0.24); this.actorMarker.visible = false; this.scene.add(this.actorMarker);
     this.actorShadow = new three.Mesh(this.life.own(new three.CircleGeometry(0.62, 32)), this.life.own(new three.MeshBasicMaterial({ color: '#233f46', transparent: true, opacity: 0.16, depthWrite: false })));
@@ -162,6 +170,7 @@ class ThreeRoom implements SceneRuntime {
     const evening = props.room.lighting === 'evening'; this.scene.background = new this.three.Color(evening ? '#777e84' : '#e9e4d8'); this.ambient.intensity = evening ? 1.35 : 2.3; this.directional.intensity = evening ? 0.55 : 2.7; this.pointLight.intensity = evening ? 28 : 0;
     const lamp = props.room.furniture.find(item => item.kind === 'lamp'); if (lamp) this.pointLight.position.set(lamp.x, 1.3, lamp.z);
     this.renderer.shadowMap.enabled = props.quality !== 'low'; const pixelRatio = Math.min(props.quality === 'low' ? 1 : 1.5, window.devicePixelRatio || 1); if (this.renderer.getPixelRatio() !== pixelRatio) this.renderer.setPixelRatio(pixelRatio);
+    this.weather.update(props.weather?.preset ?? 'clear', props.room.lighting);
     this.rebuildPath(); this.resize();
   }
   private rebuildPath() {
@@ -177,25 +186,31 @@ class ThreeRoom implements SceneRuntime {
     this.pendingTextures.add(mode);
     try { const source = await loadCharacterArt(mode); if (this.life.disposed) return;
       if (!source) { this.unavailableTextures.add(mode); this.report({ assets: 'missing', message: '大肥鱼素材未安装；位置标记仍可移动，聊天与存档可继续使用。' }); return; }
-      const asset = new CharacterTexture(this.three, this.life); const result = await asset.load(source, mode !== 'still'); if (!this.life.disposed) { this.textures.set(mode, asset); this.report({ assets: result === 'animated' ? 'ready' : 'static', message: result === 'animated' ? '大肥鱼动作与房间已就绪。' : '房间已就绪；当前图形环境使用角色静帧与本地位移动作。' }); } }
+      const asset = new CharacterTexture(this.three, this.life); const result = await asset.load(source, mode !== 'still'); if (!this.life.disposed) { this.textures.set(mode, asset); this.report({ assets: result === 'animated' ? 'ready' : 'static', message: result === 'animated' ? '大肥鱼动作与房间已就绪。' : '房间已就绪；静帧纹理也支持本地跳跃、躺下、唱歌与尾发动作。' }); } }
     catch (error) { this.unavailableTextures.add(mode); if (!this.life.disposed) this.report({ assets: 'failed', message: `角色素材读取失败：${(error as Error).message}。可继续使用位置标记。` }); }
     finally { this.pendingTextures.delete(mode); }
   }
   private frame(now: number, delta: number) {
     if (this.life.disposed || (this.props.quality === 'low' && now - this.lastRender < 32)) return; this.lastRender = now;
+    this.weather.setReducedMotion(this.props.reducedMotion ?? this.reducedMotion.matches);
     const motion = this.props.motion?.roomRevision !== undefined && this.props.motion.roomRevision !== this.props.room.revision ? undefined : this.props.motion;
     const sampled = sampleMotion(motion, { x: this.props.room.character.x, z: this.props.room.character.z }, Date.now());
     const previous = this.actorPoint; this.actorPoint = this.dragPoint ?? { x: sampled.point.x, z: sampled.point.z };
     const mode = sampled.moving && !this.dragPoint ? 'run' : 'idle';
     if (!this.textures.has('still')) void this.ensureTexture('still'); else void this.ensureTexture(mode);
     const texture = this.textures.get(mode) ?? this.textures.get('idle') ?? this.textures.get('still');
-    if (texture && this.assetMode !== mode + ':' + texture.texture.uuid) { (this.sprite.material as Three.SpriteMaterial).map = texture.texture; (this.sprite.material as Three.SpriteMaterial).needsUpdate = true; this.assetMode = mode + ':' + texture.texture.uuid; this.sprite.visible = true; }
+    if (this.assetMode !== (texture?.texture.uuid ?? 'missing')) { this.actor.setTexture(texture?.texture); this.assetMode = texture?.texture.uuid ?? 'missing'; }
     texture?.update(now);
-    const lift = this.dragPoint ? 0.8 : sampled.moving ? Math.sin(now / 90) * 0.025 : Math.sin(now / 1400) * 0.01;
-    this.sprite.position.set(this.actorPoint.x, 0.09 + lift, this.actorPoint.z); this.actorHit.position.set(this.actorPoint.x, 1.05 + lift, this.actorPoint.z); this.actorShadow.position.set(this.actorPoint.x, 0.078, this.actorPoint.z);
-    const direction = (this.actorPoint.x - previous.x) * Math.cos(this.angle) - (this.actorPoint.z - previous.z) * Math.sin(this.angle); if (Math.abs(direction) > 0.0001) this.sprite.scale.x = Math.sign(direction) * 3.2;
-    this.actorShadow.scale.set(this.dragPoint ? 0.75 : 1, this.dragPoint ? 0.36 : 0.48, 1);
-    this.actorMarker.visible = !texture; this.actorMarker.position.set(this.actorPoint.x, 0.42 + lift, this.actorPoint.z);
+    const pose = this.characterMotion.step({ activity: this.props.characterActivity, now: Date.now(), delta, moving: sampled.moving, grabbed: !!this.dragPoint, editing: !!this.props.editing, furniture: this.props.room.furniture, reducedMotion: this.props.reducedMotion ?? this.reducedMotion.matches });
+    const direction = (this.actorPoint.x - previous.x) * Math.cos(this.angle) - (this.actorPoint.z - previous.z) * Math.sin(this.angle); if (Math.abs(direction) > 0.0001) this.actorFacing = Math.sign(direction);
+    this.actor.update(pose, this.actorPoint, this.camera, this.actorFacing, now);
+    this.actorHit.position.set(this.actorPoint.x, 1.05 + pose.lift, this.actorPoint.z);
+    this.actorHit.scale.set(1.2, 2.2, 0.75); this.actorHit.rotation.y = 0;
+    if (pose.bed && pose.rest > 0.5) { this.actorHit.position.set(pose.bed.x, 1.05, pose.bed.z); this.actorHit.scale.set(2.2, 0.9, 2.9); this.actorHit.rotation.y = -pose.bed.rotation * Math.PI / 180; }
+    this.actorShadow.position.set(this.actorPoint.x, 0.078, this.actorPoint.z);
+    const shadow = this.dragPoint ? 0.75 : Math.max(0.6, 1 - Math.max(0, pose.lift) * 0.25); this.actorShadow.scale.set(shadow, shadow * 0.48, 1); this.actorShadow.visible = pose.rest < 0.45;
+    this.actorMarker.visible = !texture; this.actorMarker.position.set(this.actorPoint.x, 0.42 + pose.lift, this.actorPoint.z);
+    this.weather.frame(now, delta);
     if (this.furniturePreview) { const group = this.furniture.children.find(child => child.userData.pick?.id === this.furniturePreview!.id); group?.position.set(this.furniturePreview.point.x, 0.05, this.furniturePreview.point.z); }
     this.destination.visible = !!motion && motion.status === 'moving' && motion.path.length > 0; if (this.destination.visible) { const end = motion!.path.at(-1)!; this.destination.position.set(end.x, 0.08, end.z); }
     if (sampled.ended && motion && this.arrived !== motion.id) { this.arrived = motion.id; this.props.onMotionEnd?.(motion.id); }

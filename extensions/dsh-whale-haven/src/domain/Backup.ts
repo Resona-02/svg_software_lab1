@@ -6,6 +6,7 @@ import { validateRoomSceneRecord } from './RoomSceneRecord.js';
 import { validateUsageLedger } from './UsageLedger.js';
 import { validateGreetingSettings, validateGreetingState, type GreetingSettings, type GreetingState } from './Scheduler.js';
 import { validateLearningState } from './Learning.js';
+import { validateWeatherState } from './Weather.js';
 
 interface BackupFile extends StoreEntry { sha256: string }
 export interface HavenBackup {
@@ -20,7 +21,7 @@ export interface BackupPreview {
   warnings: string[]; fingerprint: string; dataFingerprint: string; backupHash: string;
 }
 type EntryValidators = Record<string, (payload: unknown) => void>;
-const allowed = /^(?:personality\/state|branches\/[a-zA-Z0-9_-]+|messages\/[a-zA-Z0-9_-]+|summaries\/[a-zA-Z0-9_-]+|checkpoints\/[a-zA-Z0-9_-]+|facts\/[a-zA-Z0-9_-]+|memory\/forgotten|room\/state|room3d\/state|usage\/state|greeting\/(?:state|settings)|learning\/state|app\/state)$/;
+const allowed = /^(?:personality\/state|branches\/[a-zA-Z0-9_-]+|messages\/[a-zA-Z0-9_-]+|summaries\/[a-zA-Z0-9_-]+|checkpoints\/[a-zA-Z0-9_-]+|facts\/[a-zA-Z0-9_-]+|memory\/forgotten|room\/state|room3d\/state|usage\/state|greeting\/(?:state|settings)|learning\/state|weather\/state|app\/state)$/;
 const sensitiveKey = /^(?:api[-_]?key|access[-_]?token|refresh[-_]?token|authorization|password|secret|credentials|private[-_]?key)$/i;
 function validatePlainData(value: unknown, depth = 0): void {
   if (depth > 64) throw new HavenDataError('备份嵌套过深。', 'INVALID_BACKUP');
@@ -65,6 +66,7 @@ export class BackupManager {
       if (file.name === 'greeting/settings') validateGreetingSettings(file.payload as GreetingSettings);
       if (file.name === 'greeting/state') validateGreetingState(file.payload as GreetingState);
       if (file.name === 'learning/state') validateLearningState(file.payload);
+      if (file.name === 'weather/state') validateWeatherState(file.payload);
       this.validators[file.name]?.(file.payload);
     }
     const personality = byName.get('personality/state') as PersonalityState | undefined;

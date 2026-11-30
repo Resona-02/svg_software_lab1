@@ -4,7 +4,7 @@ export interface PointXZ { x: number; z: number }
 export interface BoundsXZ { minX: number; maxX: number; minZ: number; maxZ: number }
 export type QuarterTurn = 0 | 90 | 180 | 270;
 export type Room3DFurnitureKind = 'desk' | 'bookshelf' | 'board' | 'bed' | 'lamp' | 'plant' | 'rug' | 'shell' | 'books' | 'sofa' | 'table' | 'tv';
-export type RoomInteraction = 'chat' | 'journal' | 'learning' | 'rest' | 'lighting';
+export type RoomInteraction = 'chat' | 'journal' | 'learning' | 'rest' | 'lighting' | 'sing';
 export interface Furniture3D extends PointXZ { id: string; kind: Room3DFurnitureKind; rotation: QuarterTurn }
 export interface FurnitureSpec { label: string; width: number; depth: number; height: number; color: string; blocking: boolean; interaction?: RoomInteraction }
 export interface Room3DState {
@@ -173,7 +173,7 @@ export function hotspotsForRoom(state: Room3DState): RoomHotspot[] {
     const approach = candidates.find(p => isPositionWalkable(state, p));
     if (approach) output.push({ id: `hotspot-${item.id}`, furnitureId: item.id, interaction: spec.interaction, label: spec.label, ...approach, radius: 0.45 });
   }
-  output.push({ id: 'hotspot-window', interaction: 'lighting', label: '窗边光线', x: -4, z: -4.7, radius: 0.45 });
+  output.push({ id: 'hotspot-window', interaction: 'sing', label: '窗边哼歌', x: -4, z: -4.7, radius: 0.45 });
   return output;
 }
 

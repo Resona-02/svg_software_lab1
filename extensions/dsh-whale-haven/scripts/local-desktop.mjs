@@ -143,7 +143,11 @@ async function verify() {
     const ctx=new Context();for(const def of [SessionStore,TypertRegistry,TypertGatewayService])fibers.push(await ctx.plugin(def,{}));
     const main=ctx.sessions.create('whale-installed-verification');const originalSeq=main.seq;
     fibers.push(await ctx.plugin({inject:['typert'],apply(c){c.typert.register(TYPERT);}}));
-    const dataDir=join(home,'installed-verification-private');fibers.push(await ctx.plugin(plugin,{dataDir}));
+    const dataDir=join(home,'installed-verification-private');
+    // SDK verification is offline; the real profile owns its single daily forecast.
+    const setup=new plugin.WhaleEngine(dataDir);await setup.init();
+    try{await setup.act(JSON.stringify({type:'weather.configure',enabled:false,preset:'auto'}));}finally{await setup.dispose();}
+    fibers.push(await ctx.plugin(plugin,{dataDir}));
     const invoke=(method,args={})=>ctx.typertGateway.invoke({namespace:'whaleHaven',method,args});
     const before=JSON.parse(await invoke('getState'));const view=JSON.parse(await invoke('sendChat',{text:'虚构安装验收：台灯亮着。',mode:'local'}));
     if(!view.scene || view.scene.room.version!==2 || !view.usage || !view.environment) throw new Error('Installed scene/usage/status contract missing.');

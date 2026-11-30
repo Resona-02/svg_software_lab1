@@ -1,6 +1,6 @@
-# 鲸归 · Whale Haven 0.2.0
+# 鲸归 · Whale Haven 0.3.0
 
-本版将首页改为大肥鱼 3D 生活小屋：客厅/书桌、卧室、阳台相通，支持走动、避障、抓起放下、布置与撤销。聊天、记忆、学习和设置在侧边抽屉打开，房间保持在原处。没有新增付费模型调用；实际安装、桌面操作与限制见 [3D 验收记录](../../doc/whale-haven-3d-verification.md)。
+本版将首页改为大肥鱼 3D 生活小屋：客厅/书桌、卧室、阳台相通，支持走动、避障、抓起放下、布置与撤销。聊天、记忆、学习和设置在侧边抽屉打开，房间保持在原处。0.3 新增点击跳跃、床上躺下、窗边哼歌，以及上海明日天气与五种窗外预设；这些功能不调用模型。操作与设计说明见 [生活互动与天气](../../doc/whale-haven-life-interactions.md)，本版实测见 [生活互动验收](../../doc/whale-haven-life-verification.md)，历史 0.2 验收见 [3D 验收记录](../../doc/whale-haven-3d-verification.md)。
 
 唯一角色仍是大肥鱼。用户提供的完整初始人格保留；现有存档不会被默认人格覆盖，保存和恢复均新增版本，旧人格和原文继续保留。人格文字中的 QQ、语音等描述不代表插件已接入这些能力。
 
@@ -21,7 +21,7 @@
 | 状态 | 实际插件/运行环境版本、模型、资源与渲染状态、逐类用量及最近请求上下文清单 |
 | 屏幕共看 | 本机屏幕能力探测/显式选择和停止；不可用时转字幕或链接共读，不上传画面 |
 
-挥手、小鱼干和休息是本地角色互动。“天气”只是小屋布景。它们不表示修改文件、执行测试或取得真实天气，也不需要持续调用模型。
+点击、休息和哼歌是本地角色互动，默认静音。打开“窗外与光线”可预览晴、云、雨、雪、雷雨；自动模式由上海明日预报选择窗景，并显示日期、来源和提醒。每个上海日期最多尝试查询一次，失败不当天重试；DSH 未运行时不查询，下次启动才检查。手动预览不会增加查询。
 
 ## 安装与启动
 
@@ -37,10 +37,10 @@ npm --prefix extensions/dsh-whale-haven test
 npm --prefix extensions/dsh-whale-haven run package
 ```
 
-安装包为 `extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.2.0.tgz`。使用独立测试 profile：
+安装包为 `extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.3.0.tgz`。使用独立测试 profile：
 
 ```sh
-node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.2.0.tgz
+node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.3.0.tgz
 node extensions/dsh-whale-haven/scripts/local-desktop.mjs verify
 node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 ```
@@ -61,9 +61,9 @@ node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 
 ## 房间、布置和存档
 
-第一次打开时等待“3D 生活小屋”或明确的“二维回退”状态。点击空地行走；拖动空白区域旋转镜头，滚轮或 ＋/− 缩放；“回到大肥鱼”和“重置镜头”用于找回视角。短按大肥鱼打开聊天，长按后拖动并放下，落点仍需通过碰撞检查。
+第一次打开时等待“3D 生活小屋”或明确的“二维回退”状态。点击空地行走；拖动空白区域旋转镜头，滚轮或 ＋/− 缩放；“回到大肥鱼”和“重置镜头”用于找回视角。短按大肥鱼跳一跳；聊天使用“聊一会儿”。长按后拖动并放下，落点仍需通过碰撞检查。
 
-“去书桌/书架/公告板”会先走到可达位置，再打开聊天/日记/学习。床边触发本地休息；台灯和窗边打开日光/傍晚设置。无法到达会说明原因；“停下来”取消当前动作，保留可靠位置。移动只在浏览器插值，宿主保存动作与完成事实，不逐帧发请求。
+“去书桌/书架/公告板”会先走到可达位置，再打开聊天/日记/学习。到床边会自然躺下，到窗边会摇摆哼歌、浮出音符；“窗外与光线”可显式开启轻声旋律。走动、抓取、布置或“停下来”会结束动作，默认没有声音。台灯打开光线设置。角色沿用原图的连续网格动作（2.5D），没有改成新的完整三维角色。无法到达会说明原因；“停下来”取消当前动作，保留可靠位置。移动只在浏览器插值，宿主保存动作与完成事实，不逐帧发请求。
 
 点击“布置小屋”后才可选中并拖动家具。可用方向键、坐标和旋转 90° 微调；越界、重叠及阻挡角色的修改会拒绝。撤销本次编辑，保存提交，取消回到本次编辑前。家具布局和角色米制坐标独立保存为 v2，原 v1 布局与迁移说明保留。
 
@@ -75,7 +75,7 @@ node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 
 ```sh
 WHALE_LOCAL_ASSETS=1 npm --prefix extensions/dsh-whale-haven run package
-node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.2.0-local.tgz
+node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.3.0-local.tgz
 ```
 
 公开构建不设置该变量。状态查询会同时列出源码版本、实际已安装构建和素材模式；相同归档不会重复安装。既有 profile、历史安装归档和私人存档保留。

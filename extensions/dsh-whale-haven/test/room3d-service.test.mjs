@@ -34,8 +34,8 @@ test('a new edit cannot undo saved furniture and undoing current changes clears 
  await f.scene.act({type:'scene.move',id:'lamp-1',x:-1.5,z:-4});view=await f.scene.act({type:'scene.cancel'});assert.equal(view.editing,false);assert.deepEqual(view.room.furniture,saved.furniture);assert.deepEqual(await f.store.readRequired('room3d/state'),saved);
 });
 test('failed save retains the editable draft and never changes the saved room or publishes success',async t=>{
- const f=await fixture(t);const before=await f.store.readRequired('room3d/state');await f.scene.act({type:'scene.edit'});await f.scene.act({type:'scene.move',id:'lamp-1',x:-2,z:-4});f.fail(true);
- await assert.rejects(f.scene.act({type:'scene.save'}),/disk full/);assert.equal(f.scene.snapshot().dirty,true);assert.equal(f.scene.snapshot().editing,true);assert.deepEqual(await f.store.readRequired('room3d/state'),before);assert.equal(f.notices.length,0);
+ const f=await fixture(t);const before=await f.store.readRequired('room3d/state');await f.scene.act({type:'scene.edit'});await f.scene.act({type:'scene.move',id:'lamp-1',x:-2,z:-4});const publishedBeforeFailure=f.notices.length;f.fail(true);
+ await assert.rejects(f.scene.act({type:'scene.save'}),/disk full/);assert.equal(f.scene.snapshot().dirty,true);assert.equal(f.scene.snapshot().editing,true);assert.deepEqual(await f.store.readRequired('room3d/state'),before);assert(f.notices.slice(publishedBeforeFailure).every(snapshot=>snapshot.editing&&snapshot.dirty),'a failed save must not publish a committed-success snapshot');
  f.fail(false);await f.scene.act({type:'scene.save'});assert.equal(f.scene.snapshot().dirty,false);
 });
 test('movement interpolates without writes and premature finish cannot complete an interaction',async t=>{

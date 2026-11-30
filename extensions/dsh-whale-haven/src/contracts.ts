@@ -1,9 +1,11 @@
 import type { RoomSceneSnapshot, RoomSceneAction } from './host/RoomSceneService.js';
 import type { summarizeUsage, UsageEntry } from './domain/UsageLedger.js';
 import type { WhaleRequestReceipt } from './host/DshWhaleModel.js';
+import type { WeatherView, WeatherPreset } from './domain/Weather.js';
 /** Explicit browser DTOs; no credentials, compiler objects or private filesystem paths. */
 export interface PersonalityView { id: string; version: number; name: string; prompt: string; energy: number; verbosity: number; memeFrequency: number; createdAt: string }
 export interface WhaleView {
+  weather?: WeatherView;
   scene?: RoomSceneSnapshot;
   usage?: ReturnType<typeof summarizeUsage> & { recent: UsageEntry[] };
   contextReceipt?: WhaleRequestReceipt;
@@ -21,6 +23,7 @@ export interface WhaleView {
   notice?: string;
 }
 export type WhaleAction = RoomSceneAction
+  | { type: 'weather.configure'; enabled: boolean; preset: 'auto' | WeatherPreset }
   | { type: 'room.add'; kind: string }
   | { type: 'room.move'; id: string; x: number; y: number }
   | { type: 'room.remove'; id: string }

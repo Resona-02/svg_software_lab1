@@ -19,7 +19,7 @@ export type RoomSceneAction =
   | {type:'scene.interact';requestId:string;hotspotId:string}
   | {type:'scene.finish';requestId:string}
   | {type:'scene.lighting';lighting:'day'|'evening'};
-export interface SceneInteractionEvent {eventId:string;requestId:string;interaction:RoomInteraction;hotspotId:string}
+export interface SceneInteractionEvent {eventId:string;requestId:string;interaction:RoomInteraction;hotspotId:string;startedAt:number;furnitureId?:string}
 export interface RoomSceneSnapshot {
   room:Room3DState;editing:boolean;dirty:boolean;canUndo:boolean;action?:RoomActionState;
   /** Present only while moving; terminal action facts remain available through action. */
@@ -84,7 +84,7 @@ export class RoomSceneService {
     if(next.status!=='completed'){this.action=next;this.receipts=this.withReceipt(next);this.clearTimer();this.error=next.reason;this.emit();return;}
     const room=markRoom3DSaved(placeRoomCharacter(this.requireRoom(),next.position,this.facing(next)));
     const receipts=this.withReceipt({...next,roomRevision:room.revision});await this.persist(room,receipts);this.action=receipts.get(next.requestId)!.action;this.clearTimer();this.error=undefined;
-    if(next.interaction&&next.hotspotId)this.lastInteraction={eventId:`interaction-${next.requestId}`,requestId:next.requestId,interaction:next.interaction,hotspotId:next.hotspotId};this.emit();
+    if(next.interaction&&next.hotspotId)this.lastInteraction={eventId:`interaction-${next.requestId}`,requestId:next.requestId,interaction:next.interaction,hotspotId:next.hotspotId,startedAt:now,furnitureId:[...hotspotsForRoom(room),...this.extraHotspots(room)].find(h=>h.id===next.hotspotId)?.furnitureId};this.emit();
   }
   private facing(action:RoomActionState):number{const from=action.path[Math.max(0,Math.min(action.path.length-2,action.pathIndex-1))],to=action.path.at(-1);return from&&to?Math.atan2(to.x-from.x,to.z-from.z):this.requireRoom().character.facing;}
   private async stop(now:number):Promise<void>{
@@ -100,7 +100,7 @@ export class RoomSceneService {
     await this.stop(now);const next=requestRoomAction(this.requireRoom(),request,requestId,now,undefined,this.extraHotspots(this.requireRoom())),receipts=this.withReceipt(next,key);
     let room=this.requireRoom();if(next.status==='completed')room=markRoom3DSaved(placeRoomCharacter(room,next.position,this.facing(next)));
     await this.persist(room,receipts);this.action=clone(next);this.lastInteraction=undefined;this.error=next.status==='failed'?next.reason:undefined;
-    if(next.status==='completed'&&next.interaction&&next.hotspotId)this.lastInteraction={eventId:`interaction-${requestId}`,requestId,interaction:next.interaction,hotspotId:next.hotspotId};this.schedule();this.emit();
+    if(next.status==='completed'&&next.interaction&&next.hotspotId)this.lastInteraction={eventId:`interaction-${requestId}`,requestId,interaction:next.interaction,hotspotId:next.hotspotId,startedAt:now,furnitureId:[...hotspotsForRoom(room),...this.extraHotspots(room)].find(h=>h.id===next.hotspotId)?.furnitureId};this.schedule();this.emit();
   }
   private addItem(action:Extract<RoomSceneAction,{type:'scene.add'}>):void{
     if(!furniture3DCatalog[action.kind])throw new Error('ROOM3D_UNKNOWN_KIND: 未开放的家具类型。');
@@ -116,7 +116,7 @@ export class RoomSceneService {
     try{
       const now=this.now();this.requireRoom();this.error=undefined;
       switch(action.type){
-        case 'scene.edit':if(!this.edit){await this.stop(now);this.edit=beginRoomEdit(this.requireRoom());}break;
+        case 'scene.edit':if(!this.edit){await this.stop(now);this.edit=beginRoomEdit(this.requireRoom());}this.lastInteraction=undefined;this.emit();break;
         case 'scene.move':this.edit=applyRoomEdit(this.requireEdit(),{type:'move',id:action.id,x:action.x,z:action.z});break;
         case 'scene.rotate':this.edit=applyRoomEdit(this.requireEdit(),{type:'rotate',id:action.id,rotation:action.rotation});break;
         case 'scene.add':this.addItem(action);break;
@@ -127,7 +127,7 @@ export class RoomSceneService {
         case 'scene.walk':await this.request({kind:'move',target:{x:action.x,z:action.z}},action.requestId,now);break;
         case 'scene.drop':await this.request({kind:'drop',target:{x:action.x,z:action.z}},action.requestId,now);break;
         case 'scene.interact':await this.request({kind:'interact',hotspotId:action.hotspotId},action.requestId,now);break;
-        case 'scene.stop':await this.stop(now);break;
+        case 'scene.stop':await this.stop(now);this.lastInteraction=undefined;this.emit();break;
         case 'scene.finish':{
           const receipt=this.receipts.get(action.requestId);if(!receipt)throw new Error('ROOM_SCENE_ACTION_STALE: 找不到这次动作。');
           if(this.action?.requestId===action.requestId&&this.action.status==='moving'){await this.settle(now);this.schedule();}break;

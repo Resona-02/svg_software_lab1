@@ -9,7 +9,7 @@ const includeLocal=process.env.WHALE_LOCAL_ASSETS==='1';
 await rm(resolve(root,'lib'),{recursive:true,force:true});
 await mkdir(resolve(root,'lib'),{recursive:true});await mkdir(resolve(root,'artifacts'),{recursive:true});
 const define={__WHALE_VERSION__:JSON.stringify(manifest.version),__WHALE_LOCAL_ASSETS__:String(includeLocal)};
-const entries={index:'src/index.ts','typert.host':'src/typert.ts','typert.remote-client':'src/typert.remote-client.ts',model:'src/host/DshWhaleModel.ts',controller:'src/client/WhaleController.ts',sceneService:'src/host/RoomSceneService.ts'};
+const entries={index:'src/index.ts','typert.host':'src/typert.ts','typert.remote-client':'src/typert.remote-client.ts',model:'src/host/DshWhaleModel.ts',controller:'src/client/WhaleController.ts',sceneService:'src/host/RoomSceneService.ts',weatherService:'src/host/ShanghaiWeatherService.ts'};
 for(const [name,path] of Object.entries(entries))if(await access(resolve(root,path)).then(()=>true,()=>false))await build({absWorkingDir:root,entryPoints:[path],outfile:`lib/${name}.js`,bundle:true,platform:'node',format:'esm',target:'node22',sourcemap:true,define,external:['@deepseek-ai/*','react','react/*']});
 for(const f of await readdir(resolve(root,'src/domain')))if(f.endsWith('.ts')&&f!=='index.ts')await build({absWorkingDir:root,entryPoints:[`src/domain/${f}`],outfile:`lib/${f.replace(/\.ts$/,'')}.js`,bundle:true,platform:'node',format:'esm',target:'node22',define,external:['@deepseek-ai/*']});
 const wrap=(chunk,code)=>`window.__ModuleLoader__.load({id:"dsh-whale-haven",${chunk?`chunk:${JSON.stringify(chunk)},`:''}factory(require){const module={exports:{}};const exports=module.exports;\n${code}\nreturn module.exports;}});\n`;

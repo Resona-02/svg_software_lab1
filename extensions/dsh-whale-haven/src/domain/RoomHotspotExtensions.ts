@@ -8,7 +8,7 @@ export function validateExtraHotspots(room:Room3DState,extra:readonly RoomHotspo
   if(!Array.isArray(extra)||extra.length>24)throw new Error('ROOM_HOTSPOT_INVALID: 扩展热点数量无效。');
   const seen=new Set(hotspotsForRoom(room).map(h=>h.id));
   for(const h of extra){
-    if(!h||typeof h.id!=='string'||!/^[a-z][a-z0-9-]{0,119}$/.test(h.id)||seen.has(h.id)||typeof h.label!=='string'||!h.label.trim()||h.label.length>120||!['chat','journal','learning','rest','lighting'].includes(h.interaction)||!Number.isFinite(h.radius)||h.radius<0.05||h.radius>2||!isPositionWalkable(room,h)||(h.furnitureId!==undefined&&!room.furniture.some(f=>f.id===h.furnitureId)))throw new Error('ROOM_HOTSPOT_INVALID: 扩展热点重复、不可走或契约无效。');
+    if(!h||typeof h.id!=='string'||!/^[a-z][a-z0-9-]{0,119}$/.test(h.id)||seen.has(h.id)||typeof h.label!=='string'||!h.label.trim()||h.label.length>120||!['chat','journal','learning','rest','lighting','sing'].includes(h.interaction)||!Number.isFinite(h.radius)||h.radius<0.05||h.radius>2||!isPositionWalkable(room,h)||(h.furnitureId!==undefined&&!room.furniture.some(f=>f.id===h.furnitureId)))throw new Error('ROOM_HOTSPOT_INVALID: 扩展热点重复、不可走或契约无效。');
     seen.add(h.id);
   }
   return structuredClone(extra) as RoomHotspot[];
