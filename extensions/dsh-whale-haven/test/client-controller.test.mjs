@@ -25,6 +25,16 @@ test('mounting once, opening the widget and changing tabs never initiate a model
   assert.equal(f.calls.filter(call => call[0] === 'act')[0][1].type, 'activity');
   f.controller.dispose(); await drain(); assert.equal(f.streams[0].released, 1);
 });
+test('page visibility is a deduplicated local state change with no remote calls', async () => {
+  const f = fixture(); await f.controller.start(); const before = f.calls.length; let updates = 0;
+  const off = f.controller.subscribe(() => updates++);
+  assert.equal(f.controller.getSnapshot().pageVisible, false);
+  f.controller.setPageVisible(true); assert.equal(f.controller.getSnapshot().pageVisible, true);
+  f.controller.setPageVisible(true); assert.equal(updates, 1);
+  f.controller.setPageVisible(false); assert.equal(f.controller.getSnapshot().pageVisible, false);
+  assert.equal(updates, 2); assert.equal(f.calls.length, before);
+  off(); f.controller.dispose(); await drain();
+});
 test('newer stream state wins over a slower old mutation response; observers release independently', async () => {
   const f = fixture(), gate = deferred(); let left = 0, right = 0;
   const off = f.controller.subscribe(() => left++); f.controller.subscribe(() => right++);

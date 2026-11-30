@@ -23,7 +23,7 @@ export function ScreenCompanion({ active, onOpenLearning, onStatus }: {
   onStatus?: (status: ScreenCompanionStatus) => void;
 }) {
   const supported = capability();
-  const [status, setStatus] = useState<ScreenCompanionStatus>({ supported, state: 'idle', message: supported ? '由你选择要共享的窗口，画面只在本机预览。' : '当前窗口没有提供系统屏幕共享能力。可使用字幕或链接共读。' });
+  const [status, setStatus] = useState<ScreenCompanionStatus>({ supported, state: 'idle', message: supported ? '尚未请求屏幕共享。由你选择窗口，画面只在本机预览。' : '当前窗口没有提供系统屏幕共享能力。可使用字幕或链接共读。' });
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream>();
   const request = useRef(0);
@@ -39,7 +39,7 @@ export function ScreenCompanion({ active, onOpenLearning, onStatus }: {
   }, []);
   const stop = useCallback(() => {
     release();
-    if (live.current) setStatus({ supported: capability(), state: 'stopped', message: '共享已停止，屏幕轨道已释放。' });
+    if (live.current) setStatus(current => current.state === 'choosing' || current.state === 'sharing' ? { supported: capability(), state: 'stopped', message: '共享已停止，屏幕轨道已释放。' } : current);
   }, [release]);
   useEffect(() => { onStatus?.(status); }, [onStatus, status]);
   useEffect(() => { if (!active) stop(); }, [active, stop]);

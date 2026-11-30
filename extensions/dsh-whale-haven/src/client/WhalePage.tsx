@@ -30,6 +30,7 @@ export function WhalePage({ controller }: { controller: WhaleController }) {
   const [sceneMode, setSceneMode] = useState<'auto' | '2d'>('auto');
   const [sceneStatus, setSceneStatus] = useState<SceneStatus>({ renderer: 'loading', assets: 'loading', message: '场景尚未初始化。' });
   const [screenStatus, setScreenStatus] = useState<ScreenCompanionStatus>();
+  const page = useRef<HTMLElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const openPanel = useCallback((tab: WhaleTab) => { setExtraDrawer(null); controller.setTab(tab); }, [controller]);
   const openExtra = useCallback((drawer: ExtraDrawer) => { controller.setTab('home'); setExtraDrawer(drawer); }, [controller]);
@@ -38,13 +39,33 @@ export function WhalePage({ controller }: { controller: WhaleController }) {
   const openLearning = useCallback(() => openPanel('learning'), [openPanel]);
   const drawer = extraDrawer ?? (state.tab === 'home' ? null : state.tab);
   useEffect(() => { void controller.start(); }, [controller]);
+  useEffect(() => {
+    const element = page.current;
+    let intersecting = false;
+    let observing = true;
+    const report = () => { if (observing) controller.setPageVisible?.(intersecting && (typeof document === 'undefined' || (!document.hidden && document.visibilityState !== 'hidden'))); };
+    // DSH can keep an inactive central page mounted; mounting alone is not visibility.
+    const observer = element && typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(entries => {
+      const entry = entries.find(value => value.target === element);
+      if (entry) { intersecting = entry.isIntersecting && entry.intersectionRatio > 0; report(); }
+    }) : undefined;
+    const measure = () => {
+      if (!observer) { const rect = element?.getBoundingClientRect(); intersecting = !!rect && rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.bottom > 0 && (typeof window === 'undefined' || (rect.left < window.innerWidth && rect.top < window.innerHeight)); }
+      report();
+    };
+    report();
+    if (element) observer?.observe(element);
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', measure);
+    if (!observer && typeof window !== 'undefined') { measure(); window.addEventListener('resize', measure); }
+    return () => { observing = false; observer?.disconnect(); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', measure); if (!observer && typeof window !== 'undefined') window.removeEventListener('resize', measure); controller.setPageVisible?.(false); };
+  }, [controller]);
   useEffect(() => { if (state.tab !== 'home') setExtraDrawer(null); }, [state.tab]);
   useEffect(() => { if (drawer) closeButton.current?.focus(); }, [drawer]);
   const view = state.view;
-  if (!view) return <main className="wh-root wh-scene-first"><style>{styles}</style><div className="wh-loading"><WhaleAvatar size={100} /><div>{state.error ?? '正在打开小屋…'}{state.error && <p><button onClick={() => void controller.start()}>重新打开</button></p>}</div></div></main>;
+  if (!view) return <main ref={page} className="wh-root wh-scene-first"><style>{styles}</style><div className="wh-loading"><WhaleAvatar size={100} /><div>{state.error ?? '正在打开小屋…'}{state.error && <p><button onClick={() => void controller.start()}>重新打开</button></p>}</div></div></main>;
   const pending = state.pending > 0;
   const title = drawer === 'status' ? '小屋状态' : drawer === 'screen' ? '屏幕共看' : drawer ? names[drawer] : '';
-  return <main className="wh-root wh-scene-first" data-whale-haven="page" style={{ colorScheme: 'light' } as CSSProperties} onKeyDown={event => {
+  return <main ref={page} className="wh-root wh-scene-first" data-whale-haven="page" style={{ colorScheme: 'light' } as CSSProperties} onKeyDown={event => {
     if (event.key === 'Escape' && drawer && !(event.target as HTMLElement).closest?.('[role="dialog"]')) closeDrawer();
   }}>
     <style>{styles}</style>

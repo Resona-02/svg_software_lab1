@@ -19,7 +19,9 @@ export type RoomSceneAction =
   | {type:'scene.lighting';lighting:'day'|'evening'};
 export interface SceneInteractionEvent {eventId:string;requestId:string;interaction:RoomInteraction;hotspotId:string}
 export interface RoomSceneSnapshot {
-  room:Room3DState;editing:boolean;dirty:boolean;canUndo:boolean;action?:RoomActionState;motion?:SceneMotion;
+  room:Room3DState;editing:boolean;dirty:boolean;canUndo:boolean;action?:RoomActionState;
+  /** Present only while moving; terminal action facts remain available through action. */
+  motion?:SceneMotion;
   hotspots:RoomHotspot[];walls:typeof ROOM_WALLS;regions:typeof ROOM_REGIONS;lastInteraction?:SceneInteractionEvent;error?:string;
 }
 interface OperationReceipt {requestId:string;key:string;action:RoomActionState}
@@ -86,8 +88,8 @@ export class RoomSceneService {
     if(visible?.status==='moving'){
       try{const next=actionPositionAt(stored,visible,Math.max(visible.updatedAt,this.now()),this.extraHotspots(stored));room.character={...room.character,...next.position};}catch{/* A failed clock is diagnosed when an operation settles; snapshots stay readable. */}
     }
-    const motion=visible?{id:visible.requestId,path:[{...visible.position},...visible.path.slice(visible.pathIndex).map(p=>({...p}))],startedAt:visible.updatedAt,speed:visible.speed,status:visible.status,roomRevision:visible.roomRevision}:undefined;
-    return{room,editing:!!this.edit,dirty:!!this.edit&&this.edit.draft.revision!==this.edit.baseline.revision,canUndo:!!this.edit?.draft.undo.length,action:visible?clone(visible):undefined,motion,hotspots:[...hotspotsForRoom(room),...this.extraHotspots(room)],walls:ROOM_WALLS,regions:ROOM_REGIONS,lastInteraction:this.lastInteraction?clone(this.lastInteraction):undefined,error:this.error};
+    const motion=visible?.status==='moving'?{id:visible.requestId,path:[{...visible.position},...visible.path.slice(visible.pathIndex).map(p=>({...p}))],startedAt:visible.updatedAt,speed:visible.speed,status:visible.status,roomRevision:visible.roomRevision}:undefined;
+    return{room,editing:!!this.edit,dirty:!!this.edit&&JSON.stringify(this.edit.draft.furniture)!==JSON.stringify(this.edit.baseline.furniture),canUndo:!!this.edit?.draft.undo.length,action:visible?clone(visible):undefined,motion,hotspots:[...hotspotsForRoom(room),...this.extraHotspots(room)],walls:ROOM_WALLS,regions:ROOM_REGIONS,lastInteraction:this.lastInteraction?clone(this.lastInteraction):undefined,error:this.error};
   }
   private schedule(){
     this.clearTimer();if(this.disposed||this.action?.status!=='moving')return;

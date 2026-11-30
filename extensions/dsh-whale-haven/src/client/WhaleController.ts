@@ -3,11 +3,11 @@ import { parseView } from './RemoteAdapter.js';
 import type { WhaleEventStream, WhaleRemote } from './RemoteAdapter.js';
 
 export type WhaleTab = 'home' | 'chat' | 'journal' | 'learning' | 'personality' | 'settings';
-export interface WhaleClientState { view?: WhaleView; tab: WhaleTab; loading: boolean; pending: number; chatting: boolean; widgetOpen: boolean; error?: string; notice?: string; preview?: RestorePreview; connection: 'starting' | 'live' | 'closed' }
+export interface WhaleClientState { view?: WhaleView; tab: WhaleTab; loading: boolean; pending: number; chatting: boolean; widgetOpen: boolean; pageVisible: boolean; error?: string; notice?: string; preview?: RestorePreview; connection: 'starting' | 'live' | 'closed' }
 
 /** One observable instance owns browser state and exactly one native subscription. It never initiates model calls on mount. */
 export class WhaleController {
-  private state: WhaleClientState = { tab: 'home', loading: false, pending: 0, chatting: false, widgetOpen: false, connection: 'starting' };
+  private state: WhaleClientState = { tab: 'home', loading: false, pending: 0, chatting: false, widgetOpen: false, pageVisible: false, connection: 'starting' };
   private readonly listeners = new Set<() => void>();
   private disposed = false;
   private started = false;
@@ -33,6 +33,7 @@ export class WhaleController {
   }
   setTab(tab: WhaleTab): void { this.update({ tab }); }
   setWidgetOpen(widgetOpen: boolean): void { this.update({ widgetOpen }); }
+  setPageVisible(pageVisible: boolean): void { if (pageVisible !== this.state.pageVisible) this.update({ pageVisible }); }
   clearNotice(): void { this.update({ notice: undefined, error: undefined, ...(this.state.view ? { view: { ...this.state.view, notice: undefined } } : {}) }); }
   async act(action: WhaleAction): Promise<void> { await this.run(async () => this.accept(await this.remote.act(action))); }
   async chat(text: string, mode: 'local' | 'model'): Promise<boolean> {

@@ -112,9 +112,9 @@ async function packageCommand(args) {
     electronVersion, stateDir: join(home, 'runtime-commands'), environment: packageEnv });
   try {
     await packagedCli(['plugin', '--profile', profile, ...args,
-      `--cpu=${process.arch}`, `--os=${process.platform}`, '--force=false',
+      ...(args[0]==='add'?[`--cpu=${process.arch}`,`--os=${process.platform}`,'--registry=https://registry.npmjs.org']:[]), '--force=false',
       `--store-dir=${join(home, 'pnpm-store')}`, `--config.cacheDir=${join(home, 'pnpm-cache')}`,
-      '--registry=https://registry.npmjs.org', '--reporter=append-only'], { environment: packageEnv });
+      '--reporter=append-only'], { environment: packageEnv });
   } finally { runtime.dispose(); }
 }
 async function launch(workspace = project) {

@@ -153,13 +153,13 @@ export function undoRoom3D(state: Room3DState): Room3DState {
   return validateRoom3D({ ...state, revision: state.revision + 1, furniture: clone(last), undo: state.undo.slice(0, -1) });
 }
 export function markRoom3DSaved(state: Room3DState): Room3DState { const next = validateRoom3D(state); return { ...next, savedRevision: next.revision }; }
-export function beginRoomEdit(state: Room3DState): RoomEditSession { const next = validateRoom3D(state); return { baseRevision: next.revision, baseline: clone(next), draft: clone(next) }; }
+export function beginRoomEdit(state: Room3DState): RoomEditSession { const next = validateRoom3D(state); return { baseRevision: next.revision, baseline: clone(next), draft: { ...clone(next), undo: [] } }; }
 export function applyRoomEdit(session: RoomEditSession, command: Room3DCommand): RoomEditSession { return { ...session, draft: applyRoom3DCommand(session.draft, command) }; }
 export function undoRoomEdit(session: RoomEditSession): RoomEditSession { return { ...session, draft: undoRoom3D(session.draft) }; }
 export function cancelRoomEdit(session: RoomEditSession): Room3DState { return validateRoom3D(session.baseline); }
 export function commitRoomEdit(session: RoomEditSession, current: Room3DState): Room3DState {
   if (current.revision !== session.baseRevision) throw new Error('ROOM3D_EDIT_STALE: 房间已变化，请重新进入布置模式。');
-  return markRoom3DSaved(session.draft);
+  return markRoom3DSaved({ ...session.draft, undo: [] });
 }
 export function hotspotsForRoom(state: Room3DState): RoomHotspot[] {
   const output: RoomHotspot[] = [];

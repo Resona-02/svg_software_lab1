@@ -6,7 +6,7 @@ import { styles } from './styles.js';
 /** Small native shell overlay; opening, feeding and greeting controls are local actions. */
 export function WhaleWidget({ controller, openPage }: { controller: WhaleController; openPage: () => void }) {
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
-  if (!state.view) return null;
+  if (!state.view || state.pageVisible) return null;
   const view = state.view;
   return <aside className="wh-widget" aria-label="鲸归角落伙伴" data-whale-haven="widget">
     <style>{styles}</style>

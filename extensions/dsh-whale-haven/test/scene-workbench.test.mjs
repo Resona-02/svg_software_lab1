@@ -8,12 +8,13 @@ const { ChatPanel } = await clientModule('export { ChatPanel } from "./src/clien
 const input = tree => tree.root.findByProps({ 'aria-label': '想对鲸团说的话' });
 const button = (tree, label) => tree.root.findAllByType('button').find(node => node.children.join('') === label);
 function controllerFixture(initial = view()) {
-  let state = { view: initial, tab: 'home', pending: 0, loading: false, chatting: false, connection: 'live' };
+  let state = { view: initial, tab: 'home', pending: 0, loading: false, chatting: false, pageVisible: false, connection: 'live' };
   const listeners = new Set(), calls = [], chats = [];
   const controller = {
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     getSnapshot() { return state; },
     setTab(tab) { state = { ...state, tab }; for (const listener of listeners) listener(); },
+    setPageVisible(pageVisible) { if (pageVisible === state.pageVisible) return; state = { ...state, pageVisible }; for (const listener of listeners) listener(); },
     async start() {}, async reload() {}, clearNotice() {},
     async act(value) { calls.push(value); },
     async chat(...args) { chats.push(args); return true; },
@@ -79,6 +80,38 @@ test('opening and switching drawers retains the chat instance without starting c
   await act(async () => tree.unmount());
 });
 
+test('the corner widget follows actual central-page visibility and recovers after hiding or unmounting', async () => {
+  const listeners = new Map(), observers = [];
+  const document = { hidden: false, visibilityState: 'visible', addEventListener(type, listener) { if (!listeners.has(type)) listeners.set(type, new Set()); listeners.get(type).add(listener); }, removeEventListener(type, listener) { listeners.get(type)?.delete(listener); if (!listeners.get(type)?.size) listeners.delete(type); } };
+  class Observer {
+    constructor(callback) { this.callback = callback; this.disconnected = false; observers.push(this); }
+    observe(target) { this.target = target; }
+    disconnect() { this.disconnected = true; }
+    emit(isIntersecting, intersectionRatio = isIntersecting ? 1 : 0) { this.callback([{ target: this.target, isIntersecting, intersectionRatio }]); }
+  }
+  const { WhalePage, WhaleWidget } = await clientModule('export { WhalePage } from "./src/client/WhalePage.tsx"; export { WhaleWidget } from "./src/client/WhaleWidget.tsx";', { document, IntersectionObserver: Observer });
+  const f = controllerFixture(), element = {}; let page, widget;
+  await act(async () => { widget = Renderer.create(React.createElement(WhaleWidget, { controller: f.controller, openPage() {} })); page = Renderer.create(React.createElement(WhalePage, { controller: f.controller }), { createNodeMock: node => node.type === 'main' ? element : null }); });
+  assert.equal(observers.length, 1); assert.equal(observers[0].target, element);
+  assert.equal(f.controller.getSnapshot().pageVisible, false); assert.notEqual(widget.toJSON(), null);
+  await act(async () => observers[0].emit(true));
+  assert.equal(f.controller.getSnapshot().pageVisible, true); assert.equal(widget.toJSON(), null);
+  await act(async () => observers[0].emit(false)); // DSH retains the hidden page instance.
+  assert.equal(f.controller.getSnapshot().pageVisible, false); assert.notEqual(widget.toJSON(), null);
+  await act(async () => observers[0].emit(true));
+  await act(async () => { document.hidden = true; for (const listener of listeners.get('visibilitychange')) listener(); });
+  assert.equal(f.controller.getSnapshot().pageVisible, false); assert.notEqual(widget.toJSON(), null);
+  await act(async () => { document.hidden = false; document.visibilityState = 'visible'; for (const listener of listeners.get('visibilitychange')) listener(); });
+  assert.equal(widget.toJSON(), null);
+  await act(async () => page.unmount());
+  assert.equal(observers[0].disconnected, true); assert.equal(listeners.size, 0);
+  assert.equal(f.controller.getSnapshot().pageVisible, false); assert.notEqual(widget.toJSON(), null);
+  await act(async () => observers[0].emit(true)); // Ignore an already queued callback after cleanup.
+  assert.equal(f.controller.getSnapshot().pageVisible, false);
+  assert.equal(f.calls.length, 0); assert.equal(f.chats.length, 0);
+  await act(async () => widget.unmount());
+});
+
 test('status shows front/back version mismatch and keeps the twelve newest usage records in supplied order', async () => {
   const { WhalePage } = await clientModule('export { WhalePage } from "./src/client/WhalePage.tsx";');
   const value = view(); value.environment = { pluginVersion: 'backend-fixture', threeVersion: 'fixture', nodeVersion: 'fixture', profile: 'test-profile', storage: 'local-fixture', localCharacterAssets: false, modelRequestActive: false };
@@ -112,6 +145,17 @@ async function mountCapture(f, active = true) {
   return { tree, ScreenCompanion, props };
 }
 
+test('an initially closed screen drawer stays idle until a real capture request', async () => {
+  const f = captureFixture(), { tree, ScreenCompanion, props } = await mountCapture(f, false);
+  assert.equal(f.statuses.at(-1).state, 'idle'); assert.match(f.statuses.at(-1).message, /尚未请求屏幕共享/);
+  await act(async () => tree.update(React.createElement(ScreenCompanion, { ...props, active: true })));
+  await act(async () => tree.update(React.createElement(ScreenCompanion, { ...props, active: false })));
+  await act(async () => { f.document.visibilityState = 'hidden'; f.listeners.get('visibilitychange')(); });
+  assert(f.statuses.every(status => status.state === 'idle'));
+  assert.equal(f.requests.length, 0); assert.equal(f.tracks[0].stopCount, 0);
+  await act(async () => tree.unmount());
+});
+
 test('screen capture begins only after an explicit click and closing the drawer releases all tracks', async () => {
   const f = captureFixture(), { tree, ScreenCompanion, props } = await mountCapture(f);
   assert.equal(f.requests.length, 0); assert.equal(f.video.srcObject, null);
@@ -119,6 +163,7 @@ test('screen capture begins only after an explicit click and closing the drawer 
   assert.equal(f.requests.length, 1); assert.equal(f.requests[0].video, true); assert.equal(f.requests[0].audio, false);
   assert.equal(f.video.srcObject, f.stream); assert.equal(f.statuses.at(-1).state, 'sharing');
   await act(async () => tree.update(React.createElement(ScreenCompanion, { ...props, active: false })));
+  assert.equal(f.statuses.at(-1).state, 'stopped');
   assert.equal(f.video.srcObject, null); assert.equal(f.tracks[0].stopCount, 1); assert.equal(f.tracks[0].onended, null);
   await act(async () => tree.unmount());
   assert.equal(f.listeners.size, 0); assert.equal(f.tracks[0].stopCount, 1);
@@ -130,6 +175,7 @@ test('a system chooser resolving after the drawer closes cannot attach a late ca
   await act(async () => button(tree, '选择共享窗口').props.onClick());
   assert.equal(f.statuses.at(-1).state, 'choosing');
   await act(async () => tree.update(React.createElement(ScreenCompanion, { ...props, active: false })));
+  assert.equal(f.statuses.at(-1).state, 'stopped');
   await act(async () => choosing.resolve(f.stream));
   assert.equal(f.tracks[0].stopCount, 1); assert.equal(f.video.srcObject, null);
   assert(!f.statuses.some(status => status.state === 'sharing'));
@@ -156,6 +202,11 @@ test('hiding the page stops sharing, and native permission failures stay visible
   await act(async () => button(failed.tree, '选择共享窗口').props.onClick());
   assert.equal(denied.statuses.at(-1).state, 'failed'); assert.match(denied.statuses.at(-1).message, /未获得屏幕共享授权/);
   assert.equal(denied.video.srcObject, null);
+  const failure = denied.statuses.at(-1);
+  await act(async () => failed.tree.update(React.createElement(failed.ScreenCompanion, { ...failed.props, active: false })));
+  await act(async () => { denied.document.visibilityState = 'hidden'; denied.listeners.get('visibilitychange')(); });
+  await act(async () => failed.tree.update(React.createElement(failed.ScreenCompanion, { ...failed.props, active: true })));
+  assert.equal(denied.statuses.at(-1), failure);
   await act(async () => failed.tree.unmount());
 });
 

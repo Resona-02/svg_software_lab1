@@ -25,6 +25,14 @@ test('scene migration leaves the original layout untouched and only explicit sav
  await f.scene.act({type:'scene.undo'});assert.deepEqual(f.scene.snapshot().room.furniture,baseline.room.furniture);await f.scene.act({type:'scene.move',id:'lamp-1',x:-2,z:-4});await f.scene.act({type:'scene.cancel'});assert.deepEqual(f.scene.snapshot().room.furniture,baseline.room.furniture);
  await f.scene.act({type:'scene.edit'});await f.scene.act({type:'scene.move',id:'lamp-1',x:-2,z:-4});await f.scene.act({type:'scene.save'});assert.equal(f.scene.snapshot().editing,false);assert.equal((await f.store.readRequired('room3d/state')).furniture.find(x=>x.id==='lamp-1').z,-4);assert.deepEqual(await f.store.readRequired('room/state'),f.old);
 });
+test('a new edit cannot undo saved furniture and undoing current changes clears dirty state',async t=>{
+ const f=await fixture(t);await f.scene.act({type:'scene.edit'});await f.scene.act({type:'scene.move',id:'lamp-1',x:-2,z:-4});await f.scene.act({type:'scene.save'});
+ const saved=await f.store.readRequired('room3d/state');assert.deepEqual(saved.undo,[]);let view=await f.scene.act({type:'scene.edit'});assert.equal(view.dirty,false);assert.equal(view.canUndo,false);
+ view=await f.scene.act({type:'scene.undo'});assert.deepEqual(view.room.furniture,saved.furniture);assert.equal(view.dirty,false);assert.equal(view.canUndo,false);
+ view=await f.scene.act({type:'scene.move',id:'lamp-1',x:-1.5,z:-4});assert.equal(view.dirty,true);assert.equal(view.canUndo,true);
+ view=await f.scene.act({type:'scene.undo'});assert.deepEqual(view.room.furniture,saved.furniture);assert.equal(view.dirty,false);assert.equal(view.canUndo,false);assert(view.room.revision>saved.revision);
+ await f.scene.act({type:'scene.move',id:'lamp-1',x:-1.5,z:-4});view=await f.scene.act({type:'scene.cancel'});assert.equal(view.editing,false);assert.deepEqual(view.room.furniture,saved.furniture);assert.deepEqual(await f.store.readRequired('room3d/state'),saved);
+});
 test('failed save retains the editable draft and never changes the saved room or publishes success',async t=>{
  const f=await fixture(t);const before=await f.store.readRequired('room3d/state');await f.scene.act({type:'scene.edit'});await f.scene.act({type:'scene.move',id:'lamp-1',x:-2,z:-4});f.fail(true);
  await assert.rejects(f.scene.act({type:'scene.save'}),/disk full/);assert.equal(f.scene.snapshot().dirty,true);assert.equal(f.scene.snapshot().editing,true);assert.deepEqual(await f.store.readRequired('room3d/state'),before);assert.equal(f.notices.length,0);
@@ -36,6 +44,15 @@ test('movement interpolates without writes and premature finish cannot complete 
  f.setNow(doneTime(view));view=await f.scene.act({type:'scene.finish',requestId:'desk-once'});assert.equal(view.action.status,'completed');assert.equal(view.lastInteraction.interaction,'chat');const eventId=view.lastInteraction.eventId,noticeCount=f.notices.length;
  await f.scene.act({type:'scene.finish',requestId:'desk-once'});assert.equal(f.scene.snapshot().lastInteraction.eventId,eventId);assert.equal(f.notices.length,noticeCount);assert.equal(f.timers.size,0);
  const restarted=new RoomSceneService(f.store,f.options);await restarted.load(f.old,false);assert.equal(restarted.snapshot().lastInteraction,undefined);const replay=await restarted.act({type:'scene.interact',requestId:'desk-once',hotspotId:'hotspot-desk-1'});assert.equal(replay.lastInteraction,undefined);assert.notEqual(replay.action?.status,'moving');await restarted.dispose();
+});
+test('motion describes only active movement while terminal action facts remain auditable',async t=>{
+ const f=await fixture(t);let view=await f.scene.act({type:'scene.interact',requestId:'motion-completes',hotspotId:'hotspot-desk-1'});
+ assert.equal(view.action.status,'moving');assert.equal(view.motion.id,'motion-completes');assert.equal(view.motion.status,'moving');
+ f.setNow(doneTime(view));view=await f.scene.act({type:'scene.finish',requestId:'motion-completes'});
+ assert.equal(view.action.status,'completed');assert.equal(view.action.requestId,'motion-completes');assert.equal(view.motion,undefined);assert.equal(f.scene.snapshot().motion,undefined);
+ view=await f.scene.act({type:'scene.walk',requestId:'motion-cancels',x:-6,z:0});assert.equal(view.action.status,'moving');assert(view.motion);
+ view=await f.scene.act({type:'scene.stop'});assert.equal(view.action.status,'cancelled');assert.equal(view.action.requestId,'motion-cancels');assert.equal(view.motion,undefined);assert.equal(f.scene.snapshot().motion,undefined);
+ view=await f.scene.act({type:'scene.drop',requestId:'motion-fails',x:99,z:0});assert.equal(view.action.status,'failed');assert.equal(view.action.requestId,'motion-fails');assert.equal(view.motion,undefined);assert.equal(f.scene.snapshot().motion,undefined);
 });
 test('stopping settles the actual partial position, and reopening cancels receipts rather than restarting old movement',async t=>{
  const f=await fixture(t);const initial=f.scene.snapshot().room.character;await f.scene.act({type:'scene.walk',requestId:'partial-walk',x:-6,z:0});f.setNow(1400);let view=await f.scene.act({type:'scene.stop'});assert.equal(view.action.status,'cancelled');assert.notDeepEqual(view.room.character,initial);assert.equal(f.timers.size,0);const saved=view.room.character;
