@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { WhaleEngine } from '../lib/index.js';
+import { DshWhaleModel } from '../lib/model.js';
 async function setup(t,options={}){const root=await mkdtemp(join(tmpdir(),'whale-policy-'));let now=Date.parse('2026-11-29T10:00:00Z');const e=new WhaleEngine(join(root,'private'),{clock:()=>now,...options});await e.init();t.after(async()=>{await e.dispose();await rm(root,{recursive:true,force:true});});return{e,setTime:x=>now=x,getTime:()=>now,act:a=>e.act(JSON.stringify(a)),root};}
 const configure=(g,more={})=>({type:'greeting.configure',...g,enabled:true,minIntervalMinutes:1,dailyLimit:4,quietStart:'00:00',quietEnd:'00:00',timeZone:'UTC',...more});
 test('ordinary activity never creates model requests; an ignored local greeting backs off only while visible and eligible',async t=>{
@@ -13,9 +14,9 @@ test('ordinary activity never creates model requests; an ignored local greeting 
   await h.e.chat('我看到了','local');h.setTime(h.getTime()+61000);await h.act({type:'activity',clientId:'one',visible:true,typing:false,lastActiveAt:h.getTime()});await h.e.tick();assert.equal((await h.e.snapshot()).greeting.dailyCount,2);assert.equal(calls,0);
 });
 test('proactive model is opt-in, frozen and bounded; a successful greeting does not generate another turn',async t=>{
-  const requests=[];const model={identity:()=>({provider:'fake',model:'offline-proactive'}),async reply(input,signal,_onText,max,identity){requests.push({input,max,identity});signal.throwIfAborted();return{text:'【替身】台灯亮着。',model:'offline-proactive',provider:'fake',inputBytes:100};}};
+  const requests=[];const model=new DshWhaleModel({async *stream(options){requests.push(options);options.signal.throwIfAborted();yield{type:'text-delta',index:0,text:'【离线流】台灯亮着。'};yield{type:'finish',reason:{kind:'stop'}};}},{currentSelection:()=>({provider:'fake',model:'offline-proactive'})},{clock:()=>h.getTime()});
   const h=await setup(t,{model});await h.act(configure({}, {modelEnabled:true,modelDailyLimit:1,modelDailyTokenBudget:28000,modelMaxOutputTokens:128}));h.setTime(h.getTime()+61000);await h.act({type:'activity',clientId:'one',visible:true,typing:false,lastActiveAt:h.getTime()});await h.e.tick();
-  assert.equal(requests.length,1);assert.equal(requests[0].max,128);assert.equal(requests[0].identity.provider,'fake');const view=await h.e.snapshot();assert.equal(view.greeting.lastMode,'model');assert.equal(view.chat.messages.at(-1).mode,'offline-proactive');
+  assert.equal(requests.length,1);assert.equal(requests[0].maxTokens,128);assert.equal(requests[0].provider,'fake');const view=await h.e.snapshot();assert.equal(view.greeting.lastMode,'model');assert.equal(view.chat.messages.at(-1).mode,'offline-proactive');
   await h.e.tick();assert.equal(requests.length,1);h.setTime(h.getTime()+4*60000);await h.act({type:'greeting.ack',ignored:false});await h.act({type:'activity',clientId:'one',visible:true,typing:false,lastActiveAt:h.getTime()});await h.e.tick();assert.equal(requests.length,1,'daily request/token reservation must block a second request');
 });
 test('a second host cannot own the same data and releasing the first allows a fresh instance',async t=>{

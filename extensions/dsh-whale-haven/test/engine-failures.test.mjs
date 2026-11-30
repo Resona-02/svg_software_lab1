@@ -75,7 +75,7 @@ test('an interrupted model stream leaves an error record and never presents its 
 test('missing model configuration and exhausted prompt budget reject before a model request', async t => {
   const plain = await fixture(t); await assert.rejects(plain.engine.chat('无模型测试', 'model'), /MODEL_UNAVAILABLE/); assert.equal((await plain.engine.snapshot()).chat.total, 0);
   const fake = controlledModel(); const { engine } = await fixture(t, { model: fake.model });
-  await action(engine, { type: 'personality.save', name: '预算测试鲸', prompt: '虚构长人格'.repeat(1900), energy: 25, verbosity: 25, memeFrequency: 0 });
+  await action(engine, { type: 'personality.save', name: '预算测试鲸', prompt: '虚构长人格'.repeat(2300), energy: 25, verbosity: 25, memeFrequency: 0 });
   await assert.rejects(engine.chat('这条原文应保留，但不能发出超预算请求。', 'model'), /CONTEXT_BUDGET|预算/);
   assert.equal(fake.calls.length, 0); const view = await engine.snapshot(); assert.equal(view.chat.messages[0].role, 'user'); assert.equal(view.chat.messages.filter(message => message.role === 'assistant').length, 0);
 });

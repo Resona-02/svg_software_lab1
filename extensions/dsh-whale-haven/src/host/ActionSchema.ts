@@ -5,6 +5,16 @@ const id = z.string().min(1).max(120);
 const obj = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict();
 const score = z.number().min(0).max(100);
 export const actionSchema = z.discriminatedUnion('type', [
+  obj({type:z.literal('scene.edit')}), obj({type:z.literal('scene.undo')}), obj({type:z.literal('scene.save')}), obj({type:z.literal('scene.cancel')}), obj({type:z.literal('scene.stop')}),
+  obj({type:z.literal('scene.move'),id,x:z.number().finite(),z:z.number().finite()}),
+  obj({type:z.literal('scene.rotate'),id,rotation:z.union([z.literal(0),z.literal(90),z.literal(180),z.literal(270)])}),
+  obj({type:z.literal('scene.add'),kind:z.enum(['desk','bookshelf','board','bed','lamp','plant','rug','shell','books','sofa','table','tv']),x:z.number().finite().optional(),z:z.number().finite().optional()}),
+  obj({type:z.literal('scene.remove'),id}),
+  obj({type:z.literal('scene.walk'),requestId:id,x:z.number().finite(),z:z.number().finite()}),
+  obj({type:z.literal('scene.drop'),requestId:id,x:z.number().finite(),z:z.number().finite()}),
+  obj({type:z.literal('scene.interact'),requestId:id,hotspotId:id}),
+  obj({type:z.literal('scene.finish'),requestId:id}),
+  obj({type:z.literal('scene.lighting'),lighting:z.enum(['day','evening'])}),
   obj({ type: z.literal('room.add'), kind: z.enum(['lamp','plant','books','rug','shell']) }),
   obj({ type: z.literal('room.move'), id, x: z.number().finite(), y: z.number().finite() }),
   obj({ type: z.literal('room.remove'), id }), obj({ type: z.literal('room.undo') }), obj({ type: z.literal('room.save') }),
@@ -30,5 +40,5 @@ export const actionSchema = z.discriminatedUnion('type', [
 ]);
 export function parseAction(json: string): WhaleAction {
   if (json.length > 300000) throw new Error('ACTION_LIMIT: 操作数据过大。');
-  return actionSchema.parse(JSON.parse(json));
+  return actionSchema.parse(JSON.parse(json)) as WhaleAction;
 }

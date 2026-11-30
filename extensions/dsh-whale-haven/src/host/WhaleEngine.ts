@@ -8,7 +8,10 @@ import { applyRoomCommand, createRoom, furnitureCatalog, markRoomSaved, roomSvg,
 import { createGreetingState, defaultGreetingSettings, evaluateGreeting, recordGreetingFeedback, validateGreetingSettings, validateGreetingState, type Activity, type GreetingSettings, type GreetingState } from '../domain/Scheduler.js';
 import { createLearningState, fetchMaterial, importMaterial, isCardStale, refreshMaterial, saveLearningCard, searchLearning, setCardPreference, validateLearningState, type LearningState, type SourceFetcher } from '../domain/Learning.js';
 import { parseAction } from './ActionSchema.js';
-import type { WhaleModelPort, WhalePrompt } from './DshWhaleModel.js';
+import { WhaleModelError, type WhaleModelPort, type WhalePrompt, type WhaleReplyAudit, type WhaleRequestReceipt, type WhaleModelReply } from './DshWhaleModel.js';
+import { createUsageLedger, validateUsageLedger, reserveUsage, markUsageDispatched, settleUsage, summarizeUsage, type UsageLedger, type UsageScope } from '../domain/UsageLedger.js';
+import { RoomSceneService, type RoomSceneAction } from './RoomSceneService.js';
+import { BUILD_INFO } from '../buildInfo.js';
 import { acquireStoreLease } from './StoreLease.js';
 
 interface AppState {
@@ -35,6 +38,10 @@ export class WhaleEngine {
   readonly memory: MemoryRepository;
   readonly backup: BackupManager;
   private room!: RoomState;
+  private readonly scene: RoomSceneService;
+  private usage!: UsageLedger;
+  private latestReceipt?: WhaleRequestReceipt;
+  private lastRoomInteraction?: string;
   private learning!: LearningState;
   private settings!: GreetingSettings;
   private greeting!: GreetingState;
@@ -56,6 +63,7 @@ export class WhaleEngine {
   private readonly owner = randomUUID();
   constructor(dataDir: string, private readonly options: { clock?: () => number; fetcher?: SourceFetcher; model?: WhaleModelPort; lease?: boolean; storageHooks?: { beforeWrite?: (name:string,payload:unknown)=>void|Promise<void> } } = {}) {
     this.store = new PrivateStore(dataDir,options.storageHooks); this.personality = new PersonalityRepository(this.store); this.memory = new MemoryRepository(this.store); this.backup = new BackupManager(this.store,{'app/state':validateAppState}); this.model = options.model;
+    this.scene = new RoomSceneService(this.store, { clock: () => this.now(), onChange: snapshot => { if (this.app && !this.lifetime.signal.aborted) void this.run(async () => { const event=snapshot.lastInteraction; if(event && event.eventId!==this.lastRoomInteraction){this.lastRoomInteraction=event.eventId;if(event.interaction==='rest'){this.state='resting';this.notice='大肥鱼到床边休息了。这是本地动作。';}} await this.bump(); }).catch(() => {}); } });
   }
   private now() { return (this.options.clock ?? Date.now)(); }
   async init(): Promise<void> {
@@ -65,6 +73,11 @@ export class WhaleEngine {
   private async load(materialize = true): Promise<void> {
     await this.store.init(); const p = await this.personality.init(); const main = await this.memory.init(p.version);
     this.room = validateRoom(await this.store.read('room/state', createRoom()));
+    await this.scene.load(this.room, materialize);
+    this.usage = validateUsageLedger(await this.store.read('usage/state', createUsageLedger()));
+    // Interrupted requests are audit facts, never an instruction to restart a model call.
+    for (const entry of this.usage.entries) if (entry.status === 'running' || entry.status === 'reserved') this.usage = settleUsage(this.usage, entry.requestId, { status: 'cancelled', at: this.now(), failureCode: 'HOST_RESTART' });
+    if (materialize) await this.store.write('usage/state', this.usage);
     this.learning = validateLearningState(await this.store.read('learning/state', createLearningState()));
     this.settings = validateGreetingSettings(await this.store.read('greeting/settings', defaultGreetingSettings));
     this.greeting = validateGreetingState(await this.store.read('greeting/state', createGreetingState(this.now())));
@@ -112,7 +125,9 @@ export class WhaleEngine {
     ];
     const messages = page.messages.map(m => ({ id: m.id, role: m.role, text: m.text, createdAt: m.createdAt, personalityVersion: m.personalityVersion, mode: m.model?.model ?? 'local' }));
     if (streamText) messages.push({ id: 'pending-stream', role: 'assistant', text: streamText, createdAt: new Date(this.now()).toISOString(), mode: 'streaming', personalityVersion: branch.pinnedPersonalityVersion ?? current.version });
-    return { revision: app.revision, status: state, room: { furniture: this.room.furniture.map(f => {const spec=furnitureCatalog[f.kind];return { id: f.id, type: f.kind, x: f.x, y: f.y,bounds:{minX:spec.width/2,maxX:840-spec.width/2,minY:210,maxY:420-spec.height/2} };}), canUndo: !!this.room.undo.length, dirty: this.room.savedRevision !== this.room.revision, svg: await roomSvg(this.room) },
+    return { scene: this.scene.snapshot(), usage: { ...summarizeUsage(this.usage, { at: this.now(), timeZone: this.settings.timezone }), recent: this.usage.entries.slice(-20).reverse() }, contextReceipt: this.latestReceipt,
+      environment: { pluginVersion: BUILD_INFO.version, threeVersion: BUILD_INFO.three, nodeVersion: process.versions.node, profile: process.env.WHALE_PROFILE_LABEL || '当前宿主 profile', storage: '本机独立私有存档', localCharacterAssets: BUILD_INFO.localCharacterAssets, modelRequestActive: !!this.request },
+      revision: app.revision, status: state, room: { furniture: this.room.furniture.map(f => {const spec=furnitureCatalog[f.kind];return { id: f.id, type: f.kind, x: f.x, y: f.y,bounds:{minX:spec.width/2,maxX:840-spec.width/2,minY:210,maxY:420-spec.height/2} };}), canUndo: !!this.room.undo.length, dirty: this.room.savedRevision !== this.room.revision, svg: await roomSvg(this.room) },
       personality: { current: person(current), versions: versions.slice(-50).reverse().map(person), preview: preview.inputs.map((input, i) => ({ input, reply: preview.outputs[i]! })) },
       chat: { branchId: branch.id,personalityVersion:branch.preferencePolicy==='checkpoint'?branch.pinnedPersonalityVersion??current.version:current.version, branches: branches.map(b => ({ id: b.id, name: b.name })), messages, hasMore: offset + page.messages.length < page.total, offset, total: page.total,
         checkpoints: cps.slice(-100).map(cp => ({ id: cp.id, label: cp.title, createdAt: cp.createdAt, personalityVersion: cp.personalityVersion })),
@@ -130,6 +145,7 @@ export class WhaleEngine {
     if (a.type === 'memory.correct' || a.type === 'memory.forget') this.cancel();
     return this.run(async () => {
       let note = '';
+      if (a.type.startsWith('scene.')) { await this.scene.act(a as RoomSceneAction); await this.bump(); return this.view(); }
       switch (a.type) {
         case 'room.add': this.room = applyRoomCommand(this.room, { type: 'add', id: `f-${randomUUID().slice(0,8)}`, kind: a.kind as FurnitureKind, x: 420, y: 315 }); break;
         case 'room.move': this.room = applyRoomCommand(this.room, { type: 'move', id: a.id, x: a.x, y: a.y }); break;
@@ -168,7 +184,7 @@ export class WhaleEngine {
   private async context(query = '', branchId = this.app.branchId, version?: number): Promise<MemoryContext> {
     const b=await this.memory.getBranch(branchId); const current=await this.personality.current();
     const p = await this.personality.get(b.preferencePolicy==='checkpoint'?b.pinnedPersonalityVersion??current.version:version??current.version);
-    return this.memory.context(branchId, { personalityVersion: p.version, maxCharacters: 10000, fixedPromptCharacters: p.prompt.length + 1500, outputReserve: 2048, query });
+    return this.memory.context(branchId, { personalityVersion: p.version, maxCharacters: 14000, fixedPromptCharacters: p.prompt.length + 1500, outputReserve: 2048, query });
   }
   private async prompt(context: MemoryContext, query: string): Promise<WhalePrompt> {
     const p = await this.personality.get(context.personalityVersion); const cards = searchLearning(this.learning, query.slice(0,500), this.now(), 3);
@@ -196,17 +212,43 @@ export class WhaleEngine {
       let answer: string, modelName = 'local-demo',provider:string|undefined;
       if (mode === 'local') { const p = await this.personality.get(start.version); answer = `【本地演示，无模型调用】${p.name}轻轻摆了摆尾巴：我收到你这句“${text.slice(0,120)}”。你可以把值得保留的内容记进共同日记，也可以继续安静地待一会儿。`; }
       else {
-        const result = await start.model!.reply(start.input!,cancelled,partial => { if (!cancelled.aborted && this.request === start.request) { this.streamText = partial; void this.publish().catch(()=>{}); } },800,start.identity); answer = result.text; modelName = result.model;provider=result.provider??start.identity?.provider; }
+        const result = await start.model!.reply(start.input!,cancelled,partial => { if (!cancelled.aborted && this.request === start.request) { this.streamText = partial; void this.publish().catch(()=>{}); } },800,start.identity,this.audit('manual-chat',start.unitId)); await this.finishUsage(start.unitId, result); answer = result.text; modelName = result.model;provider=result.provider??start.identity?.provider; }
       cancelled.throwIfAborted();
       return await this.run(async () => {
         cancelled.throwIfAborted(); await this.memory.append(start.branchId, 'assistant', answer, { personalityVersion: start.version, model: { ...(mode === 'model' ? start.identity : {}), ...(provider?{provider}:{}), model: modelName }, unitId: start.unitId });
         this.streamText = ''; this.state = 'done'; this.request = undefined; const b = await this.memory.getBranch(start.branchId); this.app.historyOffset = Math.max(0,b.messageIds.length-40); await this.bump(''); return this.view();
       });
     } catch (error) {
+      await this.finishUsage(start.unitId, undefined, error, cancelled.aborted);
       if (!this.lifetime.signal.aborted) await this.run(async () => { this.streamText = ''; this.state = cancelled.aborted ? 'resting' : 'error'; this.request = undefined;
         await this.memory.append(start.branchId, 'system', cancelled.aborted ? '这轮回复已停止，用户原文已保留。' : `这轮回复未完成：${(error as Error).message}`, { personalityVersion: start.version, unitId: start.unitId }); await this.bump(cancelled.aborted ? '已停止，未将片段当作完整回复。' : (error as Error).message); });
       throw error;
     }
+  }
+  private audit(scope: UsageScope, requestId: string): WhaleReplyAudit {
+    return { requestId,
+      onPrepared: receipt => this.run(async () => {
+        const daily = summarizeUsage(this.usage,{at:this.now(),timeZone:this.settings.timezone}).byScope.proactive;
+        const oldCalls = Math.max(0,this.greeting.modelCallsToday-daily.dispatches);
+        const oldTokens = Math.max(0,this.greeting.modelSpentToday-daily.estimatedDispatchedReservationTokens);
+        const limit = scope === 'proactive' ? { dailyCalls: Math.max(0,this.settings.modelDailyLimit-oldCalls), dailyTokenReservation: Math.max(0,(this.settings.modelDailyTokenBudget??0)-oldTokens) }
+          : {dailyCalls:5000,dailyTokenReservation:Number.MAX_SAFE_INTEGER};
+        const next = reserveUsage({...this.usage,timeZone:this.settings.timezone},{requestId,scope,at:receipt.startedAt,provider:receipt.provider,model:receipt.model,estimate:receipt.estimate,context:receipt.context},limit);
+        await this.store.write('usage/state',next);this.usage=next;this.latestReceipt=structuredClone(receipt);await this.publish();
+      }),
+      onDispatch: receipt => this.run(async () => {
+        const next=markUsageDispatched(this.usage,requestId,this.now());await this.store.write('usage/state',next);this.usage=next;
+        if(scope==='proactive'){const greeting={...this.greeting,modelCallsToday:this.greeting.modelCallsToday+1,modelSpentToday:this.greeting.modelSpentToday+receipt.estimate.inputTokens+receipt.estimate.outputReserveTokens};await this.store.write('greeting/state',greeting);this.greeting=greeting;}
+      }) };
+  }
+  private async finishUsage(requestId:string,result?:WhaleModelReply,error?:unknown,cancelled=false):Promise<void>{
+    if(this.lifetime.signal.aborted)return;
+    await this.run(async()=>{
+      const entry=this.usage.entries.find(e=>e.requestId===requestId);if(!entry || !['reserved','running'].includes(entry.status))return;
+      const failed=error instanceof WhaleModelError?error:undefined;
+      const next=settleUsage(this.usage,requestId,{status:cancelled?'cancelled':error?'failed':'completed',at:this.now(),actual:result?.metering?.actual??failed?.metering?.actual,dispatched:failed?.dispatched,failureCode:failed?.code??(error?'MODEL_FAILURE':undefined)});
+      await this.store.write('usage/state',next);this.usage=next;
+    });
   }
   cancel() { this.request?.abort(new Error('CHAT_CANCELLED: 用户停止了当前回复。')); }
   async tick(event: Pick<Activity,'event'|'eventId'> = {}): Promise<void> {
@@ -222,10 +264,8 @@ export class WhaleEngine {
       const previousReason = this.greeting.lastReason; await this.store.write('greeting/state',decision.state);this.greeting=decision.state;
       if (decision.send) {
         this.app.lastGreeting={id:decision.send.id,text:decision.send.text,reason:decision.reason,mode:'local'}; this.state='attention';
-        // Reserve conservatively before dispatch; failed/cancelled requests still consume budget.
-        const reserve = 28000;
-        if (this.settings.proactiveModelEnabled && this.model && this.greeting.modelCallsToday<this.settings.modelDailyLimit && this.greeting.modelSpentToday+reserve<=(this.settings.modelDailyTokenBudget??0)) {
-          const reserved={...this.greeting,modelCallsToday:this.greeting.modelCallsToday+1,modelSpentToday:this.greeting.modelSpentToday+reserve};await this.store.write('greeting/state',reserved);this.greeting=reserved;
+        // The adapter supplies an estimate in token units; reserve it durably before dispatch.
+        if (this.settings.proactiveModelEnabled && this.model && this.greeting.modelCallsToday<this.settings.modelDailyLimit && this.greeting.modelSpentToday<(this.settings.modelDailyTokenBudget??0)) {
           const p=await this.personality.current(); const b=await this.memory.getBranch(this.app.branchId); const request=new AbortController();
           const version=b.preferencePolicy==='checkpoint'?b.pinnedPersonalityVersion??p.version:p.version;
           const input=await this.prompt(await this.context('',b.id,version),'');input.recent.push({role:'user',text:'当前允许一次简短主动问候。只说一句，不催促，不声称做过任何实际操作。'});
@@ -237,16 +277,17 @@ export class WhaleEngine {
     if (proactive) {
       const p=proactive; const cancelled=AbortSignal.any([p.request.signal,this.lifetime.signal,AbortSignal.timeout(45000)]);
       try {
-        const result=await p.model.reply(p.input,cancelled,undefined,p.maxOutput,p.identity); cancelled.throwIfAborted();
+        const result=await p.model.reply(p.input,cancelled,undefined,p.maxOutput,p.identity,this.audit('proactive',p.greetingId)); await this.finishUsage(p.greetingId,result); cancelled.throwIfAborted();
         await this.run(async()=>{ cancelled.throwIfAborted(); await this.memory.append(p.branchId,'assistant',result.text,{personalityVersion:p.version,model:{...p.identity,model:result.model,...(result.provider?{provider:result.provider}:{}),maxTokens:p.maxOutput},unitId:p.greetingId}); if(this.app.lastGreeting?.id===p.greetingId){this.app.lastGreeting.text=result.text;this.app.lastGreeting.mode='model';} await this.bump(''); });
-      } catch (error) { if(!this.lifetime.signal.aborted)this.notice=`主动模型未完成，本地问候保留，不自动重试：${(error as Error).message}`; }
+      } catch (error) { await this.finishUsage(p.greetingId,undefined,error,cancelled.aborted); if(!this.lifetime.signal.aborted)this.notice=`主动模型未完成，本地问候保留，不自动重试：${(error as Error).message}`; }
       finally { if(this.request===p.request){this.request=undefined;this.state=cancelled.aborted?'resting':'attention';} await this.publish(); }
     }
   }
-  async exportBackup(): Promise<string> { return this.run(async()=>{ this.idle(); if(this.room.savedRevision!==this.room.revision)throw new Error('ROOM_UNSAVED: 请先保存小屋再备份。'); const text=await this.backup.export();if(Buffer.byteLength(text)>24000000)throw new Error('BACKUP_TRANSFER_LIMIT: 本版原生备份传输上限24 MB，未报告已导出。');return text; }); }
-  async previewRestore(text: string): Promise<string> { return this.run(async()=>{this.idle();const result=await this.backup.preview(text);this.previewUntil=this.now()+120000;return JSON.stringify({...result,warnings:[...result.warnings,'预览期间最多暂停主动问候两分钟；聊天、编辑或过期后请重新预览。']});}); }
-  async restoreBackup(text: string,fingerprint:string): Promise<WhaleView> { return this.run(async()=>{ this.idle(); const previousRevision=this.app.revision;await this.backup.restore(text,fingerprint); await this.load(false);this.app.revision=Math.max(previousRevision,this.app.revision);this.previewUntil=0;
+  private async backupIdle():Promise<void>{ await this.scene.flush(); const scene=this.scene.snapshot(); if(scene.editing || scene.action?.status==='moving' || scene.action?.status==='requested')throw new Error('SCENE_BUSY: 请先停止走动，并保存或取消布置，再操作备份。'); }
+  async exportBackup(): Promise<string> { return this.run(async()=>{ this.idle(); await this.backupIdle(); if(this.room.savedRevision!==this.room.revision || this.scene.snapshot().editing || this.scene.snapshot().dirty)throw new Error('ROOM_UNSAVED: 请先保存小屋再备份。'); const text=await this.backup.export();if(Buffer.byteLength(text)>24000000)throw new Error('BACKUP_TRANSFER_LIMIT: 本版原生备份传输上限24 MB，未报告已导出。');return text; }); }
+  async previewRestore(text: string): Promise<string> { return this.run(async()=>{this.idle();await this.backupIdle();const result=await this.backup.preview(text);this.previewUntil=this.now()+120000;return JSON.stringify({...result,warnings:[...result.warnings,'预览期间最多暂停主动问候两分钟；聊天、编辑或过期后请重新预览。']});}); }
+  async restoreBackup(text: string,fingerprint:string): Promise<WhaleView> { return this.run(async()=>{ this.idle(); await this.backupIdle(); const previousRevision=this.app.revision;await this.backup.restore(text,fingerprint); await this.load(false);this.app.revision=Math.max(previousRevision,this.app.revision);this.previewUntil=0;
     const note='备份已恢复；历史备份可能重新包含之前遗忘的材料，请检查共同日记。';
     try{await this.bump(note);}catch(error){this.app.revision++;this.notice=`${note}恢复已提交，但界面版本提示未能落盘：${(error as Error).message}`;await this.publish();}return this.view(); }); }
-  async dispose() { this.lifetime.abort(); this.cancel(); await this.queue; this.listeners.clear(); this.clients.clear(); await this.releaseLease?.(); this.releaseLease=undefined; }
+  async dispose() { this.lifetime.abort(); this.cancel(); await this.queue; await this.scene.dispose(); this.listeners.clear(); this.clients.clear(); await this.releaseLease?.(); this.releaseLease=undefined; }
 }

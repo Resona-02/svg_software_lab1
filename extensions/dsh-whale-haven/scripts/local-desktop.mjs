@@ -18,7 +18,7 @@ const project = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const profileDir = join(home, 'profiles', profile);
 const selection = join(userData, 'profile-selection/state.json');
 const exists = path => access(path).then(() => true, () => false);
-const env = { ...process.env, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1' };
+const env = { ...process.env, DSH_HOME: home, WHALE_PROFILE_LABEL: profile, DSH_TELEMETRY_DISABLED: '1' };
 delete env.ELECTRON_RUN_AS_NODE;
 // Native verification imports SDK modules in this process as well as children.
 process.env.DSH_HOME = home;
@@ -93,7 +93,11 @@ async function install(tarball, extra = []) {
   const archives = join(home, 'archives'); await mkdir(archives, { recursive: true });
   const staged = join(archives, `dsh-whale-haven-${digest}.tgz`);
   if (!await exists(staged)) await copyFile(archive, staged);
+  const recordPath=join(home,'install-record.json');
+  const previous=await readFile(recordPath,'utf8').then(JSON.parse,()=>undefined);
+  if(previous?.sha256===digest && await exists(join(profileDir,'node_modules/dsh-whale-haven/lib/index.js'))){console.log('This exact archive is already installed in whale-haven; no duplicate installation.');return;}
   await packageCommand(['add', staged, ...extra]);
+  await writeFile(recordPath,JSON.stringify({sha256:digest,archive:staged,installedAt:new Date().toISOString()},null,2),{mode:0o600});
 }
 async function packageCommand(args) {
   await init();
@@ -142,8 +146,15 @@ async function verify() {
     const dataDir=join(home,'installed-verification-private');fibers.push(await ctx.plugin(plugin,{dataDir}));
     const invoke=(method,args={})=>ctx.typertGateway.invoke({namespace:'whaleHaven',method,args});
     const before=JSON.parse(await invoke('getState'));const view=JSON.parse(await invoke('sendChat',{text:'虚构安装验收：台灯亮着。',mode:'local'}));
+    if(!view.scene || view.scene.room.version!==2 || !view.usage || !view.environment) throw new Error('Installed scene/usage/status contract missing.');
+    const sceneBefore=view.scene.room.revision;
+    await invoke('act',{actionJson:JSON.stringify({type:'scene.edit'})});
+    const edited=JSON.parse(await invoke('act',{actionJson:JSON.stringify({type:'scene.rotate',id:view.scene.room.furniture.find(f=>f.kind==='desk').id,rotation:90})}));
+    if(!edited.scene.editing || !edited.scene.canUndo)throw new Error('Installed edit contract failed.');
+    const cancelled=JSON.parse(await invoke('act',{actionJson:JSON.stringify({type:'scene.cancel'})}));
+    if(cancelled.scene.editing || cancelled.scene.room.revision!==sceneBefore)throw new Error('Installed cancel did not restore scene.');
     if(!view.room.svg.includes('<svg')||!view.chat.messages.some(m=>m.mode==='local-demo')||main.seq!==originalSeq)throw new Error('Installed room/local chat/session isolation failed.');
-    const record={packageEntry,packageVersion:requireProfile('dsh-whale-haven/package.json').version,desktopSdk:requireDesktop.resolve('@deepseek-ai/cordis'),nativeRpc:ctx.typert.local.list().filter(i=>i.namespace==='whaleHaven').length,roomSvg:true,independentChat:true,proactiveModelDefaultOff:!before.greeting.modelEnabled,paidModelCalls:0,verifiedAt:new Date().toISOString()};
+    const record={packageEntry,packageVersion:requireProfile('dsh-whale-haven/package.json').version,desktopSdk:requireDesktop.resolve('@deepseek-ai/cordis'),scene3dContract:true,editCancel:true,usageContract:true,nativeRpc:ctx.typert.local.list().filter(i=>i.namespace==='whaleHaven').length,roomSvg:true,independentChat:true,proactiveModelDefaultOff:!before.greeting.modelEnabled,paidModelCalls:0,verifiedAt:new Date().toISOString()};
     await fibers.pop().dispose();record.serviceUnavailableAfterUnload=false;
     try{await invoke('getState');}catch(e){record.serviceUnavailableAfterUnload=e.code==='gateway/service-unavailable';}
     if(!record.serviceUnavailableAfterUnload)throw new Error('Installed service was not released.');
@@ -152,7 +163,10 @@ async function verify() {
 }
 async function status() {
   const manager = await profileManager();
-  console.log(JSON.stringify({ home, profile, userData,
+  const source=JSON.parse(await readFile(join(project,'extensions/dsh-whale-haven/package.json'),'utf8'));
+  const installed=await readFile(join(profileDir,'node_modules/dsh-whale-haven/lib/build-info.json'),'utf8').then(JSON.parse,()=>null);
+  const lastInstall=await readFile(join(home,'install-record.json'),'utf8').then(JSON.parse,()=>null);
+  console.log(JSON.stringify({ sourceVersion:source.version,installedBuild:installed,lastInstall,home,profile,userData,
     selected: manager.readDesktopProfileState(selection).active,
     profiles: manager.listDesktopProfiles(home).map(({ name, webCapable, problem }) => ({ name, webCapable, problem })) }, null, 2));
 }

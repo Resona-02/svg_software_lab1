@@ -3,9 +3,13 @@ import type { FormEvent, ReactNode } from 'react';
 import type { PersonalityView, RestorePreview, WhaleView } from '../contracts.js';
 import { WhaleController } from './WhaleController.js';
 import { WhaleAvatar } from './WhaleArt.js';
+import { DEFAULT_PROMPT } from '../domain/DefaultPersonality.js';
 import { nextLocalDay } from './time.js';
 
 type Props = { controller: WhaleController; view: WhaleView; pending: boolean };
+// Drafts belong to this controller and branch, never to another profile or a model request.
+const chatDrafts = new WeakMap<WhaleController, Map<string, string>>();
+function draftStore(controller: WhaleController): Map<string, string> { let value = chatDrafts.get(controller); if (!value) { value = new Map(); chatDrafts.set(controller, value); } return value; }
 export const friendlyTime = (date?: string | number) => { if (date === undefined) return '尚未记录'; try { return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(date)); } catch { return String(date); } };
 const shortId = (id: string) => id.length > 20 ? id.slice(0, 8) + '…' + id.slice(-6) : id;
 export function downloadText(text: string, filename: string, mime = 'application/json'): void {
@@ -19,12 +23,15 @@ function Modal({ title, children, onClose }: { title: string; children: ReactNod
 }
 
 export function ChatPanel({ controller, view, pending, chatting }: Props & { chatting: boolean }) {
-  const [text, setText] = useState('');
+  const branchId = view.chat.branchId;
+  const [draft, setDraft] = useState(() => ({ controller, branchId, text: draftStore(controller).get(branchId) ?? '' }));
+  const text = draft.controller === controller && draft.branchId === branchId ? draft.text : draftStore(controller).get(branchId) ?? '';
+  const setText = (text: string) => { draftStore(controller).set(branchId, text); setDraft({ controller, branchId, text }); };
   const [archive, setArchive] = useState(false), [title, setTitle] = useState('今天的一段对话'), [summary, setSummary] = useState('');
   const [adopt, setAdopt] = useState(false), [branchName, setBranchName] = useState('');
   const [remember, setRemember] = useState<{ id: string; text: string }>();
   const branch = view.chat.branches.find(item => item.id === view.chat.branchId);
-  const send = async (mode: 'local' | 'model') => { if (!text.trim() || chatting) return; const draft = text; if (await controller.chat(draft, mode)) setText(current => current === draft ? '' : current); };
+  const send = async (mode: 'local' | 'model') => { if (!text.trim() || chatting) return; const sent = text; if (await controller.chat(sent, mode)) { const store = draftStore(controller); if (store.get(branchId) === sent) store.delete(branchId); setDraft(current => current.controller === controller && current.branchId === branchId && current.text === sent ? { ...current, text: '' } : current); } };
   return <>
     <Heading title="聊一会儿。" subtitle="这是鲸归的独立对话。原文先保存，再按检查点整理上下文。"><select aria-label="当前聊天分支" value={view.chat.branchId} disabled={pending || chatting} onChange={event => void controller.act({ type: 'chat.switch', branchId: event.target.value })}>{view.chat.branches.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Heading>
     <div className="wh-chat-layout"><div className="wh-chat-main">
@@ -62,6 +69,7 @@ export function PersonalityPanel({ controller, view, pending }: Props) {
     <div className="wh-personality-grid"><section className="wh-stack">
       <label className="wh-form-label">名字<input value={draft.name} maxLength={40} aria-label="鲸鱼名字" onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
       <div className="wh-form-grid"><label className="wh-form-label">活泼程度<select aria-label="活泼程度" value={draft.energy} onChange={event => setDraft({ ...draft, energy: Number(event.target.value) })}><option value={25}>安静</option><option value={75}>活泼</option></select></label><label className="wh-form-label">表达长度<select aria-label="表达长度" value={draft.verbosity} onChange={event => setDraft({ ...draft, verbosity: Number(event.target.value) })}><option value={25}>简洁</option><option value={75}>话多</option></select></label><label className="wh-form-label">用梗频率<select aria-label="用梗频率" value={draft.memeFrequency} onChange={event => setDraft({ ...draft, memeFrequency: Number(event.target.value) })}><option value={0}>不用梗</option><option value={33}>很少</option><option value={67}>偶尔</option><option value={100}>较常使用</option></select></label></div>
+      <div className="wh-stack"><button type="button" className="wh-link" style={{ alignSelf: 'flex-start' }} onClick={() => setDraft({ ...draft, name: 'DeepSeek 小鲸鱼', prompt: DEFAULT_PROMPT, energy: 75, verbosity: 20, memeFrequency: 66 })}>载入大肥鱼初始人格</button><small>只填入编辑区；保存为新版本后生效。用户名与 QQ 号占位可自行修改；QQ、语音和自动搜索描述不代表已接入这些能力。</small></div>
       <label className="wh-form-label">高级人格 Prompt<textarea className="wh-text-area-large" aria-label="人格 Prompt" value={draft.prompt} maxLength={12000} onChange={event => setDraft({ ...draft, prompt: event.target.value })} /></label>
       <div className="wh-row wh-spread"><small>{changed ? '有未保存的编辑' : '与当前版本一致'}</small><button className="wh-primary" disabled={pending || !changed || !draft.name.trim() || !draft.prompt.trim()} onClick={() => void controller.act({ type: 'personality.save', name: draft.name.trim(), prompt: draft.prompt, energy: draft.energy, verbosity: draft.verbosity, memeFrequency: draft.memeFrequency })}>保存为新版本</button></div>
       <details><summary className="wh-note">与历史版本比较 / 恢复</summary><p className="wh-note" style={{ marginTop: 12 }}>此处展示最近 50 个版本。完整原记录保留在本机；可按准确版本号恢复更早版本。</p><div className="wh-version-list">{view.personality.versions.map(version => <button key={version.version} aria-pressed={compareVersion === version.version} onClick={() => setCompareVersion(version.version)}>v{version.version} · {version.name}</button>)}</div><p className="wh-note">正在比较 v{compared.version} 与编辑区。非 Prompt 设置：名字「{compared.name}」；活泼 {compared.energy}；长度 {compared.verbosity}；用梗 {compared.memeFrequency}。</p><pre style={{ maxHeight: 200, overflow: 'auto', margin: '12px 0' }}>{textChanges.map((line, index) => <span key={index} className={'wh-diff-line' + (line.type === 'added' ? ' wh-diff-added' : line.type === 'removed' ? ' wh-diff-removed' : '')}>{line.type === 'added' ? '+ ' : line.type === 'removed' ? '− ' : '  '}{line.text}</span>)}</pre><button disabled={pending || compared.version === current.version} onClick={() => void controller.act({ type: 'personality.restore', version: compared.version })}>从 v{compared.version} 恢复为新版本</button><p className="wh-note" style={{ marginTop: 10 }}>恢复会保留版本历史，不覆盖旧记录；旧聊天仍关联其当时人格。</p><div className="wh-row" style={{ marginTop: 12 }}><input aria-label="更早的人格版本号" type="number" min="1" max={current.version} value={restoreVersion} placeholder="更早的版本号" onChange={event => setRestoreVersion(event.target.value)} style={{ maxWidth: 160 }} /><button disabled={pending || !restoreVersion || Number(restoreVersion) < 1 || Number(restoreVersion) >= current.version || !Number.isInteger(Number(restoreVersion))} onClick={() => void controller.act({ type: 'personality.restore', version: Number(restoreVersion) })}>按版本号恢复</button></div></details>

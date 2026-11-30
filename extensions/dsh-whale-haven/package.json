@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-haven",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A private whale companion with a room, versioned personality and traceable memories for DSH",
   "private": true,
   "license": "UNLICENSED",
@@ -30,7 +30,7 @@
     "check": "tsc --noEmit",
     "build": "node scripts/build.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
-    "package": "npm run build && npm pack --pack-destination artifacts"
+    "package": "node scripts/package.mjs"
   },
   "dsh": {
     "bundle": {
@@ -46,17 +46,18 @@
     }
   },
   "dependencies": {
-    "zod": "4.6.7",
-    "@xmldom/xmldom": "0.9.12"
+    "@xmldom/xmldom": "0.9.12",
+    "three": "0.187.0",
+    "zod": "4.6.7"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.0.4",
+    "@deepseek-ai/dsh-agent": "0.2.0-rc.1",
     "@deepseek-ai/dsh-llm": "0.2.0-rc.1",
     "@deepseek-ai/dsh-session": "0.2.0-rc.1",
     "@deepseek-ai/dsh-tools": "0.2.0-rc.1",
     "@deepseek-ai/dsh-typert-protocol": "0.2.0-rc.1",
-    "react": "^18.3.1",
-    "@deepseek-ai/dsh-agent": "0.2.0-rc.1"
+    "react": "^18.3.1"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.4",
@@ -64,6 +65,7 @@
     "@deepseek-ai/cordis-plugin-include": "1.0.9",
     "@deepseek-ai/cordis-plugin-loader": "1.0.5",
     "@deepseek-ai/cordis-plugin-timer": "1.1.6",
+    "@deepseek-ai/dsh-agent": "0.2.0-rc.1",
     "@deepseek-ai/dsh-api-gateway": "0.2.0-rc.1",
     "@deepseek-ai/dsh-api-remotes": "0.2.0-rc.1",
     "@deepseek-ai/dsh-api-session-controller": "0.2.0-rc.1",
@@ -87,10 +89,10 @@
     "@deepseek-ai/dsh-workspace": "0.2.0-rc.1",
     "@types/node": "24.10.0",
     "@types/react": "18.3.1",
+    "@types/three": "0.187.0",
     "esbuild": "0.27.0",
     "react": "18.3.1",
     "react-test-renderer": "18.3.1",
-    "typescript": "7.0.2",
-    "@deepseek-ai/dsh-agent": "0.2.0-rc.1"
+    "typescript": "7.0.2"
   }
 }

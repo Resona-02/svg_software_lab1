@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 export async function clientModule(contents, globals = {}) {
-  const result = await build({ stdin: { contents, resolveDir: fileURLToPath(new URL('..', import.meta.url)), loader: 'tsx' }, bundle: true, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react/*'], write: false });
+  const result = await build({ stdin: { contents, resolveDir: fileURLToPath(new URL('..', import.meta.url)), loader: 'tsx' }, bundle: true, format: 'cjs', platform: 'node', loader: { '.png': 'dataurl', '.webp': 'dataurl' }, jsx: 'automatic', external: ['react', 'react/*'], write: false });
   const module = { exports: {} };
   vm.runInNewContext(result.outputFiles[0].text, { module, exports: module.exports, require: createRequire(import.meta.url), console, setTimeout, clearTimeout, setInterval, clearInterval, Intl, URL, Blob, ...globals });
   return module.exports;

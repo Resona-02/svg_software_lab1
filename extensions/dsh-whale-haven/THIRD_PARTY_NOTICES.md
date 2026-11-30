@@ -1,5 +1,9 @@
 # Third-party notices
 
+## User-requested local character preview (0.1.1)
+
+DeepSeek character art: Betterlol/dafeiyu-sprites, linked by the user through https://www.bilibili.com/opus/1256007518701748240 . Upstream https://github.com/Betterlol/dafeiyu-sprites currently states that no explicit asset license is provided. Source attribution is retained. This update uses the assets for the requested local preview, with no claim of MIT licensing or permission for public redistribution; these assets have not been publicly published by this update.
+
 This package is a private coursework extension (`UNLICENSED`); that package metadata does not change the licenses of third-party components. The SVG implementation is reused from this repository. The production JavaScript bundles contain code from the following MIT-licensed dependencies.
 
 ## @xmldom/xmldom 0.9.12 — MIT
@@ -47,3 +51,29 @@ SOFTWARE.
 - **DSH / Cordis SDK packages** and **React** are external host/peer dependencies. They are not included in these JavaScript bundles and retain their upstream licenses and notices in the Desktop installation or installed packages.
 
 Build and test tools, including esbuild and type declaration packages, are development dependencies rather than bundled runtime implementations. Refer to the lockfile and the individual installed packages for their complete dependency versions and notices.
+
+## Three.js 0.187.0 — MIT
+
+Bundled only into the lazy scene chunk; original geometric room/furniture are authored in this repository, not copied from the reference template.
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

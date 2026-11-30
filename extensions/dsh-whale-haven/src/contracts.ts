@@ -1,6 +1,13 @@
+import type { RoomSceneSnapshot, RoomSceneAction } from './host/RoomSceneService.js';
+import type { summarizeUsage, UsageEntry } from './domain/UsageLedger.js';
+import type { WhaleRequestReceipt } from './host/DshWhaleModel.js';
 /** Explicit browser DTOs; no credentials, compiler objects or private filesystem paths. */
 export interface PersonalityView { id: string; version: number; name: string; prompt: string; energy: number; verbosity: number; memeFrequency: number; createdAt: string }
 export interface WhaleView {
+  scene?: RoomSceneSnapshot;
+  usage?: ReturnType<typeof summarizeUsage> & { recent: UsageEntry[] };
+  contextReceipt?: WhaleRequestReceipt;
+  environment?: { pluginVersion: string; threeVersion: string; nodeVersion: string; profile: string; storage: string; localCharacterAssets: boolean; modelRequestActive: boolean; };
   revision: number;
   status: 'resting' | 'waiting' | 'thinking' | 'attention' | 'done' | 'error';
   room: { furniture: { id: string; type: string; x: number; y: number; bounds?: {minX:number;maxX:number;minY:number;maxY:number} }[]; canUndo: boolean; dirty: boolean; svg?: string };
@@ -13,7 +20,7 @@ export interface WhaleView {
   model: { available: boolean; label: string; message: string };
   notice?: string;
 }
-export type WhaleAction =
+export type WhaleAction = RoomSceneAction
   | { type: 'room.add'; kind: string }
   | { type: 'room.move'; id: string; x: number; y: number }
   | { type: 'room.remove'; id: string }

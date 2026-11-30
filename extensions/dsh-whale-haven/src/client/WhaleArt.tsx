@@ -1,27 +1,23 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { characterAssets, characterAssetStore, loadCharacterArt } from './CharacterAssets.js';
 
 export type WhaleMood = 'resting' | 'waiting' | 'thinking' | 'attention' | 'done' | 'error';
 export interface FurnitureView { id: string; type: string; x: number; y: number; label?: string; bounds?: { minX: number; maxX: number; minY: number; maxY: number } }
 const statusLabel: Record<WhaleMood, string> = { resting: '正在休息', waiting: '在这里等你', thinking: '正在思考', attention: '需要你看看', done: '这次互动已结束', error: '遇到了一点问题' };
 
-/** Original vector character. Motion reflects actual local/host state, never the model's claims. */
-export function WhaleAvatar({ mood = 'resting', size = 96, className = '' }: { mood?: WhaleMood; size?: number; className?: string }) {
-  return <svg width={size} height={size * .76} viewBox="0 0 240 182" className={'wh-whale wh-whale-' + mood + ' ' + className} role="img" aria-label={'鲸团，' + statusLabel[mood]}>
-    <path className="wh-water-ring" d="M40 156C75 147 164 147 204 156C164 170 79 170 40 156Z" fill="#87bbc2" opacity=".19" />
-    <g className="wh-whale-body">
-      <path d="M183 93C199 82 207 68 214 51C221 74 218 91 205 103C219 100 228 107 233 118C213 122 195 117 184 106Z" fill="#558795" />
-      <path d="M20 92C23 55 52 32 99 31C147 30 187 55 190 99C194 133 163 154 110 154C59 154 19 137 20 103Z" fill="#6e9ca8" />
-      <path d="M27 112C46 103 69 108 92 120C125 139 153 129 179 122C165 145 143 151 111 152C68 153 36 137 27 112Z" fill="#dce8df" />
-      <path d="M115 110C114 126 123 140 141 142C146 126 135 114 115 110Z" fill="#568491" />
-      <path d="M35 76C42 56 59 46 80 43" fill="none" stroke="#9bb9bc" strokeWidth="8" strokeLinecap="round" opacity=".65" />
-      {mood === 'resting' ? <path d="M50 98l10 4 11-4" stroke="#233f4b" strokeWidth="4" strokeLinecap="round" fill="none" /> : <><circle cx="61" cy="99" r="5" fill="#233f4b" /><circle cx="62.5" cy="97.5" r="1.5" fill="#fff" /></>}
-      <ellipse cx="48" cy="112" rx="10" ry="5" fill="#daaea1" opacity=".8" />
-      <path d="M75 111q8 7 15-1" stroke="#355c66" strokeWidth="2.8" fill="none" strokeLinecap="round" />
-      <circle cx="151" cy="77" r="4" fill="#a5c2c2" opacity=".7" /><circle cx="164" cy="87" r="2.8" fill="#a5c2c2" opacity=".7" />
-      {mood === 'thinking' && <g fill="#6e9ca8" className="wh-bubbles"><circle cx="91" cy="18" r="5" /><circle cx="110" cy="8" r="3" /><circle cx="123" cy="21" r="4" /></g>}
-      {mood === 'attention' || mood === 'error' ? <text x="180" y="38" fontSize="28" fill="#bd7955" fontFamily="Georgia,serif">!</text> : null}
-    </g>
+/** Source-credited character assets; appearance never changes the selected model or persona. */
+export function WhaleAvatar({ mood = 'resting', size = 96, className = '', portrait = size < 125 }: { mood?: WhaleMood; size?: number; className?: string; portrait?: boolean }) {
+  const art = characterAssets.deepseek;
+  const animated = !portrait;
+  const assets=useSyncExternalStore(characterAssetStore.subscribe,characterAssetStore.getSnapshot);
+  useEffect(()=>{void loadCharacterArt('still').catch(()=>{});if(animated)void loadCharacterArt(mood==='thinking'?'run':'idle').catch(()=>{});},[animated,mood]);
+  const width = 640, height = 640;
+  const frame = portrait ? '205 155 300 300' : `0 0 ${width} ${height}`;
+  const motion = mood === 'thinking' ? characterAssets.deepseek.thinking : characterAssets.deepseek.idle;
+  return <svg width={size} height={size} viewBox={frame} preserveAspectRatio="xMidYMid meet" className={'wh-whale wh-character wh-whale-' + mood + (animated && motion ? ' wh-character-motion' : '') + ' ' + className} role="img" aria-label={art.name + '，' + statusLabel[mood]} data-character="deepseek">
+    {assets.still ? <image className="wh-character-static" href={art.still} width={width} height={height} /> : <><circle cx="320" cy="320" r="120" fill="#9dbfc9"/><text x="320" y="325" textAnchor="middle" fill="#294752" fontSize="34">大肥鱼</text></>}
+    {animated && motion && <image className="wh-character-animated" href={motion} width={640} height={640} />}
   </svg>;
 }
 
@@ -58,7 +54,7 @@ export function WhaleHouse({ furniture, selectedId, onSelect, onMove, mood = 're
     <rect x="112" y="95" width="119" height="7" rx="3" fill="#b19b7d" /><path d="M132 102v16M213 102v16" stroke="#c2ae91" strokeWidth="4" />
     <g transform="translate(139 95) scale(.55)"><Furniture type="books" /></g><g transform="translate(205 95) scale(.55)"><Furniture type="plant" /></g>
     <path d="M301 34q-9 36 8 49q22-3 27-22q-10-12-35-27Z" fill="#e9e1cd" stroke="#c9bca5" strokeWidth="2" /><path d="M315 45v25" stroke="#c4ad8c" strokeWidth="2" />
-    <g transform="translate(250 170) scale(1.5)"><WhaleAvatar mood={mood} size={240} /></g>
+    <g transform="translate(225 0)"><WhaleAvatar mood={mood} size={400} portrait={false} /></g>
     {[...furniture].sort((a, b) => a.y - b.y).map(item => {
       const current = drag?.id === item.id ? drag : item;
       return <g key={item.id} transform={`translate(${current.x} ${current.y})`} className={'wh-furniture' + (item.id === selectedId ? ' wh-selected' : '')}

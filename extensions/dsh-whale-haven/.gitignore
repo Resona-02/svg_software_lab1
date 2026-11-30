@@ -1,2 +1,5 @@
 lib/
 artifacts/
+
+# User-selected art has no confirmed redistribution license; keep it local.
+assets/characters/dafeiyu/

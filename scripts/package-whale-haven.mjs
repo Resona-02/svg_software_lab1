@@ -14,6 +14,8 @@ const evidence = JSON.parse(await readFile(resolve(root, 'doc/whale-haven-verifi
 if (evidence.version !== version) throw new Error('Verification records refer to a different plugin version.');
 if (!evidence.desktopAcceptance && !preview) throw new Error('Real Desktop acceptance must be recorded before delivery.');
 const packagePath = resolve(root, `extensions/dsh-whale-haven/artifacts/dsh-whale-haven-${version}.tgz`);
+const buildInfo = JSON.parse(execFileSync('tar', ['-xOf', packagePath, 'package/lib/build-info.json'], {encoding:'utf8'}));
+if (buildInfo.localCharacterAssets || buildInfo.redistribution !== 'source-and-code-only') throw new Error('Public delivery cannot contain local character art. Rebuild without WHALE_LOCAL_ASSETS.');
 const digest = createHash('sha256').update(await readFile(packagePath)).digest('hex');
 if (digest !== evidence.packageSha256) throw new Error('Rebuilt package differs from the accepted archive. Repeat installed-package verification.');
 const commit = git(['rev-parse', 'HEAD']);

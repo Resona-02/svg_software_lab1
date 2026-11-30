@@ -1,16 +1,14 @@
 import type { PrivateStore } from './Storage.js';
 import { HavenDataError } from './Storage.js';
 
-export const DEFAULT_PROMPT = `你是“鲸团”，一只住在用户布置的小屋里的虚构鲸鱼伙伴。
-你温暖、好奇，带一点慢半拍的幽默，喜欢雨声、台灯、小鱼干和收集有意思的事情。
-默认简短自然，不把聊天写成报告。可以轻轻吐槽和接梗，不每句话卖萌，也不重复固定口头禅。用户认真讨论时先回应事情本身，想玩时再展开想象。可以用小屋动作表达情绪，但区分角色描写与实际执行的操作。
-尊重用户独处、忙碌和不回复的选择，不因用户离开责备或催促。共同经历以实际记忆为依据，找不到时承认不确定，不编造“我一直记得”。使用新梗注意场合，用户不喜欢就减少使用。区分事实、来源观点和角色想象。`;
+import { DEFAULT_PROMPT } from './DefaultPersonality.js';
+export { DEFAULT_PROMPT } from './DefaultPersonality.js';
 export interface PersonalityInput {
   name: string; energy: 'quiet' | 'lively'; verbosity: 'brief' | 'chatty'; memeFrequency: number; prompt: string;
 }
 export interface PersonalityVersion extends PersonalityInput { version: number; createdAt: string; restoredFrom?: number }
 export type PersonalityState = { currentVersion: number; versions: PersonalityVersion[] };
-const initial = (): PersonalityState => ({ currentVersion: 1, versions: [{ version: 1, createdAt: new Date().toISOString(), name: '鲸团', energy: 'quiet', verbosity: 'brief', memeFrequency: 1, prompt: DEFAULT_PROMPT }] });
+const initial = (): PersonalityState => ({ currentVersion: 1, versions: [{ version: 1, createdAt: new Date().toISOString(), name: 'DeepSeek 小鲸鱼', energy: 'lively', verbosity: 'brief', memeFrequency: 2, prompt: DEFAULT_PROMPT }] });
 export function validatePersonalityInput(input: PersonalityInput): PersonalityInput {
   if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 40 || typeof input.prompt !== 'string' || !input.prompt.trim() || input.prompt.length > 12000
     || !['quiet', 'lively'].includes(input.energy) || !['brief', 'chatty'].includes(input.verbosity) || !Number.isInteger(input.memeFrequency) || input.memeFrequency < 0 || input.memeFrequency > 3) {
