@@ -36,7 +36,8 @@ export class CharacterRig {
   private makeSymbols(glyph: string, color: string, output: Three.Sprite[], scope: SceneLifetime) {
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = 96;
     const context = canvas.getContext('2d'); if (!context) return;
-    context.font = glyph === 'z' ? 'italic 64px Georgia, serif' : '70px Georgia, serif'; context.textAlign = 'center'; context.textBaseline = 'middle'; context.fillStyle = color; context.fillText(glyph, 48, 48);
+    context.font = glyph === 'z' ? 'italic 64px Georgia, serif' : '70px Georgia, serif'; context.textAlign = 'center'; context.textBaseline = 'middle'; context.fillStyle = color;
+    context.lineWidth = 6; context.strokeStyle = '#fff9ee'; context.strokeText?.(glyph, 48, 48); context.fillText(glyph, 48, 48);
     const texture = scope.own(new this.three.CanvasTexture(canvas)); texture.colorSpace = this.three.SRGBColorSpace;
     // These are active-action indicators, like a small speech bubble. Only they
     // bypass depth testing; the character and physical room retain normal depth.
