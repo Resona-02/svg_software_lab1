@@ -2,7 +2,7 @@ import { digest, HavenDataError, type PrivateStore, type StoreEntry } from './St
 import { validatePersonalityInput, type PersonalityState } from './Personality.js';
 import { validateBranch, validateMessage, type Branch, type ChapterSummary, type Checkpoint, type MemoryFactVersion, type MemoryMessage } from './Memory.js';
 import { validateRoom } from './Room.js';
-import { validateRoomSceneRecord } from '../host/RoomSceneService.js';
+import { validateRoomSceneRecord } from './RoomSceneRecord.js';
 import { validateUsageLedger } from './UsageLedger.js';
 import { validateGreetingSettings, validateGreetingState, type GreetingSettings, type GreetingState } from './Scheduler.js';
 import { validateLearningState } from './Learning.js';
