@@ -1,10 +1,14 @@
 import { z } from 'zod';
 import type { WhaleAction } from '../contracts.js';
+import { lifeSettingsSchema } from '../domain/Life.js';
 const str = (n = 2000) => z.string().max(n);
 const id = z.string().min(1).max(120);
 const obj = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict();
 const score = z.number().min(0).max(100);
 export const actionSchema = z.discriminatedUnion('type', [
+  obj({type:z.literal('life.configure'),settings:lifeSettingsSchema}),
+  obj({type:z.literal('life.summarize')}),
+  obj({type:z.literal('life.pin'),day:str(10),pinned:z.boolean()}),
   obj({type:z.literal('weather.configure'),enabled:z.boolean(),preset:z.enum(['auto','clear','cloudy','rain','snow','thunder'])}),
   obj({type:z.literal('scene.edit')}), obj({type:z.literal('scene.undo')}), obj({type:z.literal('scene.save')}), obj({type:z.literal('scene.cancel')}), obj({type:z.literal('scene.stop')}),
   obj({type:z.literal('scene.move'),id,x:z.number().finite(),z:z.number().finite()}),
@@ -36,7 +40,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   obj({ type: z.literal('greeting.configure'), enabled: z.boolean(), minIntervalMinutes: z.number().int().min(1).max(1440), dailyLimit: z.number().int().min(0).max(24), quietStart: str(5), quietEnd: str(5), timeZone: str(100), greetOnOpen: z.boolean().optional(), greetOnTaskEnd: z.boolean().optional(), modelEnabled: z.boolean().optional(), modelDailyLimit: z.number().int().min(0).max(10).optional(), modelDailyTokenBudget: z.number().int().min(0).max(200000).optional(), modelMaxOutputTokens: z.number().int().min(64).max(2048).optional() }),
   obj({ type: z.literal('greeting.pause'), until: z.number().finite().min(0) }),
   obj({ type: z.literal('greeting.ack'), ignored: z.boolean() }),
-  obj({ type: z.literal('activity'), clientId: id, visible: z.boolean(), typing: z.boolean(), lastActiveAt: z.number().finite().min(0) }),
+  obj({ type: z.literal('activity'), clientId: id, visible: z.boolean(), roomVisible: z.boolean().optional(), typing: z.boolean(), lastActiveAt: z.number().finite().min(0) }),
   obj({ type: z.literal('pet'), interaction: z.enum(['wave','feed','rest']) }),
 ]);
 export function parseAction(json: string): WhaleAction {

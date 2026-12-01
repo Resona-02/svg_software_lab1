@@ -10,6 +10,8 @@ export class CharacterRig {
   private readonly base: Float32Array;
   private readonly notes: Three.Sprite[] = [];
   private readonly sleep: Three.Sprite[] = [];
+  private readonly book: Three.Group;
+  private readonly page: Three.Mesh;
   private readonly lying: Three.Quaternion;
   private readonly turn: Three.Quaternion;
   private readonly tilt: Three.Quaternion;
@@ -27,6 +29,14 @@ export class CharacterRig {
     this.base = new Float32Array(this.geometry.attributes.position!.array);
     const material = scope.own(new three.MeshBasicMaterial({ color: '#ffffff', transparent: true, alphaTest: 0.055, depthWrite: false, side: three.DoubleSide }));
     this.mesh = new three.Mesh(this.geometry, material); this.mesh.visible = false; this.mesh.userData.pick = { kind: 'character' }; scene.add(this.mesh);
+    this.book = new three.Group(); this.book.name = 'life-reading-book'; this.book.position.set(0.18, 0.91, 0.06); this.mesh.add(this.book);
+    const cover = scope.own(new three.MeshBasicMaterial({ color: '#668e99', side: three.DoubleSide }));
+    const paper = scope.own(new three.MeshBasicMaterial({ color: '#fff6df', side: three.DoubleSide }));
+    const coverMesh = new three.Mesh(scope.own(new three.PlaneGeometry(0.73, 0.46)), cover); this.book.add(coverMesh);
+    const left = new three.Mesh(scope.own(new three.PlaneGeometry(0.32, 0.38)), paper); left.position.set(-0.17, 0, 0.01); left.rotation.y = -0.1; this.book.add(left);
+    const right = new three.Mesh(scope.own(new three.PlaneGeometry(0.32, 0.38)), paper); right.position.set(0.17, 0, 0.01); right.rotation.y = 0.1; this.book.add(right);
+    const pageGeometry = scope.own(new three.PlaneGeometry(0.3, 0.36)); pageGeometry.translate(0.15, 0, 0);
+    this.page = new three.Mesh(pageGeometry, paper); this.page.position.z = 0.025; this.book.add(this.page); this.book.visible = false;
     this.lying = new three.Quaternion(); this.turn = new three.Quaternion(); this.tilt = new three.Quaternion(); this.axisZ = new three.Vector3(0, 0, 1); this.axisX = new three.Vector3(1, 0, 0); this.axisY = new three.Vector3(0, 1, 0);
     this.symbolRight = new three.Vector3(); this.symbolUp = new three.Vector3(); this.symbolFront = new three.Vector3(); this.head = new three.Vector3(); this.sleepHead = new three.Vector3();
     this.makeSymbols('♪', '#6495a9', this.notes, scope);
@@ -49,6 +59,7 @@ export class CharacterRig {
     this.mesh.visible = !!texture;
   }
   update(pose: CharacterPose, point: GroundPoint, camera: Three.Camera, facing: number, now: number) {
+    this.book.visible = pose.mode === 'read'; this.page.rotation.y = pose.reducedMotion ? 0.1 : (Math.sin(now / 1800) + 1) * 1.3;
     const feet = pose.bed ? restingFeet(pose.bed) : undefined;
     const rest = feet ? pose.rest : 0;
     this.mesh.position.set(point.x + ((feet?.x ?? point.x) - point.x) * rest, 0.09 + pose.lift + ((feet?.y ?? 0.09) - 0.09) * rest, point.z + ((feet?.z ?? point.z) - point.z) * rest);

@@ -26,7 +26,7 @@ export class WhaleHavenService extends TypertRemoteService {
     this.engine = new WhaleEngine(root);
     this.ready = this.engine.init();
     // A local timer only evaluates policy; the model remains optional and off by default.
-    void this.ready.then(()=>{ if(!this.lifetime.signal.aborted){ void this.engine.checkWeather().catch(()=>{}); this.timer=setInterval(()=>{ void this.engine.tick().catch(()=>{}); void this.engine.checkWeather().catch(()=>{}); },30000); this.timer.unref?.(); } },()=>{});
+    void this.ready.then(()=>{ if(!this.lifetime.signal.aborted){ void this.engine.checkWeather().catch(()=>{}); void this.engine.checkLife().catch(()=>{}); this.timer=setInterval(()=>{ void this.engine.tick().catch(()=>{}); void this.engine.checkWeather().catch(()=>{}); void this.engine.checkLife().catch(()=>{}); },30000); this.timer.unref?.(); } },()=>{});
     void ctx.inject(['llm','agentDefaultModel'],scope=>{
       const ports=scope as Context & {llm:LlmPort;agentDefaultModel:SelectionPort};
       this.engine.setModel(new DshWhaleModel(ports.llm,ports.agentDefaultModel));

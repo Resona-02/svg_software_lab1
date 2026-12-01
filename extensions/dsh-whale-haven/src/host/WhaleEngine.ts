@@ -14,6 +14,7 @@ import { RoomSceneService, type RoomSceneAction } from './RoomSceneService.js';
 import { BUILD_INFO } from '../buildInfo.js';
 import { acquireStoreLease } from './StoreLease.js';
 import { ShanghaiWeatherService, type WeatherFetcher } from './ShanghaiWeatherService.js';
+import { WhaleLifeService, type LifeDecisionContext } from './WhaleLifeService.js';
 
 interface AppState {
   version: 1; revision: number; branchId: string; historyOffset: number; learningQuery: string;
@@ -41,6 +42,8 @@ export class WhaleEngine {
   private room!: RoomState;
   private readonly scene: RoomSceneService;
   private readonly weather: ShanghaiWeatherService;
+  private readonly life: WhaleLifeService;
+  private lastManualSceneAt = 0;
   private usage!: UsageLedger;
   private latestReceipt?: WhaleRequestReceipt;
   private lastRoomInteraction?: string;
@@ -57,7 +60,7 @@ export class WhaleEngine {
   private readonly listeners = new Set<(view: WhaleView) => void>();
   private publishing?: Promise<void>;
   private publishAgain = false;
-  private readonly clients = new Map<string, { visible: boolean; typing: boolean; lastActiveAt: number; seenAt: number }>();
+  private readonly clients = new Map<string, { visible: boolean; roomVisible: boolean; typing: boolean; lastActiveAt: number; seenAt: number }>();
   private readonly lifetime = new AbortController();
   private previewUntil = 0;
   private weatherMaintenance = false;
@@ -68,6 +71,9 @@ export class WhaleEngine {
     this.store = new PrivateStore(dataDir,options.storageHooks); this.personality = new PersonalityRepository(this.store); this.memory = new MemoryRepository(this.store); this.backup = new BackupManager(this.store,{'app/state':validateAppState}); this.model = options.model;
     this.weather = new ShanghaiWeatherService(this.store, { clock: () => this.now(), fetcher: options.weatherFetcher, onChange: () => { if (this.app && !this.lifetime.signal.aborted) void this.run(() => this.bump()).catch(() => {}); } });
     this.scene = new RoomSceneService(this.store, { clock: () => this.now(), onChange: snapshot => { if (this.app && !this.lifetime.signal.aborted) void this.run(async () => { const event=snapshot.lastInteraction; if(event && event.eventId!==this.lastRoomInteraction){this.lastRoomInteraction=event.eventId;if(event.interaction==='rest'){if(!this.request)this.state='resting';this.notice=event.furnitureId&&snapshot.room.furniture.some(f=>f.id===event.furnitureId&&f.kind==='bed')?'大肥鱼在床边躺下休息了。点击角色可以叫醒并跳一跳。':'大肥鱼在选定的位置轻轻歇了一会儿。';}else if(event.interaction==='sing'){this.notice='大肥鱼在窗边轻轻哼歌。默认静音，可在窗外设置开启本地旋律。';}} await this.bump(); }).catch(() => {}); } });
+    this.life = new WhaleLifeService(this.store, this.scene, { clock: () => this.now(), modelAvailable: () => !!this.model,
+      blocked: () => this.lifetime.signal.aborted || this.lifeConditions().busy || this.lifeConditions().typing || !this.lifeConditions().visible,
+      decide: (context, signal) => this.decideLife(context, signal), onChange: () => { if (this.app && !this.lifetime.signal.aborted) void this.run(() => this.bump()).catch(() => {}); } });
   }
   private now() { return (this.options.clock ?? Date.now)(); }
   async init(): Promise<void> {
@@ -79,6 +85,7 @@ export class WhaleEngine {
     this.room = validateRoom(await this.store.read('room/state', createRoom()));
     await this.scene.load(this.room, materialize);
     await this.weather.load();
+    await this.life.load();
     this.usage = validateUsageLedger(await this.store.read('usage/state', createUsageLedger()));
     // Interrupted requests are audit facts, never an instruction to restart a model call.
     for (const entry of this.usage.entries) if (entry.status === 'running' || entry.status === 'reserved') this.usage = settleUsage(this.usage, entry.requestId, { status: 'cancelled', at: this.now(), failureCode: 'HOST_RESTART' });
@@ -130,8 +137,8 @@ export class WhaleEngine {
     ];
     const messages = page.messages.map(m => ({ id: m.id, role: m.role, text: m.text, createdAt: m.createdAt, personalityVersion: m.personalityVersion, mode: m.model?.model ?? 'local' }));
     if (streamText) messages.push({ id: 'pending-stream', role: 'assistant', text: streamText, createdAt: new Date(this.now()).toISOString(), mode: 'streaming', personalityVersion: branch.pinnedPersonalityVersion ?? current.version });
-    return { weather: this.weather.snapshot(), scene: this.scene.snapshot(), usage: { ...summarizeUsage(this.usage, { at: this.now(), timeZone: this.settings.timezone }), recent: this.usage.entries.slice(-20).reverse() }, contextReceipt: this.latestReceipt,
-      environment: { pluginVersion: BUILD_INFO.version, threeVersion: BUILD_INFO.three, nodeVersion: process.versions.node, profile: process.env.WHALE_PROFILE_LABEL || '当前宿主 profile', storage: '本机独立私有存档', localCharacterAssets: BUILD_INFO.localCharacterAssets, modelRequestActive: !!this.request },
+    return { life: this.life.snapshot(), weather: this.weather.snapshot(), scene: this.scene.snapshot(), usage: { ...summarizeUsage(this.usage, { at: this.now(), timeZone: this.settings.timezone }), recent: this.usage.entries.slice(-20).reverse() }, contextReceipt: this.latestReceipt,
+      environment: { pluginVersion: BUILD_INFO.version, threeVersion: BUILD_INFO.three, nodeVersion: process.versions.node, profile: process.env.WHALE_PROFILE_LABEL || '当前宿主 profile', storage: '本机独立私有存档', localCharacterAssets: BUILD_INFO.localCharacterAssets, modelRequestActive: !!this.request || this.life.planning },
       revision: app.revision, status: state, room: { furniture: this.room.furniture.map(f => {const spec=furnitureCatalog[f.kind];return { id: f.id, type: f.kind, x: f.x, y: f.y,bounds:{minX:spec.width/2,maxX:840-spec.width/2,minY:210,maxY:420-spec.height/2} };}), canUndo: !!this.room.undo.length, dirty: this.room.savedRevision !== this.room.revision, svg: await roomSvg(this.room) },
       personality: { current: person(current), versions: versions.slice(-50).reverse().map(person), preview: preview.inputs.map((input, i) => ({ input, reply: preview.outputs[i]! })) },
       chat: { branchId: branch.id,personalityVersion:branch.preferencePolicy==='checkpoint'?branch.pinnedPersonalityVersion??current.version:current.version, branches: branches.map(b => ({ id: b.id, name: b.name })), messages, hasMore: offset + page.messages.length < page.total, offset, total: page.total,
@@ -146,12 +153,15 @@ export class WhaleEngine {
   }
   async act(json: string): Promise<WhaleView> {
     const a = parseAction(json);
-    if (a.type === 'activity') { const first=this.clients.size===0;this.clients.set(a.clientId, { ...a, seenAt: this.now() });if(first&&a.visible)await this.tick({event:'opened',eventId:`open-${this.owner}`});return this.snapshot(); }
+    if (a.type === 'activity') { const first=this.clients.size===0;this.clients.set(a.clientId, { ...a, roomVisible: a.roomVisible === true, seenAt: this.now() });if(this.life.busy&&!this.lifeConditions().visible)await this.life.interrupt('小屋不再可见，未将后台时间记为活动完成。');if(first&&a.visible)await this.tick({event:'opened',eventId:`open-${this.owner}`});return this.snapshot(); }
     if (a.type === 'memory.correct' || a.type === 'memory.forget') this.cancel();
     return this.run(async () => {
       let note = '';
-      if (a.type.startsWith('scene.')) { await this.scene.act(a as RoomSceneAction); await this.bump(); return this.view(); }
+      if (a.type.startsWith('scene.')) { if(a.type!=='scene.finish'){this.lastManualSceneAt=this.now();await this.life.interrupt();} await this.scene.act(a as RoomSceneAction); await this.bump(); return this.view(); }
       switch (a.type) {
+        case 'life.configure': await this.life.configure(a.settings); break;
+        case 'life.summarize': await this.life.summarize(); break;
+        case 'life.pin': await this.life.pin(a.day, a.pinned); break;
         case 'weather.configure': await this.weather.configure({ enabled: a.enabled, preset: a.preset }); break;
         case 'room.add': this.room = applyRoomCommand(this.room, { type: 'add', id: `f-${randomUUID().slice(0,8)}`, kind: a.kind as FurnitureKind, x: 420, y: 315 }); break;
         case 'room.move': this.room = applyRoomCommand(this.room, { type: 'move', id: a.id, x: a.x, y: a.y }); break;
@@ -190,17 +200,21 @@ export class WhaleEngine {
   private async context(query = '', branchId = this.app.branchId, version?: number): Promise<MemoryContext> {
     const b=await this.memory.getBranch(branchId); const current=await this.personality.current();
     const p = await this.personality.get(b.preferencePolicy==='checkpoint'?b.pinnedPersonalityVersion??current.version:version??current.version);
-    return this.memory.context(branchId, { personalityVersion: p.version, maxCharacters: 14000, fixedPromptCharacters: p.prompt.length + 1500, outputReserve: 2048, query });
+    return this.memory.context(branchId, { personalityVersion: p.version, maxCharacters: 14000, fixedPromptCharacters: p.prompt.length + 3000, outputReserve: 2048, query });
   }
   private async prompt(context: MemoryContext, query: string): Promise<WhalePrompt> {
     const p = await this.personality.get(context.personalityVersion); const cards = searchLearning(this.learning, query.slice(0,500), this.now(), 3);
+    const branch = await this.memory.getBranch(context.branchId);
+    const lifeMemories = branch.preferencePolicy === 'current' ? this.life.snapshot().diaries.slice(0, 3) : [];
     context.manifest.knowledge = cards.map(card => card.id);
     return { personality: p, recent: context.messages.filter(m => m.role !== 'system').map(m => ({ role: m.role, text: m.text, model: m.model })),
-      memories: context.memories.map(m => ({ text: m.text, sourceIds: m.sourceMessageIds })), summaries: context.summaries.map(s => ({ text: s.text, sourceIds: s.sourceMessageIds })),
+      memories: context.memories.map(m => ({ text: m.text, sourceIds: m.sourceMessageIds })), summaries: [...context.summaries.map(s => ({ text: s.text, sourceIds: s.sourceMessageIds })), ...lifeMemories.map(d => ({ text: '[小屋自身活动日记，不是用户经历] ' + d.text, sourceIds: ['life-' + d.day] }))],
       knowledge: cards.map(c => ({ title: c.title, text: c.summary.slice(0,1200), source: c.source.url ?? `用户导入：${c.source.title}` })) };
   }
   async chat(text: string, mode: 'local' | 'model', signal?: AbortSignal): Promise<WhaleView> {
     if (!text.trim() || text.length > 12000 || !['local','model'].includes(mode)) throw new Error('CHAT_INPUT: 消息为空或过长。');
+    this.lastManualSceneAt = this.now();
+    await this.life.interrupt('你来聊天了，自主活动先停下来。');
     const start = await this.run(async () => {
       this.idle(); if (mode === 'model' && !this.model) throw new Error('MODEL_UNAVAILABLE: 当前没有可用默认模型。');
       const branch = await this.memory.getBranch(this.app.branchId), p = await this.personality.current();
@@ -237,12 +251,15 @@ export class WhaleEngine {
         const daily = summarizeUsage(this.usage,{at:this.now(),timeZone:this.settings.timezone}).byScope.proactive;
         const oldCalls = Math.max(0,this.greeting.modelCallsToday-daily.dispatches);
         const oldTokens = Math.max(0,this.greeting.modelSpentToday-daily.estimatedDispatchedReservationTokens);
-        const limit = scope === 'proactive' ? { dailyCalls: Math.max(0,this.settings.modelDailyLimit-oldCalls), dailyTokenReservation: Math.max(0,(this.settings.modelDailyTokenBudget??0)-oldTokens) }
+        if(scope==='autonomous-life'){this.assertLifeDispatch();await this.life.reserveModel(requestId,receipt.estimate.inputTokens+receipt.estimate.outputReserveTokens);}
+        const lifeSettings=this.life.snapshot().settings;
+        const limit = scope === 'autonomous-life' ? { dailyCalls:lifeSettings.modelDailyLimit,dailyTokenReservation:lifeSettings.modelDailyTokenBudget } : scope === 'proactive' ? { dailyCalls: Math.max(0,this.settings.modelDailyLimit-oldCalls), dailyTokenReservation: Math.max(0,(this.settings.modelDailyTokenBudget??0)-oldTokens) }
           : {dailyCalls:5000,dailyTokenReservation:Number.MAX_SAFE_INTEGER};
-        const next = reserveUsage({...this.usage,timeZone:this.settings.timezone},{requestId,scope,at:receipt.startedAt,provider:receipt.provider,model:receipt.model,estimate:receipt.estimate,context:receipt.context},limit);
+        const next = reserveUsage({...this.usage,timeZone:scope==='autonomous-life'?'Asia/Shanghai':this.settings.timezone},{requestId,scope,at:receipt.startedAt,provider:receipt.provider,model:receipt.model,estimate:receipt.estimate,context:receipt.context},limit);
         await this.store.write('usage/state',next);this.usage=next;this.latestReceipt=structuredClone(receipt);await this.publish();
       }),
       onDispatch: receipt => this.run(async () => {
+        if(scope==='autonomous-life')this.assertLifeDispatch();
         const next=markUsageDispatched(this.usage,requestId,this.now());await this.store.write('usage/state',next);this.usage=next;
         if(scope==='proactive'){const greeting={...this.greeting,modelCallsToday:this.greeting.modelCallsToday+1,modelSpentToday:this.greeting.modelSpentToday+receipt.estimate.inputTokens+receipt.estimate.outputReserveTokens};await this.store.write('greeting/state',greeting);this.greeting=greeting;}
       }) };
@@ -258,8 +275,18 @@ export class WhaleEngine {
   }
   cancel() { this.request?.abort(new Error('CHAT_CANCELLED: 用户停止了当前回复。')); }
   async checkWeather(): Promise<void> { if (!this.lifetime.signal.aborted && !this.weatherMaintenance && this.now() >= this.previewUntil) await this.weather.tick(); }
+  private lifeConditions() { const clients=[...this.clients.values()].filter(c=>this.now()-c.seenAt<90_000);return {visible:clients.some(c=>c.visible&&c.roomVisible),typing:clients.some(c=>c.visible&&c.typing),busy:this.busyHost||!!this.request,lastManualAt:this.lastManualSceneAt}; }
+  private assertLifeDispatch(){const conditions=this.lifeConditions();if(!conditions.visible||conditions.typing||conditions.busy||this.now()-conditions.lastManualAt<120_000)throw new Error('LIFE_MODEL_PAUSED: 你正在使用小屋或助手，未发出生活决策请求。');}
+  async checkLife():Promise<void>{if(!this.lifetime.signal.aborted&&!this.weatherMaintenance&&this.now()>=this.previewUntil)await this.life.tick(this.lifeConditions());}
+  private async decideLife(context:LifeDecisionContext,signal:AbortSignal):Promise<string>{
+    const model=this.model;if(!model)throw new Error('MODEL_UNAVAILABLE: 没有可用模型。');
+    const personality=await this.personality.current(),identity=model.identity();
+    const input:WhalePrompt={personality,recent:[{role:'user',text:'从 available 中选择一项小屋活动，只输出 JSON {"kind":"read|sleep|view","reason":"简短理由"}。这是意图选择，不代表活动已经完成。不得输出工具、代码或其他字段。\n'+JSON.stringify(context)}],memories:[],summaries:[],knowledge:[]};
+    try{const result=await model.reply(input,signal,undefined,128,identity,this.audit('autonomous-life',context.requestId));await this.finishUsage(context.requestId,result);signal.throwIfAborted();return result.text;}
+    catch(error){await this.finishUsage(context.requestId,undefined,error,signal.aborted);throw error;}
+  }
   async tick(event: Pick<Activity,'event'|'eventId'> = {}): Promise<void> {
-    if (this.lifetime.signal.aborted) return;
+    if (this.lifetime.signal.aborted || this.life.planning) return;
     let proactive: { request: AbortController; version: number; greetingId: string; branchId: string; input:WhalePrompt; model:WhaleModelPort; identity:ReturnType<WhaleModelPort['identity']>; maxOutput:number } | undefined;
     await this.run(async () => {
       if(this.now()<this.previewUntil)return;
@@ -292,7 +319,7 @@ export class WhaleEngine {
   }
   private async withWeatherPaused<T>(operation:()=>Promise<T>):Promise<T>{
     this.weatherMaintenance=true;
-    try{if(this.weather.busy)throw new Error('WEATHER_BUSY: 天气查询结束后即可操作备份。');return await operation();}
+    try{if(this.weather.busy)throw new Error('WEATHER_BUSY: 天气查询结束后即可操作备份。');if(this.life.busy)throw new Error('LIFE_BUSY: 请先暂停自主生活，再操作备份。');return await operation();}
     finally{this.weatherMaintenance=false;}
   }
   private async backupIdle():Promise<void>{ await this.scene.flush(); const scene=this.scene.snapshot(); if(scene.editing || scene.action?.status==='moving' || scene.action?.status==='requested')throw new Error('SCENE_BUSY: 请先停止走动，并保存或取消布置，再操作备份。'); }
@@ -301,5 +328,5 @@ export class WhaleEngine {
   async restoreBackup(text: string,fingerprint:string): Promise<WhaleView> { return this.run(()=>this.withWeatherPaused(async()=>{ this.idle(); await this.backupIdle(); const previousRevision=this.app.revision;await this.backup.restore(text,fingerprint); await this.load(false);this.app.revision=Math.max(previousRevision,this.app.revision);this.previewUntil=0;
     const note='备份已恢复；历史备份可能重新包含之前遗忘的材料，请检查共同日记。';
     try{await this.bump(note);}catch(error){this.app.revision++;this.notice=`${note}恢复已提交，但界面版本提示未能落盘：${(error as Error).message}`;await this.publish();}return this.view(); })); }
-  async dispose() { this.lifetime.abort(); this.cancel(); await this.queue; await this.weather.dispose().catch(() => {}); await this.scene.dispose(); this.listeners.clear(); this.clients.clear(); await this.releaseLease?.(); this.releaseLease=undefined; }
+  async dispose() { this.lifetime.abort(); this.cancel(); await this.queue; await this.life.dispose().catch(()=>{}); await this.weather.dispose().catch(() => {}); await this.scene.dispose(); this.listeners.clear(); this.clients.clear(); await this.releaseLease?.(); this.releaseLease=undefined; }
 }

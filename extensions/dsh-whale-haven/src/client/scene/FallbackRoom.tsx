@@ -62,6 +62,7 @@ export function FallbackRoom(props: SceneProps) {
       <ellipse cy=".05" rx=".5" ry=".21" fill="#405f65" opacity=".2" />
       <g transform={`translate(0 ${-pose.lift}) rotate(${pose.tilt * 180 / Math.PI - (pose.bed?.rotation ?? 0) * pose.rest}) scale(${pose.scaleX * (1 - pose.rest * .08)} ${pose.scaleY * (1 - pose.rest * .08)})`}>
         {art ? <image href={art} x="-1.3" y="-2.314" width="2.6" height="2.6" /> : <><circle r=".26" fill="#6599a4" /><text y="-.48" textAnchor="middle" fontSize=".25" fill="#315c69">大肥鱼位置</text></>}
+        {pose.mode === 'read' && <text x=".12" y="-.55" textAnchor="middle" fontSize=".55" aria-label="正在书架边翻书">📖</text>}
       </g>
       {pose.notes > .01 && <text x=".8" y="-1.65" fontSize=".55" fill="#6495a9" opacity={pose.notes} aria-label="正在窗边唱歌">♪ ♫</text>}
       {pose.rest > .1 && <text x=".65" y="-2.3" fontSize=".4" fill="#8197ab" opacity={pose.rest} aria-label="正在床上休息">z z</text>}

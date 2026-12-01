@@ -14,7 +14,7 @@ import { styles } from './styles.js';
 
 const names: Record<WhaleTab, string> = { home: '小屋', chat: '聊一会儿', journal: '共同日记', learning: '学习收件箱', personality: '人格与语气', settings: '问候与存档' };
 const status = { resting: '休息中', waiting: '在这里等你', thinking: '正在思考', attention: '需要你看看', done: '互动已结束', error: '遇到问题' };
-const scopeNames = { 'manual-chat': '手动聊天', proactive: '主动问候', learning: '学习整理', 'screen-commentary': '看屏评论' };
+const scopeNames = { 'manual-chat': '手动聊天', proactive: '主动问候', learning: '学习整理', 'screen-commentary': '看屏评论', 'autonomous-life': '小屋生活决策' };
 const usageStatusNames = { reserved: '已预留', running: '请求中', completed: '完成', failed: '失败', cancelled: '已取消', rejected: '未发送' };
 type ExtraDrawer = 'status' | 'screen';
 export function WhaleNavIcon({ tab }: { tab: WhaleTab }) {

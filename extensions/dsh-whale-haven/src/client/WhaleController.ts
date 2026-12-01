@@ -13,6 +13,7 @@ export class WhaleController {
   private started = false;
   private stream?: WhaleEventStream;
   private lastActivityReport = 0;
+  private lastBrowserActivity?: { visible: boolean; typing: boolean; lastActiveAt: number };
   private chatEpoch = 0;
   private previewEpoch = 0;
   private previewSource?: string;
@@ -33,7 +34,12 @@ export class WhaleController {
   }
   setTab(tab: WhaleTab): void { this.update({ tab }); }
   setWidgetOpen(widgetOpen: boolean): void { this.update({ widgetOpen }); }
-  setPageVisible(pageVisible: boolean): void { if (pageVisible !== this.state.pageVisible) this.update({ pageVisible }); }
+  setPageVisible(pageVisible: boolean): void {
+    if (pageVisible === this.state.pageVisible) return;
+    this.update({ pageVisible });
+    const last = this.lastBrowserActivity;
+    if (last) this.reportActivity(last.visible, last.typing, last.lastActiveAt, true);
+  }
   clearNotice(): void { this.update({ notice: undefined, error: undefined, ...(this.state.view ? { view: { ...this.state.view, notice: undefined } } : {}) }); }
   async act(action: WhaleAction): Promise<void> { await this.run(async () => this.accept(await this.remote.act(action))); }
   async chat(text: string, mode: 'local' | 'model'): Promise<boolean> {
@@ -56,9 +62,10 @@ export class WhaleController {
     return restored;
   }
   reportActivity(visible: boolean, typing: boolean, lastActiveAt: number, force = false): void {
+    this.lastBrowserActivity = { visible, typing, lastActiveAt };
     const now = Date.now(); if (this.disposed || (!force && now - this.lastActivityReport < 4000)) return;
     this.lastActivityReport = now;
-    void this.remote.act({ type: 'activity', clientId: this.clientId, visible, typing, lastActiveAt }).then(view => this.accept(view), () => undefined);
+    void this.remote.act({ type: 'activity', clientId: this.clientId, visible, roomVisible: visible && this.state.pageVisible, typing, lastActiveAt }).then(view => this.accept(view), () => undefined);
   }
   private readonly clientId = 'whale-browser-' + Math.random().toString(36).slice(2);
   dispose(): void {

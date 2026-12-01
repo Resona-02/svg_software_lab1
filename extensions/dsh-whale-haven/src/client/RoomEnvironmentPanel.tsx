@@ -10,7 +10,7 @@ export function RoomEnvironmentPanel({ weather, pending, onConfigure, onClose, l
 }) {
   return <aside className="wh-room-lighting wh-scene-card wh-environment-panel" aria-label="窗外与小屋设置">
     <div className="wh-row wh-spread"><h3>窗外与小屋</h3><button className="wh-icon-button" aria-label="收起窗外设置" onClick={onClose}>×</button></div>
-    <p className="wh-note">只查询上海明天的预报，每个上海日期最多一次。DSH／插件未运行时不查询，下次启动补当天一次。</p>
+    <p className="wh-note">只查上海明日预报，每天成功获取一次。失败后先等 15 分钟，再等 1 小时，最多补查两次。DSH／插件未运行时不查询。</p>
     <label className="wh-row"><input type="checkbox" checked={weather?.enabled ?? true} disabled={pending || !weather} onChange={event => onConfigure(event.target.checked, weather?.preset ?? 'auto')} />自动查询上海明日天气</label>
     <label className="wh-form-label">窗外布景<select aria-label="窗外布景" value={weather?.preset ?? 'auto'} disabled={pending || !weather} onChange={event => onConfigure(weather?.enabled ?? true, event.target.value as 'auto' | WeatherPreset)}>
       <option value="auto">跟随上海明日预报</option>{Object.entries(weatherLabels).map(([key, label]) => <option key={key} value={key}>{label} · 本地预览</option>)}

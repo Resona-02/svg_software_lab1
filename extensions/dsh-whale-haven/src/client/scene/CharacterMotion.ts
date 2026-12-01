@@ -1,8 +1,8 @@
 import type { GroundPoint, SceneFurniture } from './SceneTypes.js';
 
-export interface CharacterActivity { id: string; kind: 'jump' | 'rest' | 'sing'; startedAt: number; furnitureId?: string }
+export interface CharacterActivity { id: string; kind: 'jump' | 'rest' | 'sing' | 'read' | 'view'; startedAt: number; furnitureId?: string }
 export interface CharacterPose {
-  mode: 'idle' | 'walk' | 'grab' | 'jump' | 'rest' | 'sing';
+  mode: 'idle' | 'walk' | 'grab' | 'jump' | 'rest' | 'sing' | 'read' | 'view';
   lift: number; scaleX: number; scaleY: number; tilt: number;
   rest: number; notes: number; breath: number; wave: number;
   reducedMotion: boolean;
@@ -44,7 +44,7 @@ export class CharacterMotion {
       if (this.seen.size > 128) this.seen.delete(this.seen.values().next().value!);
       const age = input.now - event.startedAt;
       const bed = event.kind === 'rest' ? input.furniture.find(item => item.id === event.furnitureId && item.kind === 'bed') : undefined;
-      if (!blocked && Number.isFinite(event.startedAt) && age >= -1000 && (event.kind === 'rest' ? !!bed : event.kind === 'sing' || age < 1250)) {
+      if (!blocked && Number.isFinite(event.startedAt) && age >= -1000 && (event.kind === 'rest' ? !!bed : event.kind !== 'jump' || age < 1250)) {
         this.active = { ...event };
         this.jumpDelay = event.kind === 'jump' && this.rest > 0.04 ? 400 : 0;
         if (bed) this.bed = { ...bed };
@@ -79,6 +79,8 @@ export class CharacterMotion {
       notes = envelope;
       if (!reduced) { tilt = Math.sin(age / 430) * 0.065 * envelope; scaleY = 1 + Math.sin(age / 210) * 0.012 * envelope; lift = (1 - Math.cos(age / 430)) * 0.018 * envelope; }
     }
+    if (mode === 'read') { tilt = reduced ? -0.04 : -0.04 + Math.sin(age / 2000) * 0.018; scaleY = 1 + (reduced ? 0 : Math.sin(age / 1200) * 0.005); }
+    if (mode === 'view') tilt = reduced ? 0.025 : 0.025 + Math.sin(age / 2600) * 0.015;
     if (this.rest > 0 && !reduced) scaleY += Math.sin(input.now / 1150) * 0.009 * this.rest;
     this.tilt = mix(this.tilt, tilt, 1 - Math.exp(-delta * 14));
     const breath = reduced ? 0 : Math.sin(input.now / 1400) * 0.008;

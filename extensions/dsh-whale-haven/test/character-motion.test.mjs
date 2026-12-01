@@ -115,3 +115,20 @@ test('sleep indicators remain beside the pillow when the bed turns in either dir
   }
   lifetime.dispose(); texture.dispose();
 });
+test('reading and viewing remain stable beyond jump age, and movement interrupts their visual state', () => {
+  for (const kind of ['read', 'view']) {
+    const motion = new CharacterMotion(), event = { id: 'life-' + kind, kind, startedAt: 1000 };
+    const pose = advance(motion, event, 5000); assert.equal(pose.mode, kind); assert.equal(pose.notes, 0);
+    assert.equal(motion.step(input(5016, event, { moving: true })).mode, 'walk');
+    assert.equal(motion.step(input(5032, event)).mode, 'idle');
+  }
+});
+test('the original portrait gains a local book only while reading, and all book resources share scene cleanup', () => {
+  const scene = new Three.Scene(), lifetime = new SceneLifetime(), rig = new CharacterRig(Three, scene, lifetime), texture = new Three.Texture(); rig.setTexture(texture);
+  const camera = new Three.PerspectiveCamera(); camera.position.set(14, 18, 14); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(true);
+  const motion = new CharacterMotion(), pose = advance(motion, { id: 'read-book', kind: 'read', startedAt: 1000 }, 3500);
+  rig.update(pose, { x: 0, z: 0 }, camera, 1, 3500); const book = rig.mesh.getObjectByName('life-reading-book');
+  assert(book && book.visible && book.children.length >= 4); assert.equal(rig.mesh.material.map, texture);
+  rig.update({ ...pose, mode: 'view' }, { x: 0, z: 0 }, camera, 1, 4000); assert.equal(book.visible, false);
+  lifetime.dispose(); texture.dispose(); assert.equal(scene.children.length, 0);
+});

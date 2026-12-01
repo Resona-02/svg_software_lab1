@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { PrivateStore } from '../lib/Storage.js';
 import { ShanghaiWeatherService } from '../lib/weatherService.js';
-import { createWeatherState, nextWeatherDate, parseShanghaiForecast, shanghaiDate, shanghaiForecastUrl, validateWeatherState, weatherCondition, weatherReminders, weatherView } from '../lib/Weather.js';
+import { createWeatherState, nextWeatherDate, nextWeatherCheckAt, parseShanghaiForecast, shanghaiDate, shanghaiForecastUrl, validateWeatherState, weatherCondition, weatherReminders, weatherView } from '../lib/Weather.js';
 
 const at = date => Date.parse(date);
 function response(date = '2026-12-01', code = 61, min = 7, max = 12, probability = 70) {
@@ -103,17 +103,20 @@ test('concurrent timer checks dispatch once after a durable claim and preserve s
   await Promise.all(Array.from({ length: 8 }, () => service.tick()));
   assert.equal(calls, 1); assert.equal(service.snapshot().status, 'ready'); assert.equal(service.snapshot().activePreset, 'snow');
 });
-test('a failed request consumes the day across restart and exposes the error without clearing cached data', async t => {
+test('a failed request preserves its cooldown across restart and stops retrying after a later success', async t => {
   let calls = 0;
   const { service, store } = await fixture(t, { fetcher: async () => { calls++; throw new Error('offline'); } });
   await service.tick(); await service.tick();
   assert.equal(calls, 1); assert.equal(service.snapshot().status, 'error'); assert.match(service.snapshot().message, /offline/);
   await service.dispose();
-  const restarted = new ShanghaiWeatherService(store, { clock: () => at('2026-11-30T23:59:59+08:00'), fetcher: async () => { calls++; return response(); } });
+  let now = at('2026-11-30T09:14:59+08:00');
+  const restarted = new ShanghaiWeatherService(store, { clock: () => now, fetcher: async () => { calls++; return response(); } });
   t.after(() => restarted.dispose()); await restarted.load(); await restarted.tick();
   assert.equal(calls, 1); assert.equal(restarted.snapshot().lastAttemptDate, '2026-11-30');
+  now += 1000; await restarted.tick(); assert.equal(calls, 2); assert.equal(restarted.snapshot().status, 'ready');
+  now += 10 * 60 * 60_000; await restarted.tick(); assert.equal(calls, 2);
 });
-test('a corrupt response also consumes the day, rather than retrying until it appears valid', async t => {
+test('a corrupt response consumes an attempt and cannot immediately spin on invalid responses', async t => {
   let calls = 0;
   const { service } = await fixture(t, { fetcher: async () => { calls++; return response('2026-11-30'); } });
   await service.tick(); await service.tick(); assert.equal(calls, 1); assert.equal(service.snapshot().status, 'error');
@@ -150,7 +153,7 @@ test('a persisted pending request after crash is not automatically redispatched'
   await store.write('weather/state', { ...createWeatherState(), attempt: { date: '2026-11-30', targetDate: '2026-12-01', startedAt: '2026-11-30T01:00:00.000Z', status: 'pending' } });
   await service.load(); await service.tick(); assert.equal(calls, 0); assert.equal(service.snapshot().status, 'error');
 });
-test('timeout aborts a stalled fetcher once and the next check does not retry', async t => {
+test('timeout aborts a stalled fetcher once and the next immediate check cannot bypass backoff', async t => {
   let calls = 0, signal;
   const { service } = await fixture(t, { timeoutMs: 10, fetcher: async (_url, options) => { calls++; signal = options.signal; return new Promise(() => {}); } });
   await service.tick(); await service.tick(); assert.equal(calls, 1); assert.equal(signal.aborted, true); assert.match(service.snapshot().message, /超时/);
@@ -175,4 +178,54 @@ test('backup validation rejects malformed weather settings, chronology and cache
   assert.throws(() => validateWeatherState({ ...state, attempt: { date: '2026-11-30', targetDate: '2026-12-03', startedAt: '2026-11-30T01:00:00Z', status: 'pending' } }), /WEATHER_STATE_INVALID/);
   const forecast = parseShanghaiForecast(response(), '2026-12-01', Date.now());
   assert.throws(() => validateWeatherState({ ...state, forecasts: [{ ...forecast, sourceUrl: 'https://another.example/' }] }), /WEATHER_STATE_INVALID/);
+});
+
+test('three failures use 15 minute then one hour backoff and cannot exceed three daily attempts', async t => {
+  let now = at('2026-11-30T09:00:00+08:00'), calls = 0;
+  const { service, store } = await fixture(t, { clock: () => now, fetcher: async () => { calls++; throw new Error('天气服务暂不可用（HTTP 502）'); } });
+  await service.tick(); assert.equal(calls, 1);
+  assert.equal(service.snapshot().nextCheckAt, now + 15 * 60_000);
+  assert.match(service.snapshot().message, /09:15.*剩余 2 次/);
+  now += 15 * 60_000 - 1; await service.tick(); assert.equal(calls, 1);
+  now++; await Promise.all([service.tick(), service.tick(), service.tick()]); assert.equal(calls, 2);
+  assert.equal((await store.readRequired('weather/state')).attempt.count, 2);
+  assert.equal(service.snapshot().nextCheckAt, now + 60 * 60_000);
+  now += 60 * 60_000 - 1; await service.tick(); assert.equal(calls, 2);
+  now++; await service.tick(); assert.equal(calls, 3);
+  now += 10 * 60 * 60_000; await service.tick(); assert.equal(calls, 3);
+  assert.match(service.snapshot().message, /今天不再查询/);
+  assert.equal((await store.readRequired('weather/state')).attempt.count, 3);
+});
+
+test('backup rollback and restart preserve the retry high-water mark and its cooldown', async t => {
+  let now = at('2026-11-30T09:00:00+08:00'), calls = 0;
+  const options = { clock: () => now, fetcher: async () => { calls++; throw new Error('upstream unavailable'); } };
+  const { service, store } = await fixture(t, options);
+  await service.tick(); const older = await store.readRequired('weather/state');
+  now += 15 * 60_000; await service.tick(); assert.equal(calls, 2);
+  await service.dispose(); await store.write('weather/state', older);
+  const restarted = new ShanghaiWeatherService(store, options); t.after(() => restarted.dispose()); await restarted.load();
+  await restarted.tick(); assert.equal(calls, 2);
+  assert.equal(restarted.snapshot().nextCheckAt, now + 60 * 60_000);
+  now += 60 * 60_000; await restarted.tick(); assert.equal(calls, 3);
+  await store.remove('weather/state'); await restarted.load(); now += 120 * 60_000;
+  await restarted.tick(); assert.equal(calls, 3);
+});
+
+test('crossing Shanghai midnight resets attempts and only queries the newly current tomorrow', async t => {
+  let now = at('2026-11-30T23:55:00+08:00'); const urls = [];
+  const { service } = await fixture(t, { clock: () => now, fetcher: async url => { urls.push(url); throw new Error('502'); } });
+  await service.tick(); assert.equal(urls.length, 1);
+  assert.equal(service.snapshot().nextCheckAt, at('2026-12-01T00:00:00+08:00'));
+  now = at('2026-12-01T00:00:00+08:00'); await service.tick();
+  assert.deepEqual(urls.map(url => new URL(url).searchParams.get('start_date')), ['2026-12-01', '2026-12-02']);
+  assert.match(service.snapshot().message, /剩余 2 次/);
+});
+
+test('legacy failed records migrate to attempt one, while invalid retry counters are rejected', () => {
+  const attempt = { date: '2026-11-30', targetDate: '2026-12-01', startedAt: '2026-11-30T01:00:00Z', status: 'failed', error: '502' };
+  const migrated = validateWeatherState({ ...createWeatherState(), attempt });
+  assert.equal(migrated.attempt.count, 1);
+  assert.equal(nextWeatherCheckAt(migrated.attempt, at('2026-11-30T09:05:00+08:00')), at('2026-11-30T09:15:00+08:00'));
+  for (const count of [0, 4, 1.5, '2', null]) assert.throws(() => validateWeatherState({ ...createWeatherState(), attempt: { ...attempt, count } }), /WEATHER_STATE_INVALID/);
 });

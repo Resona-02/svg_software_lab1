@@ -2,9 +2,11 @@ import type { RoomSceneSnapshot, RoomSceneAction } from './host/RoomSceneService
 import type { summarizeUsage, UsageEntry } from './domain/UsageLedger.js';
 import type { WhaleRequestReceipt } from './host/DshWhaleModel.js';
 import type { WeatherView, WeatherPreset } from './domain/Weather.js';
+import type { LifeSettings, LifeView } from './domain/Life.js';
 /** Explicit browser DTOs; no credentials, compiler objects or private filesystem paths. */
 export interface PersonalityView { id: string; version: number; name: string; prompt: string; energy: number; verbosity: number; memeFrequency: number; createdAt: string }
 export interface WhaleView {
+  life?: LifeView;
   weather?: WeatherView;
   scene?: RoomSceneSnapshot;
   usage?: ReturnType<typeof summarizeUsage> & { recent: UsageEntry[] };
@@ -23,6 +25,9 @@ export interface WhaleView {
   notice?: string;
 }
 export type WhaleAction = RoomSceneAction
+  | { type: 'life.configure'; settings: LifeSettings }
+  | { type: 'life.summarize' }
+  | { type: 'life.pin'; day: string; pinned: boolean }
   | { type: 'weather.configure'; enabled: boolean; preset: 'auto' | WeatherPreset }
   | { type: 'room.add'; kind: string }
   | { type: 'room.move'; id: string; x: number; y: number }
@@ -47,7 +52,7 @@ export type WhaleAction = RoomSceneAction
   | { type: 'greeting.configure'; enabled: boolean; minIntervalMinutes: number; dailyLimit: number; quietStart: string; quietEnd: string; timeZone: string; greetOnOpen?: boolean; greetOnTaskEnd?: boolean; modelEnabled?: boolean; modelDailyLimit?: number; modelDailyTokenBudget?: number; modelMaxOutputTokens?: number }
   | { type: 'greeting.pause'; until: number }
   | { type: 'greeting.ack'; ignored: boolean }
-  | { type: 'activity'; clientId: string; visible: boolean; typing: boolean; lastActiveAt: number }
+  | { type: 'activity'; clientId: string; visible: boolean; roomVisible?: boolean; typing: boolean; lastActiveAt: number }
   | { type: 'pet'; interaction: 'wave' | 'feed' | 'rest' };
 
 export interface RestorePreview { fingerprint: string; files: { path: string; bytes: number; sha256: string }[]; warnings: string[] }

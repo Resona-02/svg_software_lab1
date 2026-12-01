@@ -1,8 +1,10 @@
-# 鲸归 · Whale Haven 0.3.0
+# 鲸归 · Whale Haven 0.4.0
 
-本版将首页改为大肥鱼 3D 生活小屋：客厅/书桌、卧室、阳台相通，支持走动、避障、抓起放下、布置与撤销。聊天、记忆、学习和设置在侧边抽屉打开，房间保持在原处。0.3 新增点击跳跃、床上躺下、窗边哼歌，以及上海明日天气与五种窗外预设；这些功能不调用模型。操作与设计说明见 [生活互动与天气](../../doc/whale-haven-life-interactions.md)，本版实测见 [生活互动验收](../../doc/whale-haven-life-verification.md)，历史 0.2 验收见 [3D 验收记录](../../doc/whale-haven-3d-verification.md)。
+本版将首页改为大肥鱼 3D 生活小屋：客厅/书桌、卧室、阳台相通，支持走动、避障、抓起放下、布置与撤销。聊天、记忆、学习和设置在侧边抽屉打开，房间保持在原处。0.3 新增点击跳跃、床上躺下、窗边哼歌，以及上海明日天气与五种窗外预设；这些功能不调用模型。操作与设计说明见 [生活互动与天气](../../doc/whale-haven-life-interactions.md)，历史 0.3 实测见 [生活互动验收](../../doc/whale-haven-life-verification.md)，历史 0.2 验收见 [3D 验收记录](../../doc/whale-haven-3d-verification.md)。
 
 唯一角色仍是大肥鱼。用户提供的完整初始人格保留；现有存档不会被默认人格覆盖，保存和恢复均新增版本，旧人格和原文继续保留。人格文字中的 QQ、语音等描述不代表插件已接入这些能力。
+
+本版新增“小屋自由时间”：可选择看书、睡觉或看风景，把实际完成的活动整理成每日小结，并按期限清理自身生活记录。总开关与模型决策默认关闭；启用模型需在界面明确保存次数与预算。说明见 [自主生活与天气重试](../../doc/whale-haven-autonomous-life.md)，本版测试与原生验收范围见 [0.4 验收记录](../../doc/whale-haven-autonomy-verification.md)。
 
 角色素材尚无明确公开分发许可，公开包显示可用占位，本机预览包使用本机已有素材；两个包的构建元数据与文件名不同。来源与本机素材说明见 [角色说明](assets/characters/README.md)。原课程 CLI、VSCode、DSH SVG 和 Code Atlas 未改动。
 
@@ -21,7 +23,7 @@
 | 状态 | 实际插件/运行环境版本、模型、资源与渲染状态、逐类用量及最近请求上下文清单 |
 | 屏幕共看 | 本机屏幕能力探测/显式选择和停止；不可用时转字幕或链接共读，不上传画面 |
 
-点击、休息和哼歌是本地角色互动，默认静音。打开“窗外与光线”可预览晴、云、雨、雪、雷雨；自动模式由上海明日预报选择窗景，并显示日期、来源和提醒。每个上海日期最多尝试查询一次，失败不当天重试；DSH 未运行时不查询，下次启动才检查。手动预览不会增加查询。
+点击、休息和哼歌是本地角色互动，默认静音。打开“窗外与光线”可预览晴、云、雨、雪、雷雨；自动模式由上海明日预报选择窗景，并显示日期、来源和提醒。每个上海日期成功取得并保存一次预报后停止查询；失败最多补查两次，请求间隔依次为 15 分钟、1 小时，全天最多三次尝试。DSH 未运行时不查询，下次启动检查仍有效的次数及等待时间。手动预览不会增加查询。
 
 ## 安装与启动
 
@@ -37,10 +39,10 @@ npm --prefix extensions/dsh-whale-haven test
 npm --prefix extensions/dsh-whale-haven run package
 ```
 
-安装包为 `extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.3.0.tgz`。使用独立测试 profile：
+安装包为 `extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0.tgz`。使用独立测试 profile：
 
 ```sh
-node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.3.0.tgz
+node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0.tgz
 node extensions/dsh-whale-haven/scripts/local-desktop.mjs verify
 node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 ```
@@ -75,7 +77,7 @@ node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 
 ```sh
 WHALE_LOCAL_ASSETS=1 npm --prefix extensions/dsh-whale-haven run package
-node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.3.0-local.tgz
+node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0-local.tgz
 ```
 
 公开构建不设置该变量。状态查询会同时列出源码版本、实际已安装构建和素材模式；相同归档不会重复安装。既有 profile、历史安装归档和私人存档保留。

@@ -13,7 +13,9 @@ export interface WeatherForecast {
   minC: number; maxC: number; precipitationProbability: number | null; preset: WeatherPreset;
   source: 'Open-Meteo'; sourceUrl: string; licenseUrl: string;
 }
-export interface WeatherAttempt { date: string; targetDate: string; startedAt: string; status: 'pending' | 'success' | 'failed'; error?: string }
+export interface WeatherAttempt { date: string; targetDate: string; startedAt: string; status: 'pending' | 'success' | 'failed'; error?: string; count?: number }
+export const WEATHER_MAX_ATTEMPTS = 3;
+const WEATHER_RETRY_DELAYS = [15 * 60_000, 60 * 60_000] as const;
 export interface WeatherState { version: 1; settings: WeatherSettings; forecasts: WeatherForecast[]; attempt?: WeatherAttempt }
 export interface WeatherView extends WeatherSettings {
   city: '上海'; timeZone: 'Asia/Shanghai'; activePreset: WeatherPreset;
@@ -80,8 +82,9 @@ export function validateWeatherState(input: unknown): WeatherState {
     const a = s.attempt;
     if (!a || !validDate(a.date) || a.targetDate !== nextWeatherDate(a.date) || typeof a.startedAt !== 'string'
       || !Number.isFinite(Date.parse(a.startedAt)) || shanghaiDate(Date.parse(a.startedAt)) !== a.date
-      || !['pending', 'success', 'failed'].includes(a.status) || (a.error !== undefined && (typeof a.error !== 'string' || a.error.length > 240))) throw new Error('WEATHER_STATE_INVALID: 天气查询记录无效。');
-    result.attempt = clone(a);
+      || !['pending', 'success', 'failed'].includes(a.status) || (a.error !== undefined && (typeof a.error !== 'string' || a.error.length > 240))
+      || (a.count !== undefined && (!Number.isInteger(a.count) || a.count < 1 || a.count > WEATHER_MAX_ATTEMPTS))) throw new Error('WEATHER_STATE_INVALID: 天气查询记录无效。');
+    result.attempt = { ...clone(a), count: a.count ?? 1 };
   }
   return result;
 }
@@ -125,22 +128,33 @@ export function weatherReminders(forecast: WeatherForecast, previous?: WeatherFo
   if (!notes.length) notes.push('明天的上海天气已经看过啦，出门前再留意当地最新预报。');
   return notes;
 }
+/** Success closes the day; two bounded backoffs survive restart and backup restore. */
+export function nextWeatherCheckAt(attempt: WeatherAttempt | undefined, at: number): number {
+  const today = shanghaiDate(at);
+  if (!attempt || attempt.date < today) return at;
+  const nextDay = Date.parse(nextWeatherDate(attempt.date) + 'T00:00:00+08:00');
+  if (attempt.date > today || attempt.status !== 'failed' || (attempt.count ?? 1) >= WEATHER_MAX_ATTEMPTS) return nextDay;
+  return Math.min(nextDay, Date.parse(attempt.startedAt) + WEATHER_RETRY_DELAYS[(attempt.count ?? 1) - 1]!);
+}
 export function weatherView(state: WeatherState, at: number, loading = false): WeatherView {
   const today = shanghaiDate(at), tomorrow = nextWeatherDate(today);
   const forecast = state.forecasts.find(f => f.date === tomorrow) ?? state.forecasts.at(-1);
   const stale = !forecast || forecast.date !== tomorrow;
   const attemptedToday = !!state.attempt && state.attempt.date >= today;
+  const nextCheck = nextWeatherCheckAt(state.attempt, at);
+  const retrying = state.attempt?.date === today && state.attempt.status === 'failed' && (state.attempt.count ?? 1) < WEATHER_MAX_ATTEMPTS;
   const status: WeatherView['status'] = !state.settings.enabled ? 'disabled' : loading ? 'loading'
     : !stale ? 'ready' : attemptedToday ? 'error' : 'idle';
-  let message = !state.settings.enabled ? '自动天气已关闭；手动布景仍可使用。' : loading ? '正在查询上海明天的预报，今天只查询这一次。'
+  let message = !state.settings.enabled ? '自动天气已关闭；手动布景仍可使用。' : loading ? `正在查询上海明天的预报（第 ${state.attempt?.count ?? 1}/${WEATHER_MAX_ATTEMPTS} 次尝试），成功后今天不再查询。`
     : !stale ? `上海 ${forecast!.date}（明天）：${forecast!.condition}，${forecast!.minC}–${forecast!.maxC}℃。`
-    : attemptedToday ? `${state.attempt?.error || '今天的查询未完成'}；今天不再重试，下一上海自然日再查询。`
-    : '还没有上海明天的预报，小屋运行时每天只查询一次。';
+    : retrying ? `${state.attempt?.error || '天气查询失败'}；${nextCheck <= at ? '小屋运行时将进行有限重试' : `下次尝试 ${new Date(nextCheck).toLocaleTimeString('zh-CN', { timeZone: SHANGHAI_WEATHER.timeZone, hour: '2-digit', minute: '2-digit' })}（上海时间）`}，今天剩余 ${WEATHER_MAX_ATTEMPTS - (state.attempt?.count ?? 1)} 次。`
+    : attemptedToday ? `${state.attempt?.error || '今天的查询未完成或已占额'}；今天不再查询，下一上海自然日再检查。`
+    : '还没有上海明天的预报；每天成功获取一次，失败后最多补查两次。';
   if (stale && forecast) message += ` 缓存为 ${forecast.date}，不作为明天预报。`;
   return { ...state.settings, city: SHANGHAI_WEATHER.city, timeZone: SHANGHAI_WEATHER.timeZone,
     activePreset: state.settings.preset === 'auto' ? !stale ? forecast!.preset : 'clear' : state.settings.preset,
     status, stale, forecast: forecast ? clone(forecast) : undefined, message,
     reminders: !stale && state.settings.enabled ? weatherReminders(forecast!, state.forecasts.find(f => f.date === today)) : [],
     lastAttemptDate: state.attempt?.date,
-    nextCheckAt: state.settings.enabled ? Date.parse(nextWeatherDate(today) + 'T00:00:00+08:00') : undefined };
+    nextCheckAt: state.settings.enabled ? nextCheck : undefined };
 }

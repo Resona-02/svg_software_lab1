@@ -28,7 +28,7 @@ export interface SceneStatus {
 }
 export interface CharacterActivity {
   id: string;
-  kind: 'jump' | 'rest' | 'sing';
+  kind: 'jump' | 'rest' | 'sing' | 'read' | 'view';
   startedAt: number;
   furnitureId?: string;
 }

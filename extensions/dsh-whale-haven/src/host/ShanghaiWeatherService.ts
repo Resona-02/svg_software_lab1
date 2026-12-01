@@ -1,4 +1,4 @@
-import { createWeatherState, nextWeatherDate, parseShanghaiForecast, shanghaiDate, shanghaiForecastUrl, validateWeatherSettings, validateWeatherState, weatherView,
+import { createWeatherState, nextWeatherDate, nextWeatherCheckAt, parseShanghaiForecast, shanghaiDate, shanghaiForecastUrl, validateWeatherSettings, validateWeatherState, weatherView,
   type WeatherAttempt, type WeatherSettings, type WeatherState, type WeatherView } from '../domain/Weather.js';
 import { PrivateStore } from '../domain/Storage.js';
 
@@ -23,7 +23,7 @@ export const fetchShanghaiWeather: WeatherFetcher = async (url, { signal }) => {
 };
 export interface ShanghaiWeatherOptions { clock?: () => number; fetcher?: WeatherFetcher; onChange?: (view: WeatherView) => void; timeoutMs?: number }
 
-/** Owns the one-attempt-per-Shanghai-day claim. Network never runs inside a store transaction. */
+/** Owns the durable daily success and bounded retry claims. Network runs outside transactions. */
 export class ShanghaiWeatherService {
   private state: WeatherState = createWeatherState();
   private readonly lifetime = new AbortController();
@@ -59,7 +59,8 @@ export class ShanghaiWeatherService {
   }
   private latestAttempt(...values: (WeatherAttempt | undefined)[]): WeatherAttempt | undefined {
     return values.filter((value): value is WeatherAttempt => !!value)
-      .sort((a, b) => b.date.localeCompare(a.date) || b.startedAt.localeCompare(a.startedAt)
+      .sort((a, b) => b.date.localeCompare(a.date) || Number(b.status === 'success') - Number(a.status === 'success')
+        || (b.count ?? 1) - (a.count ?? 1) || b.startedAt.localeCompare(a.startedAt)
         || Number(a.status === 'pending') - Number(b.status === 'pending'))[0];
   }
   snapshot(): WeatherView { return weatherView(this.state, this.now(), !!this.active && !this.active.signal.aborted); }
@@ -83,20 +84,22 @@ export class ShanghaiWeatherService {
   }
   private async queryIfDue(): Promise<void> {
     const at = this.now(), today = shanghaiDate(at);
-    if (this.state.attempt && this.state.attempt.date >= today) return;
+    if (nextWeatherCheckAt(this.state.attempt, at) > at) return;
     const targetDate = nextWeatherDate(today);
-    const attempt: WeatherAttempt = { date: today, targetDate, startedAt: new Date(at).toISOString(), status: 'pending' };
+    let attempt: WeatherAttempt | undefined;
     // The durable claim comes before dispatch. A failed write means no HTTP request.
     const networkClaimed = await this.networkLedger.transaction(async tx => {
       const current = this.latestAttempt(this.validAttempt(await tx.read('weather/attempt', undefined)), this.state.attempt);
-      if (current && current.date >= today) { this.state.attempt = current; return false; }
+      if (nextWeatherCheckAt(current, at) > at) { this.state.attempt = current; return false; }
+      attempt = { date: today, targetDate, startedAt: new Date(at).toISOString(), status: 'pending', count: current?.date === today ? (current.count ?? 1) + 1 : 1 };
       await tx.write('weather/attempt', attempt); return true;
     });
-    if (!networkClaimed) return;
+    if (!networkClaimed || !attempt) { this.notify(); return; }
+    const claimedAttempt = attempt;
     const claimed = await this.store.transaction(async tx => {
       const current = validateWeatherState(await tx.read('weather/state', this.state));
-      if (this.closed || !current.settings.enabled || (current.attempt && current.attempt.date >= today)) { this.state = current; return false; }
-      current.attempt = attempt; await tx.write('weather/state', current); this.state = current; return true;
+      if (this.closed || !current.settings.enabled || nextWeatherCheckAt(current.attempt, at) > at) { this.state = current; return false; }
+      current.attempt = claimedAttempt; await tx.write('weather/state', current); this.state = current; return true;
     });
     if (!claimed || this.closed || shanghaiDate(this.now()) !== today) return;
     const controller = new AbortController(); this.active = controller;
@@ -112,18 +115,18 @@ export class ShanghaiWeatherService {
       const forecast = parseShanghaiForecast(response, targetDate, this.now());
       this.state = await this.store.transaction(async tx => {
         const current = validateWeatherState(await tx.read('weather/state', this.state));
-        if (current.attempt?.startedAt !== attempt.startedAt || current.attempt.date !== today) return current;
+        if (current.attempt?.startedAt !== claimedAttempt.startedAt || current.attempt.date !== today || current.attempt.count !== claimedAttempt.count) return current;
         current.forecasts = [...current.forecasts.filter(item => item.date !== targetDate), forecast].sort((a, b) => a.date.localeCompare(b.date)).slice(-2);
-        current.attempt = { ...attempt, status: 'success' }; await tx.write('weather/state', current); return current;
+        current.attempt = { ...claimedAttempt, status: 'success' }; await tx.write('weather/state', current); return current;
       });
       if (this.state.attempt) await this.networkLedger.write('weather/attempt', this.state.attempt);
     } catch (error) {
       const message = String((error as Error)?.message ?? error).replace(/[\r\n\t]/g, ' ').slice(0, 180) || '天气查询失败';
-      // Even cancellation/timeout counts as today's attempt, including across restart.
+      // Failed and cancelled requests consume one of three durable daily attempts.
       this.state = await this.store.transaction(async tx => {
         const current = validateWeatherState(await tx.read('weather/state', this.state));
-        if (current.attempt?.startedAt !== attempt.startedAt || current.attempt.date !== today) return current;
-        current.attempt = { ...attempt, status: 'failed', error: message }; await tx.write('weather/state', current); return current;
+        if (current.attempt?.startedAt !== claimedAttempt.startedAt || current.attempt.date !== today || current.attempt.count !== claimedAttempt.count) return current;
+        current.attempt = { ...claimedAttempt, status: 'failed', error: message }; await tx.write('weather/state', current); return current;
       });
       if (this.state.attempt) await this.networkLedger.write('weather/attempt', this.state.attempt);
     } finally {
