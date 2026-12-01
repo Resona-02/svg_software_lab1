@@ -63,3 +63,14 @@ test('the actual controller distinguishes a visible DSH document from the curren
   controller.reportActivity(false, false, 3000, true); await drain(); assert.equal(calls.at(-1).visible, false); assert.equal(calls.at(-1).roomVisible, false);
   controller.dispose();
 });
+
+test('home life settings scroll within a bounded panel while the dedicated journal can expand', async t => {
+  const value = lifeView(), props = { view: value, controller: { act() {} }, pending: false }; let tree;
+  await act(async () => { tree = Renderer.create(React.createElement(LifePanel, props)); }); t.after(async () => { await act(async () => tree.unmount()); });
+  const home = tree.root.findByProps({ 'aria-label': '小屋自主生活' });
+  assert(home.props.style.maxHeight <= 180); assert.equal(home.props.style.boxSizing, 'border-box'); assert.equal(home.props.style.overflowY, 'auto'); assert.equal(home.props.style.flex, 'none');
+  assert.equal(home.findAllByType('form').length, 1, 'expanded controls remain reachable inside the scrollable panel');
+  await act(async () => tree.update(React.createElement(LifePanel, { ...props, journal: true })));
+  const journal = tree.root.findByProps({ 'aria-label': '小屋生活记忆' });
+  assert.equal(journal.props.style.maxHeight, undefined); assert.equal(journal.props.style.overflowY, undefined);
+});

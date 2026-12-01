@@ -11,8 +11,8 @@ export function LifePanel({ view, controller, pending, journal = false }: { view
   useEffect(() => setSettings(value?.settings), [key]);
   if (!value || !settings) return null;
   const active = value.active;
-  const description = active?.phase === 'choosing' ? '正在选择一件小事' : active?.kind ? `${active.phase === 'moving' ? '准备去' : '正在'}${lifeNames[active.kind]}` : value.settings.enabled ? '空闲时会自己安排' : '自主生活已暂停';
-  return <section className="wh-soft-card wh-stack" aria-label={journal ? '小屋生活记忆' : '小屋自主生活'} style={{ marginTop: 12, padding: 16 }}>
+  const description = active?.phase === 'choosing' ? '正在选择一件小事' : active?.kind ? `${active.phase === 'moving' ? '准备去' : '正在'}${lifeNames[active.kind].replace(/^在/, '')}` : value.settings.enabled ? '空闲时会自己安排' : '自主生活已暂停';
+  return <section className="wh-soft-card wh-stack" aria-label={journal ? '小屋生活记忆' : '小屋自主生活'} style={{ marginTop: 12, padding: 16, boxSizing: 'border-box', maxHeight: journal ? undefined : 180, overflowY: journal ? undefined : 'auto', flex: journal ? undefined : 'none' }}>
     <div className="wh-row wh-spread"><div><span className="wh-caption">{journal ? 'LITTLE DAYS, REMEMBERED' : 'A LITTLE LIFE OF MY OWN'}</span><h3>{journal ? '我的生活日记' : '小屋自由时间'}</h3></div><div className="wh-row"><span className="wh-chip">{description}</span><button disabled={pending} onClick={() => void controller.act({ type: 'life.configure', settings: { ...value.settings, enabled: !value.settings.enabled } })}>{value.settings.enabled ? '暂停自主生活' : '开启自主生活'}</button></div></div>
     <p className="wh-note" role="status">{value.notice} 今天已选择 {value.decisionsToday}/{value.settings.dailyLimit} 次；{value.settings.modelEnabled ? '优先 AI 决策，失败时使用本地节律' : '本地节律（未调用模型）'}。</p>
     <details><summary>活动节奏与记忆设置</summary><form className="wh-stack" style={{ marginTop: 12 }} onSubmit={event => { event.preventDefault(); void controller.act({ type: 'life.configure', settings }); }}>

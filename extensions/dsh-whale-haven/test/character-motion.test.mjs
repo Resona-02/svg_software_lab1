@@ -132,3 +132,26 @@ test('the original portrait gains a local book only while reading, and all book 
   rig.update({ ...pose, mode: 'view' }, { x: 0, z: 0 }, camera, 1, 4000); assert.equal(book.visible, false);
   lifetime.dispose(); texture.dispose(); assert.equal(scene.children.length, 0);
 });
+
+test('the held book stays below the original face in both facing directions and moves with the reading pose', () => {
+  const scene = new Three.Scene(), lifetime = new SceneLifetime(), rig = new CharacterRig(Three, scene, lifetime), texture = new Three.Texture(); rig.setTexture(texture);
+  const camera = new Three.PerspectiveCamera(45, 1.5, .1, 100); camera.position.set(14, 18, 14); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(true);
+  const motion = new CharacterMotion(), pose = advance(motion, { id: 'face-clear-reading', kind: 'read', startedAt: 1000 }, 3500);
+  const book = rig.mesh.getObjectByName('life-reading-book');
+  for (const facing of [-1, 1]) {
+    rig.update(pose, { x: 0, z: 0 }, camera, facing, 3500); rig.mesh.updateMatrixWorld(true);
+    // The lower-face landmark comes from the original 640px portrait. All page
+    // corners, including the currently turning page, must remain below it.
+    const chin = new Three.Vector3(.42, 1.05, 0).applyMatrix4(rig.mesh.matrixWorld).project(camera);
+    let bookTop = -Infinity;
+    book.traverse(object => { if (!object.isMesh) return; const positions = object.geometry.attributes.position;
+      for (let index = 0; index < positions.count; index++) bookTop = Math.max(bookTop, new Three.Vector3().fromBufferAttribute(positions, index).applyMatrix4(object.matrixWorld).project(camera).y);
+    });
+    assert(book.visible && bookTop < chin.y - .004, 'a book at hand height must not cover the mouth, chin or eyes');
+  }
+  const original = book.getWorldPosition(new Three.Vector3());
+  rig.update({ ...pose, lift: .08 }, { x: 2, z: 3 }, camera, 1, 3600); rig.mesh.updateMatrixWorld(true);
+  const moved = book.getWorldPosition(new Three.Vector3());
+  assert(Math.abs(moved.x - original.x - 2) < 1e-8); assert(Math.abs(moved.z - original.z - 3) < 1e-8); assert(Math.abs(moved.y - original.y - .08) < 1e-8);
+  lifetime.dispose(); texture.dispose();
+});

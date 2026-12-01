@@ -29,7 +29,7 @@ export class CharacterRig {
     this.base = new Float32Array(this.geometry.attributes.position!.array);
     const material = scope.own(new three.MeshBasicMaterial({ color: '#ffffff', transparent: true, alphaTest: 0.055, depthWrite: false, side: three.DoubleSide }));
     this.mesh = new three.Mesh(this.geometry, material); this.mesh.visible = false; this.mesh.userData.pick = { kind: 'character' }; scene.add(this.mesh);
-    this.book = new three.Group(); this.book.name = 'life-reading-book'; this.book.position.set(0.18, 0.91, 0.06); this.mesh.add(this.book);
+    this.book = new three.Group(); this.book.name = 'life-reading-book'; this.book.position.set(0.25, 0.60, 0.06); this.mesh.add(this.book);
     const cover = scope.own(new three.MeshBasicMaterial({ color: '#668e99', side: three.DoubleSide }));
     const paper = scope.own(new three.MeshBasicMaterial({ color: '#fff6df', side: three.DoubleSide }));
     const coverMesh = new three.Mesh(scope.own(new three.PlaneGeometry(0.73, 0.46)), cover); this.book.add(coverMesh);

@@ -3,6 +3,7 @@ import { PrivateStore } from '../domain/Storage.js';
 import { createLifeState, compactLife, lifeDurations, lifeNames, lifeSettingsSchema, localLifeChoice, parseLifeChoice, validateLifeState,
   type LifeKind, type LifeSettings, type LifeState, type LifeView } from '../domain/Life.js';
 import { shanghaiDate } from '../domain/Weather.js';
+import { furniture3DCatalog, isPositionWalkable } from '../domain/Room3D.js';
 import type { RoomSceneService } from './RoomSceneService.js';
 
 export interface LifeDecisionContext { requestId: string; available: LifeKind[]; time: string; recent: string[] }
@@ -70,7 +71,13 @@ export class WhaleLifeService {
   }
   private targets() {
     const s = this.scene.snapshot();
-    const book = s.hotspots.find(h => s.room.furniture.some(f => f.id === h.furnitureId && f.kind === 'bookshelf'));
+    let book = s.hotspots.find(h => s.room.furniture.some(f => f.id === h.furnitureId && f.kind === 'bookshelf'));
+    const shelf = s.room.furniture.find(f => f.id === book?.furnitureId && f.kind === 'bookshelf');
+    if (book && shelf) {
+      const angle = -shelf.rotation * Math.PI / 180, distance = furniture3DCatalog.bookshelf.depth / 2 + 1.1;
+      const front = { x: shelf.x + Math.sin(angle) * distance, z: shelf.z + Math.cos(angle) * distance };
+      if (isPositionWalkable(s.room, front)) book = { ...book, ...front };
+    }
     const bed = s.hotspots.find(h => s.room.furniture.some(f => f.id === h.furnitureId && f.kind === 'bed'));
     const view = s.hotspots.find(h => h.id === 'hotspot-window');
     return { read: book, sleep: bed, view };
@@ -94,7 +101,7 @@ export class WhaleLifeService {
           const settled = this.scene.snapshot();
           if (settled.action?.requestId === active.id && settled.action.status === 'completed') {
             await this.save({ ...this.state, active: { ...active, phase: 'active', startedAt: now, until: now + lifeDurations[active.kind!], lastObservedAt: now },
-              events: this.state.events.map(e => e.id === active.id ? { ...e, status: 'active', startedAt: now } : e), notice: `正在${lifeNames[active.kind!]}。` });
+              events: this.state.events.map(e => e.id === active.id ? { ...e, status: 'active', startedAt: now } : e), notice: `${lifeNames[active.kind!].replace(/^在/, '正在')}。` });
           } else await this.save({ ...this.state, active: { ...active, lastObservedAt: now } });
           return;
         }
@@ -140,7 +147,7 @@ export class WhaleLifeService {
       if (!target || this.scene.snapshot().editing || this.scene.snapshot().motion) { await this.stopOwned('房间状态已变化，这次不再自动移动。'); return; }
       try {
         await this.save({ ...this.state, active: { id: plan.requestId, phase: 'moving', kind, createdAt: now, lastObservedAt: now, furnitureId: target.furnitureId },
-          events: [...this.state.events, { id: plan.requestId, kind, selectedAt: now, durationMs: lifeDurations[kind], status: 'moving', reason, mode, furnitureId: target.furnitureId }], notice: `自己决定去${lifeNames[kind]}（${mode === 'model' ? 'AI 决策' : '本地节律'}）。` });
+            events: [...this.state.events, { id: plan.requestId, kind, selectedAt: now, durationMs: lifeDurations[kind], status: 'moving', reason, mode, furnitureId: target.furnitureId }], notice: `自己决定${lifeNames[kind]}（${mode === 'model' ? 'AI 决策' : '本地节律'}）。` });
         const result = await this.scene.act({ type: 'scene.walk', requestId: plan.requestId, x: target.x, z: target.z });
         if (result.action?.status === 'failed') throw new Error(result.action.reason || '活动位置不可达');
       } catch (error) { await this.stopOwned(`这次没有开始活动：${(error as Error).message}`.slice(0, 300)); }
