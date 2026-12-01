@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "scope": [
     "CLI",
     "VSCode SVG",
@@ -27,21 +27,21 @@
       "localOnly": false
     },
     {
-      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.2.0.tgz",
-      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.2.0.tgz",
+      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0.tgz",
+      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.4.0.tgz",
       "purpose": "Whale Haven public placeholder build without character art",
-      "version": "0.2.0",
-      "bytes": 2649571,
-      "sha256": "bcb931871fec9b7034fdbbdf80ed2b74540d262a4b7598c3cd98953a1fe7263b",
+      "version": "0.4.0",
+      "bytes": 2961498,
+      "sha256": "bd7b9e357b7652a61de45aa3a9c9cfaa538de2fb76cfbf759c21e0f443e38ab6",
       "localOnly": false
     },
     {
-      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.2.0-local.tgz",
-      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.2.0-local.tgz",
+      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0-local.tgz",
+      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.4.0-local.tgz",
       "purpose": "Whale Haven local character build accepted in native Desktop",
-      "version": "0.2.0",
-      "bytes": 4567620,
-      "sha256": "31fbcf83bddf9b7a1f294071a44bd6958fe93e191f4b6b1c5da3ca64af516889",
+      "version": "0.4.0",
+      "bytes": 4880103,
+      "sha256": "33f91bbb8cf61795a62ca2bcb38938467650e308c36c4f34bfb5034542825d93",
       "localOnly": true
     },
     {
@@ -59,8 +59,8 @@
     "vscodeParser": 10,
     "legacyDshSvg": 14,
     "codeAtlas": 84,
-    "whaleHaven": 162,
-    "total": 468,
+    "whaleHaven": 268,
+    "total": 574,
     "failed": 0
   },
   "vscodeInstalledHost": {
@@ -70,29 +70,26 @@
     "evidence": "evidence/vscode-vsix-2026-11-30.json"
   },
   "evidence": [
-    "verification/whale-3d-cli-regression.txt",
-    "verification/whale-3d-vscode-regression.txt",
-    "verification/whale-3d-svg-regression.txt",
-    "verification/whale-3d-atlas-regression.txt",
-    "verification/whale-3d-tests.txt",
-    "verification/whale-3d-typecheck.txt",
-    "whale-haven-3d-verification.json",
+    "verification/whale-autonomy-all-tests.txt",
+    "verification/whale-autonomy-typecheck.txt",
+    "whale-haven-autonomy-verification.json",
     "code-atlas-verification.md",
     "dsh-package-evidence.json"
   ],
-  "historicalEvidence": "cli-vscode-review.md and evidence/*2026-11-27.json are dated historical records, not the hash of the newly rebuilt VSIX.",
+  "historicalEvidence": "VSCode installed-host and Code Atlas native checks retain their original dates and records; no new mouse-driven VSCode or Atlas verification is claimed in the 0.4 delivery.",
   "runtimeSource": {
-    "whaleImplementationCommit": "a7cb892dade31af9a854a95c77af69fd14ed19a4",
-    "atlasRelease": "code-atlas-v0.3.0"
+    "whaleImplementationCommit": "bf6beaa194488e58fec3300b31736a249636e74a",
+    "atlasRelease": "code-atlas-v0.3.0",
+    "whaleRelease": "whale-haven-v0.4.0"
   },
   "paidModelCallsDuringThisDelivery": 0,
   "limits": [
-    "No fresh mouse-driven Atlas or VSCode acceptance is claimed; existing native screenshots retained.",
-    "Whale screen chooser returns NotSupportedError; no capture or transmission.",
-    "Whale native hand-drag confirmed by user; low/2D mode checks are browser/offline coverage.",
-    "Published p2 remains CLI-only and is not overwritten; use the new comprehensive tag/bundle for this delivery."
+    "Paid life-model dispatch is tested with the real adapter and offline streams; no fresh paid provider request is claimed.",
+    "Weather retry policy permits at most three Shanghai-tomorrow attempts and stops after one saved success.",
+    "Screen sharing and past low/2D native scope retain their original limitations.",
+    "Published p2 remains historical CLI-only; this complete archive identifies exact source using whale-haven-v0.4.0."
   ],
-  "gitTag": "coursework-complete-2026-11-30-r1",
+  "gitTag": "whale-haven-v0.4.0",
   "atlasArchiveSelection": {
     "selectedSha256": "50a9d8f071822ab4e8c197222e2cd3bec065cac40a55d5f3e0af2118e40a3e09",
     "sourceUnchangedSinceRelease": true,

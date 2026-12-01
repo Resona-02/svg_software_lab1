@@ -1,0 +1,176 @@
+{
+  "version": "0.4.0",
+  "date": "2026-12-01",
+  "branch": "feat/dsh-whale-haven",
+  "implementationCommit": "bf6beaa194488e58fec3300b31736a249636e74a",
+  "desktopAcceptance": true,
+  "desktopAcceptanceScope": "Original profile: actual 3-minute local reading completed, dated self-diary with evidence, pin/unpin and pause. Final package in separate empty review home: front-of-bookshelf reading pose, bounded settings, autonomous sleep, switching to main chat immediately interrupted incomplete sleep. No paid native provider decision.",
+  "host": {
+    "desktop": "2.0.16",
+    "dsh": "0.2.0-rc.1",
+    "cordis": "4.0.4",
+    "three": "0.187.0"
+  },
+  "tests": {
+    "cli": 198,
+    "vscodeParser": 10,
+    "dshSvg": 14,
+    "codeAtlas": 84,
+    "whaleHaven": 268,
+    "total": 574,
+    "failed": 0,
+    "typecheck": true
+  },
+  "packageSha256": "bd7b9e357b7652a61de45aa3a9c9cfaa538de2fb76cfbf759c21e0f443e38ab6",
+  "publicPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0.tgz",
+    "bytes": 2961498,
+    "sha256": "bd7b9e357b7652a61de45aa3a9c9cfaa538de2fb76cfbf759c21e0f443e38ab6",
+    "characterAssets": false
+  },
+  "localPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0-local.tgz",
+    "bytes": 4880103,
+    "sha256": "33f91bbb8cf61795a62ca2bcb38938467650e308c36c4f34bfb5034542825d93",
+    "characterAssets": true,
+    "nativeInstalledArchiveVerified": true,
+    "redistribution": "local-user-preview-only"
+  },
+  "native": {
+    "localRhythmEnabledViaUi": true,
+    "modelDecisionDefaultOff": true,
+    "observedRealReadingCompletion": [
+      {
+        "id": "life-17e7eeb5-4bf2-4b62-baf3-11f00befee5a",
+        "kind": "read",
+        "startedAt": 1796106017869,
+        "completedAt": 1796106197873,
+        "durationMs": 180000,
+        "mode": "local"
+      }
+    ],
+    "diaryPinUnpin": true,
+    "pause": true,
+    "finalReadingPoseVisuallyReviewed": true,
+    "finalSettingsBoundedScrolling": true,
+    "reviewLastEvent": {
+      "id": "life-fe80cb8d-f4ad-4353-9fd3-43f69de57c05",
+      "kind": "sleep",
+      "selectedAt": 1796122398178,
+      "startedAt": 1796122428151,
+      "endedAt": 1796122534635,
+      "durationMs": 480000,
+      "mode": "local",
+      "status": "interrupted",
+      "reason": "小屋不再可见，未将后台时间记为活动完成。",
+      "furnitureId": "bed-1"
+    },
+    "reviewDiaryCount": 1,
+    "reviewWeatherEnabled": false,
+    "sdk": {
+      "packageEntry": "/private/tmp/whale-dsh-home/profiles/whale-haven/node_modules/dsh-whale-haven/lib/index.js",
+      "packageVersion": "0.4.0",
+      "desktopSdk": "/Applications/DSH Desktop.app/Contents/Resources/app/node_modules/@deepseek-ai/cordis/lib/index.js",
+      "scene3dContract": true,
+      "editCancel": true,
+      "usageContract": true,
+      "nativeRpc": 8,
+      "roomSvg": true,
+      "independentChat": true,
+      "proactiveModelDefaultOff": true,
+      "paidModelCalls": 0,
+      "verifiedAt": "2026-12-01T10:56:27.912Z",
+      "serviceUnavailableAfterUnload": true
+    },
+    "frontendVersion": "0.4.0",
+    "backendVersion": "0.4.0",
+    "originalProfileRestored": true,
+    "originalProfileLifePaused": true,
+    "originalProfileModelDecisionOff": true
+  },
+  "weather": {
+    "scope": "Fixed Shanghai tomorrow only; at most 3 attempts, 15-minute and 1-hour backoff; stop after saved success",
+    "actualAttempt": {
+      "date": "2026-12-01",
+      "targetDate": "2026-12-02",
+      "startedAt": "2026-12-01T06:19:17.866Z",
+      "status": "success",
+      "count": 2
+    },
+    "actualForecast": {
+      "date": "2026-12-02",
+      "fetchedAt": "2026-12-01T06:19:19.898Z",
+      "weatherCode": 3,
+      "condition": "阴",
+      "preset": "cloudy",
+      "minC": 15.5,
+      "maxC": 22.5,
+      "precipitationProbability": 20,
+      "source": "Open-Meteo",
+      "sourceUrl": "https://open-meteo.com/",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "liveRecoveryObserved": true
+  },
+  "paidModelCalls": 0,
+  "preservation": {
+    "protectedRecordsCompared": 3,
+    "changedProtectedRecords": [],
+    "originalLifeEnabledAtDelivery": false,
+    "originalLifeModelEnabledAtDelivery": false,
+    "privateDataIncluded": false
+  },
+  "screenshots": [
+    {
+      "file": "artifacts/whale-autonomy-local/screenshots/01-real-daily-memory.jpg",
+      "bytes": 495077,
+      "sha256": "8bcae21b54db1dafea34c648045fb954bbb14a1606c4442dc1f715f1208c5b82"
+    },
+    {
+      "file": "artifacts/whale-autonomy-local/screenshots/02-bounded-life-settings.jpg",
+      "bytes": 361668,
+      "sha256": "e929144957b21d6713496b5ebadc6fbb3084f340c77f931091676525965d0a11"
+    },
+    {
+      "file": "artifacts/whale-autonomy-local/screenshots/03-autonomous-rest.jpg",
+      "bytes": 372682,
+      "sha256": "a028b82c4227d778c043bd54befb9e0f5584e4b9fd1e97fc75a974b9019581a6"
+    },
+    {
+      "file": "artifacts/whale-autonomy-local/screenshots/04-original-profile-restored.jpg",
+      "bytes": 444915,
+      "sha256": "decd57e6d05a082ba56aca19d7287c6f09ac323d5b61e751b84980c5050bcc3c"
+    }
+  ],
+  "localCharacterSources": [
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/idle.png",
+      "bytes": 194006,
+      "sha256": "38305389188ecc9494caead9bd2b6631093de7403772d7c71e06fb1f048e0640"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/idle.webp",
+      "bytes": 910894,
+      "sha256": "ae6c69438c6709325f9d242000f4e12f4be1c2bbcd450ed4b70b3f9273e30077"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/run.webp",
+      "bytes": 808578,
+      "sha256": "5babcb6ca57abdd95a6ed0f66ef94800b0e765a67ab678ce21c52874dac3e155"
+    }
+  ],
+  "evidence": [
+    "verification/whale-autonomy-all-tests.txt",
+    "verification/whale-autonomy-typecheck.txt",
+    "verification/whale-autonomy-installed.json"
+  ],
+  "limits": [
+    "Paid autonomous model adapter tested with offline native streams only.",
+    "No days-long cleanup wait; retention, midnight and cancellation use injected clock tests.",
+    "Native full-cycle reading was observed before the final presentation adjustments; final reading pose and bookshelf approach were separately inspected in an empty isolated native profile.",
+    "Screenshots capture actual diary, settings and autonomous rest; the final reading pose was observed in the native UI but not saved to a separate still before the later rest capture.",
+    "A long idle native event stream disconnected in the test room; ordinary RPC remained usable and the original environment is restarted for delivery.",
+    "Original art remains 2.5D; weather is forecast data, not a real-time or official warning system."
+  ],
+  "releaseTag": "whale-haven-v0.4.0"
+}

@@ -20,7 +20,7 @@ const branch = git(['branch', '--show-current']);
 const historyRefs = [
   'HEAD', 'refs/heads/feat/dsh-whale-haven', 'refs/heads/phase2-box-config',
   'refs/tags/final', 'refs/tags/p2', 'refs/tags/p2-complete', 'refs/tags/code-atlas-v0.3.0',
-  'refs/tags/whale-haven-v0.1.0-preview', 'refs/tags/whale-haven-v0.2.0',
+  'refs/tags/whale-haven-v0.1.0-preview', 'refs/tags/whale-haven-v0.2.0', 'refs/tags/whale-haven-v0.3.0',
   `refs/tags/${record.gitTag}`,
 ];
 for (const ref of historyRefs) git(['rev-parse', '--verify', `${ref}^{commit}`]);
@@ -93,7 +93,7 @@ try {
   for (const path of paths) safeRelative(relative(base, path));
   const manifest = {
     format: 1, date: record.date, sourceCommit: commit, branch,
-    scope: ['plugin-based CLI', 'VSCode SVG badge and Outline', 'DSH Code Atlas 0.3.0', 'DSH Whale Haven 0.2.0'],
+    scope: ['plugin-based CLI', 'VSCode SVG badge and Outline', `DSH Code Atlas ${record.packages.find(item => item.source.startsWith('extensions/dsh-code-atlas/'))?.version}`, `DSH Whale Haven ${record.packages.find(item => item.source.startsWith('extensions/dsh-whale-haven/'))?.version}`],
     localOnly: localExtras,
     redistribution: localExtras ? 'Local handoff contains user-supplied course material and character art; do not upload this archive to a public release.' : 'Code and public-placeholder build; third-party notices and project license restrictions apply.',
     verification: 'source/doc/complete-coursework-verification.json',
