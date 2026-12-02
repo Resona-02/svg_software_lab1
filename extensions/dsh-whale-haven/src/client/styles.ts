@@ -19,4 +19,41 @@ export const styles = `
 .wh-root.wh-scene-first .wh-room-bottom{position:relative;inset:auto;left:auto;right:auto;bottom:auto;flex:none;min-height:75px;padding:12px 22px;background:#f1eee6;border-top:1px solid #d8ded6;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;pointer-events:auto;z-index:2}
 .wh-root.wh-scene-first .wh-room-hint{display:flex;align-items:center;align-self:center;padding:0;border:0;box-shadow:none;background:none;font-size:0;gap:0;min-width:0}.wh-root.wh-scene-first .wh-room-hint .wh-state-dot{display:none}.wh-root.wh-scene-first .wh-room-hint .wh-link{font-size:11px;margin-left:0}.wh-root.wh-scene-first .wh-quick-chat{margin-left:auto;align-self:center;box-shadow:none;background:#fffdf6;padding:10px 15px}.wh-root.wh-scene-first .wh-house-presence>.wh-status{font-size:10px;margin-left:10px;color:#849197}
 @media(max-width:700px){.wh-root.wh-scene-first .wh-room-bottom{min-height:72px;padding:10px 12px;gap:8px}.wh-root.wh-scene-first .wh-quick-chat{padding:9px 12px}.wh-root.wh-scene-first .wh-quick-chat>span:last-child{margin-left:2px}}
+
+/* Quiet room information; detailed provenance stays in the environment settings. */
+.wh-weather-note{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px 14px;padding:9px 20px;background:#f4f3e9;color:#506e74;border-top:1px solid #daddd3;font-size:12px;line-height:1.7;min-width:0}
+.wh-weather-note p{min-width:0;overflow-wrap:anywhere}.wh-root .wh-weather-result{color:inherit;text-decoration:none;border-bottom:1px dotted #8da09e}.wh-root .wh-weather-result:hover{color:var(--wh-blue);border-bottom-style:solid}.wh-weather-reminder{margin-left:8px;color:#6a7f78}.wh-weather-preview{flex:none;font-size:10px;white-space:nowrap;color:#81918c}
+.wh-environment-panel{max-height:calc(100% - 85px);overflow:auto;overscroll-behavior:contain}.wh-weather-details{border-top:1px solid var(--wh-line);padding-top:10px;color:var(--wh-muted);font-size:11px;line-height:1.8}.wh-weather-details summary{color:var(--wh-blue)}.wh-weather-details ul{margin:0;padding-left:17px}
+/* Portrait SVGs intentionally crop a face: never let the full illustration
+   paint outside its reserved slot and cover the following text. */
+.wh-root .wh-empty{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.wh-root .wh-empty .wh-character{display:block;overflow:hidden;max-width:100%;flex:none}
+.wh-root .wh-empty>p,.wh-root .wh-empty>small{max-width:100%;min-width:0;overflow-wrap:anywhere;line-height:1.8}
+.wh-root .wh-empty>span{display:block;flex:none;line-height:1.2}
+.wh-drawer-scroll .wh-memory-grid,.wh-drawer-scroll .wh-learning-list{grid-template-columns:minmax(0,1fr);gap:20px}
+.wh-memory-grid>*,.wh-drawer-scroll .wh-page-heading>div{min-width:0}
+.wh-drawer-scroll .wh-learning-card{padding:16px}.wh-drawer-scroll .wh-learning-card h3{overflow-wrap:anywhere}
+@media(max-width:700px){.wh-weather-note{padding:8px 12px;align-items:flex-start;flex-wrap:wrap;font-size:11px}.wh-weather-reminder{margin-left:5px}.wh-weather-preview{font-size:9px}.wh-root .wh-empty{padding:24px 8px;gap:10px}}
+
+/* A book stays a readable object in a narrow drawer, with controls below it. */
+.wh-root .wh-bookshelf{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.wh-bookshelf>*,.wh-book-card>*{min-width:0}.wh-bookshelf>.wh-row>div{flex:1 1 200px;min-width:0}
+.wh-book-upload{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:7px;padding:8px 12px;border:1px solid #cbd9d2;border-radius:9px;background:#edf2eb;color:#416871;font-size:12px;cursor:pointer;max-width:100%}
+.wh-book-upload:hover{background:#e5ede4}.wh-book-upload:focus-within{outline:2px solid #6b939a;outline-offset:3px}.wh-book-upload:has(input:disabled){opacity:.45;cursor:default}
+.wh-root .wh-book-upload input[type=file]{position:absolute;width:1px;height:1px;min-width:0;max-width:1px;padding:0;border:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0}
+.wh-root .wh-book-card{gap:13px;padding:16px;border:1px solid var(--wh-line);border-radius:12px;background:#fafaf4;min-width:0}
+.wh-book-card h3{font:18px/1.5 var(--wh-serif);overflow-wrap:anywhere;min-width:0;flex:1 1 180px}.wh-book-card .wh-chip{flex:none;max-width:100%;white-space:normal}
+.wh-book-card .wh-check{font-size:12px;max-width:100%;align-items:flex-start}.wh-book-card .wh-check input{flex:none;margin-top:4px}
+.wh-book-card .wh-row>button{font-size:12px;max-width:100%;white-space:normal}.wh-book-card summary{overflow-wrap:anywhere}
+.wh-book-last{padding:12px 14px;background:#eef2e9;border-left:3px solid #a6bbb0;border-radius:4px 9px 9px 4px;min-width:0}.wh-book-last p{font:14px/1.9 var(--wh-serif);white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}.wh-book-last small{font-size:10px}
+.wh-root .wh-book-excerpt{max-height:240px;max-width:100%;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border:1px solid var(--wh-line);border-radius:8px;background:#f4f4ec;margin:10px 0 0;font-size:11px;line-height:1.8}
+@media(max-width:700px){.wh-root .wh-book-card{padding:13px}.wh-book-card h3{font-size:17px}.wh-book-upload{padding:8px 11px}}
+
+/* Scene controls belong to the canvas, never to the information below it. */
+.wh-scene-stage{position:relative;display:flex;flex:1;min-height:0;min-width:0;container-type:inline-size;container-name:wh-room-stage}
+.wh-root.wh-scene-first .wh-scene-stage .wh-room-bottom{position:absolute;inset:auto;left:auto;right:18px;bottom:18px;min-height:0;padding:0;background:none;border:0;max-width:calc(100% - 36px);align-items:flex-end;flex-direction:column;gap:8px;pointer-events:none}.wh-root.wh-scene-first .wh-scene-stage .wh-room-bottom>*{pointer-events:auto}
+.wh-scene-stage .wh-quick-chat{max-width:250px;padding:11px 13px;gap:9px}.wh-scene-stage .wh-quick-chat>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.wh-root .wh-room-stop{padding:6px 11px;font-size:11px;background:#faf8eede;box-shadow:0 2px 10px #2237460a}
+.wh-scene-stage .wh-scene-bottom{right:280px}
+@container wh-room-stage (max-width:600px){.wh-root.wh-scene-first .wh-scene-stage .wh-room-bottom{right:12px;bottom:12px;gap:6px}.wh-scene-stage .wh-quick-chat{max-width:58px;padding:9px;gap:0}.wh-scene-stage .wh-quick-chat>span:nth-child(2),.wh-scene-stage .wh-quick-chat>span:last-child{display:none}.wh-scene-stage .wh-scene-bottom{right:86px}}
 `;

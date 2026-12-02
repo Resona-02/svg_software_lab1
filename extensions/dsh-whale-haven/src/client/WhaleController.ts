@@ -16,6 +16,7 @@ export class WhaleController {
   private lastBrowserActivity?: { visible: boolean; typing: boolean; lastActiveAt: number };
   private chatEpoch = 0;
   private previewEpoch = 0;
+  private pdfEpoch = 0;
   private previewSource?: string;
   constructor(private readonly remote: WhaleRemote) {}
   readonly getSnapshot = () => this.state;
@@ -42,6 +43,35 @@ export class WhaleController {
   }
   clearNotice(): void { this.update({ notice: undefined, error: undefined, ...(this.state.view ? { view: { ...this.state.view, notice: undefined } } : {}) }); }
   async act(action: WhaleAction): Promise<void> { await this.run(async () => this.accept(await this.remote.act(action))); }
+  async importPdf(file: File, title = file.name): Promise<boolean> {
+    const epoch = ++this.pdfEpoch;
+    let done = false, uploadId: string | undefined;
+    await this.run(async () => {
+      try {
+        if (!/\.pdf$/i.test(file.name) || file.size > 40 * 1024 * 1024 || file.size === 0) throw new Error('请选择不超过 40 MiB 的 PDF 文件。');
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const sha256 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), n => n.toString(16).padStart(2, '0')).join('');
+        if (this.disposed || epoch !== this.pdfEpoch) return;
+        let view = await this.remote.act({ type: 'book.upload.start', name: file.name, bytes: bytes.length, sha256 }); this.accept(view);
+        const upload = view.books?.upload;
+        if (!upload) throw new Error('未建立 PDF 导入，请检查前后端插件版本。');
+        uploadId = upload.uploadId;
+        for (let offset = 0; offset < bytes.length; offset += upload.chunkBytes) {
+          if (this.disposed || epoch !== this.pdfEpoch) throw new Error('PDF 导入已停止。');
+          const part = bytes.subarray(offset, offset + upload.chunkBytes);
+          let binary = ''; for (let i = 0; i < part.length; i += 8192) binary += String.fromCharCode(...part.subarray(i, i + 8192));
+          view = await this.remote.act({ type: 'book.upload.chunk', uploadId, offset, base64: btoa(binary) }); this.accept(view);
+          this.update({ notice: `正在导入 PDF · ${Math.round((offset + part.length) / bytes.length * 100)}%` });
+        }
+        if (epoch !== this.pdfEpoch) throw new Error('PDF 导入已停止。');
+        this.update({ notice: '正在整理 PDF 页码和文字…' });
+        this.accept(await this.remote.act({ type: 'book.upload.finish', uploadId, title: title.slice(0, 160) })); done = true;
+        this.update({ notice: '已加入共读书架。' });
+      } finally { if (!done && uploadId) await this.remote.act({ type: 'book.upload.cancel', uploadId }).then(view => this.accept(view), () => undefined); }
+    });
+    return done;
+  }
+  async cancelPdf(): Promise<void> { this.pdfEpoch++; const uploadId = this.state.view?.books?.upload?.uploadId; if (uploadId) await this.act({ type: 'book.upload.cancel', uploadId }); }
   async chat(text: string, mode: 'local' | 'model'): Promise<boolean> {
     if (this.disposed || this.state.chatting || !text.trim()) return false;
     if (mode === 'model' && !this.state.view?.model.available) { this.update({ error: this.state.view?.model.message ?? '尚未配置可用模型。' }); return false; }
@@ -70,7 +100,8 @@ export class WhaleController {
   private readonly clientId = 'whale-browser-' + Math.random().toString(36).slice(2);
   dispose(): void {
     if (this.disposed) return;
-    this.disposed = true; this.chatEpoch++; this.previewEpoch++; this.previewSource = undefined;
+    const uploadId = this.state.view?.books?.upload?.uploadId; if(uploadId)void this.remote.act({ type:'book.upload.cancel',uploadId }).catch(()=>undefined);
+    this.disposed = true; this.pdfEpoch++; this.chatEpoch++; this.previewEpoch++; this.previewSource = undefined;
     this.stream?.dispose(); this.stream = undefined;
     if (this.state.chatting) void this.remote.cancelChat().catch(() => undefined);
     this.listeners.clear();

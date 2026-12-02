@@ -5,7 +5,12 @@ import type { WeatherView, WeatherPreset } from './domain/Weather.js';
 import type { LifeSettings, LifeView } from './domain/Life.js';
 /** Explicit browser DTOs; no credentials, compiler objects or private filesystem paths. */
 export interface PersonalityView { id: string; version: number; name: string; prompt: string; energy: number; verbosity: number; memeFrequency: number; createdAt: string }
+export interface BookShelfView {
+  upload?: { uploadId: string; received: number; bytes: number; name: string; chunkBytes: number; expiresAt: number };
+  items: { id: string; title: string; kind: 'pdf' | 'article' | 'text'; pageCount: number; page: number; offset: number; finished: boolean; autoRead: boolean; next?: { label: string; text: string; digest: string }; lastRead?: { label: string; excerpt: string; summary?: string; mode: 'local' | 'model'; at: string } }[];
+}
 export interface WhaleView {
+  books?: BookShelfView;
   life?: LifeView;
   weather?: WeatherView;
   scene?: RoomSceneSnapshot;
@@ -44,6 +49,14 @@ export type WhaleAction = RoomSceneAction
   | { type: 'memory.correct'; id: string; text: string }
   | { type: 'memory.forget'; id: string }
   | { type: 'learning.import'; title: string; kind: 'text' | 'srt' | 'vtt' | 'video-link'; text?: string; url?: string }
+  | { type: 'book.upload.start'; name: string; bytes: number; sha256: string }
+  | { type: 'book.upload.chunk'; uploadId: string; offset: number; base64: string }
+  | { type: 'book.upload.finish'; uploadId: string; title: string }
+  | { type: 'book.upload.cancel'; uploadId: string }
+  | { type: 'book.fromMaterial'; id: string }
+  | { type: 'book.configure'; id: string; autoRead: boolean }
+  | { type: 'book.read'; id: string; mode: 'local' | 'model'; expectedDigest?: string }
+  | { type: 'book.remove'; id: string }
   | { type: 'learning.fetch'; url: string; kind: 'article' | 'rss' }
   | { type: 'learning.favorite'; id: string; kind: 'meme' | 'news' | 'video-note' | 'note'; meaning?: string; context?: string; example?: string }
   | { type: 'learning.preference'; id: string; disabled: boolean; preference: number }

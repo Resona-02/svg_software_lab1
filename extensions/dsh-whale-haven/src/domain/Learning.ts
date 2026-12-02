@@ -158,6 +158,7 @@ export async function fetchMaterial(state: LearningState, input: { url: string; 
   if (!['article', 'rss'].includes(input.kind)) throw new Error('LEARNING_KIND_INVALID: 未知获取类型。');
   const loaded = await fetchReadable(input.url, fetcher, signal), type = loaded.response.headers['content-type'] ?? '';
   if (input.kind === 'rss') return insertItems(state, parseFeed(loaded.response.body, loaded.url, now));
+  if (/application\/pdf/i.test(type)) throw new Error('SOURCE_PDF: 这是 PDF 链接，请先下载文件，再用“添加 PDF”加入书架。');
   if (type && !/(?:text\/(?:html|plain)|application\/xhtml\+xml)/i.test(type)) throw new Error('SOURCE_TYPE_UNSUPPORTED: 首版仅获取可读网页或纯文本，不下载视频。');
   const source = loaded.response.body;
   const article = /<article\b[^>]*>([\s\S]*?)<\/article>/i.exec(source)?.[1] ?? /<main\b[^>]*>([\s\S]*?)<\/main>/i.exec(source)?.[1] ?? source.replace(/<(head|nav|footer|header)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ');

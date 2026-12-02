@@ -9,8 +9,12 @@ const includeLocal=process.env.WHALE_LOCAL_ASSETS==='1';
 await rm(resolve(root,'lib'),{recursive:true,force:true});
 await mkdir(resolve(root,'lib'),{recursive:true});await mkdir(resolve(root,'artifacts'),{recursive:true});
 const define={__WHALE_VERSION__:JSON.stringify(manifest.version),__WHALE_LOCAL_ASSETS__:String(includeLocal)};
-const entries={index:'src/index.ts','typert.host':'src/typert.ts','typert.remote-client':'src/typert.remote-client.ts',model:'src/host/DshWhaleModel.ts',controller:'src/client/WhaleController.ts',sceneService:'src/host/RoomSceneService.ts',weatherService:'src/host/ShanghaiWeatherService.ts'};
+const entries={index:'src/index.ts','typert.host':'src/typert.ts','typert.remote-client':'src/typert.remote-client.ts',model:'src/host/DshWhaleModel.ts',controller:'src/client/WhaleController.ts',sceneService:'src/host/RoomSceneService.ts',weatherService:'src/host/ShanghaiWeatherService.ts',pdfTextAdapter:'src/host/PdfTextAdapter.ts',bookUploadService:'src/host/BookUploadService.ts','pdf-worker':'src/host/pdf-worker.ts'};
 for(const [name,path] of Object.entries(entries))if(await access(resolve(root,path)).then(()=>true,()=>false))await build({absWorkingDir:root,entryPoints:[path],outfile:`lib/${name}.js`,bundle:true,platform:'node',format:'esm',target:'node22',sourcemap:true,define,external:['@deepseek-ai/*','react','react/*']});
+// PDF.js is bundled into the dedicated worker; preserve the licences inside the
+// installable package rather than depending on the developer's node_modules.
+await mkdir(resolve(root,'lib/licenses'),{recursive:true});
+for(const [source,destination] of [['LICENSE','unpdf-MIT.txt'],['dist/licenses/LICENSE_PDFJS','PDFJS-Apache-2.0.txt']])await writeFile(resolve(root,'lib/licenses',destination),await readFile(resolve(root,'node_modules/unpdf',source)));
 for(const f of await readdir(resolve(root,'src/domain')))if(f.endsWith('.ts')&&f!=='index.ts')await build({absWorkingDir:root,entryPoints:[`src/domain/${f}`],outfile:`lib/${f.replace(/\.ts$/,'')}.js`,bundle:true,platform:'node',format:'esm',target:'node22',define,external:['@deepseek-ai/*']});
 const wrap=(chunk,code)=>`window.__ModuleLoader__.load({id:"dsh-whale-haven",${chunk?`chunk:${JSON.stringify(chunk)},`:''}factory(require){const module={exports:{}};const exports=module.exports;\n${code}\nreturn module.exports;}});\n`;
 const browserOptions={absWorkingDir:root,bundle:true,platform:'browser',format:'cjs',target:'es2022',jsx:'automatic',minify:true,define,external:['@deepseek-ai/*','react','react/*'],write:false};

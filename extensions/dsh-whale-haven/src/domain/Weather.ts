@@ -1,3 +1,4 @@
+import type { WeatherReminderView } from './WeatherReminder.js';
 /** Weather is a dated forecast, never a claim about the current room or live sky. */
 export const SHANGHAI_WEATHER = {
   city: '上海', latitude: 31.2304, longitude: 121.4737, timeZone: 'Asia/Shanghai',
@@ -21,6 +22,7 @@ export interface WeatherView extends WeatherSettings {
   city: '上海'; timeZone: 'Asia/Shanghai'; activePreset: WeatherPreset;
   status: 'disabled' | 'idle' | 'loading' | 'ready' | 'error'; stale: boolean;
   forecast?: WeatherForecast; message: string; reminders: string[];
+  reminder?: WeatherReminderView;
   lastAttemptDate?: string; nextCheckAt?: number;
 }
 const conditions: Readonly<Record<number, readonly [string, WeatherPreset]>> = {

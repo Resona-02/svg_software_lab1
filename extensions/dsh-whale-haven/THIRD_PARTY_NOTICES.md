@@ -81,3 +81,7 @@ THE SOFTWARE.
 ## Open-Meteo forecast data
 
 Automatic Shanghai tomorrow forecasts are fetched from [Open-Meteo](https://open-meteo.com/) at runtime; no forecast dataset or API implementation is bundled. The UI attributes the data to Open-Meteo and links [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Scene mapping and reminders are local adaptations, not official alerts. See the provider's [licence](https://open-meteo.com/en/licence), [terms](https://open-meteo.com/en/terms) and [API documentation](https://open-meteo.com/en/docs). The free endpoint is for non-commercial use; this course/local demonstration uses at most three attempts per Shanghai date per installation and stops after one saved success. Commercial deployments must arrange the provider's appropriate service.
+
+## PDF 文字提取
+
+unpdf 2.2.3（MIT，https://github.com/unjs/unpdf）封装 PDF.js 6.5.438（Apache-2.0，https://github.com/mozilla/pdf.js）。本插件仅在本机独立 worker 提取文字；不执行文档动作、不访问远端字体资源。许可证全文随安装包的 `lib/licenses/` 提供。PDF 图片及扫描文字尚不提供 OCR。

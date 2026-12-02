@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-haven",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "A private whale companion with a room, versioned personality and traceable memories for DSH",
   "private": true,
   "license": "UNLICENSED",
@@ -23,7 +23,7 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
-    "node": ">=22.12",
+    "node": ">=24.0.0",
     "dsh": "0.2.0-rc.1"
   },
   "scripts": {
@@ -48,6 +48,7 @@
   "dependencies": {
     "@xmldom/xmldom": "0.9.12",
     "three": "0.187.0",
+    "unpdf": "2.2.3",
     "zod": "4.6.7"
   },
   "peerDependencies": {

@@ -41,7 +41,7 @@ if (git(['status', '--porcelain'])) throw new Error('Commit source and acceptanc
 const version = JSON.parse(await readFile(resolve(root, 'extensions/dsh-whale-haven/package.json'), 'utf8')).version;
 if (!/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(version)) throw new Error('Invalid plugin version.');
 let evidence, evidenceFile;
-for (const file of ['whale-haven-autonomy-verification.json', 'whale-haven-life-verification.json', 'whale-haven-3d-verification.json', 'whale-haven-verification.json']) {
+for (const file of ['whale-haven-reading-verification.json', 'whale-haven-autonomy-verification.json', 'whale-haven-life-verification.json', 'whale-haven-3d-verification.json', 'whale-haven-verification.json']) {
   const record = await readFile(resolve(root, 'doc', file), 'utf8').then(JSON.parse, error => {
     if (error.code === 'ENOENT') return undefined;
     throw error;
@@ -105,7 +105,7 @@ const screenshots = [];
 const characterSources = [];
 if (local) {
   for (const item of evidence.screenshots ?? []) {
-    if (!/^artifacts\/whale-(?:life|autonomy)-local\/screenshots\/[^/]+\.(?:png|jpe?g|webp)$/.test(item.file)) throw new Error(`Screenshot is outside the accepted local screenshot directory: ${item.file}`);
+    if (!/^artifacts\/whale-(?:life|autonomy|reading)-local\/screenshots\/[^/]+\.(?:png|jpe?g|webp)$/.test(item.file)) throw new Error(`Screenshot is outside the accepted local screenshot directory: ${item.file}`);
     screenshots.push(await selectedFile(item.file, item.sha256));
   }
   const assetRoot = 'extensions/dsh-whale-haven/assets/characters/dafeiyu/';

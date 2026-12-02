@@ -1,10 +1,12 @@
-# 鲸归 · Whale Haven 0.4.0
+# 鲸归 · Whale Haven 0.5.0
 
-本版将首页改为大肥鱼 3D 生活小屋：客厅/书桌、卧室、阳台相通，支持走动、避障、抓起放下、布置与撤销。聊天、记忆、学习和设置在侧边抽屉打开，房间保持在原处。0.3 新增点击跳跃、床上躺下、窗边哼歌，以及上海明日天气与五种窗外预设；这些功能不调用模型。操作与设计说明见 [生活互动与天气](../../doc/whale-haven-life-interactions.md)，历史 0.3 实测见 [生活互动验收](../../doc/whale-haven-life-verification.md)，历史 0.2 验收见 [3D 验收记录](../../doc/whale-haven-3d-verification.md)。
+三维小屋里的独立伙伴：走动、布置、聊天、来源记忆和自主生活继续保留。0.5 新增本机 PDF/文章共读：真正提取正文，按页和段落接着读；首页天气收为一个结果和一句简短提醒，来源与更新细节按需展开。共读操作、数据范围和限制见 [0.5 阅读指南](../../doc/whale-haven-reading-guide.md)。
+
+本文描述当前 0.5.0 源码及操作步骤；本版实际检查范围、准确安装包及截图见 [验收记录](../../doc/whale-haven-reading-verification.md)，随 CLI、VSCode、Code Atlas 和小屋的完整作业清单交付。
 
 唯一角色仍是大肥鱼。用户提供的完整初始人格保留；现有存档不会被默认人格覆盖，保存和恢复均新增版本，旧人格和原文继续保留。人格文字中的 QQ、语音等描述不代表插件已接入这些能力。
 
-本版新增“小屋自由时间”：可选择看书、睡觉或看风景，把实际完成的活动整理成每日小结，并按期限清理自身生活记录。总开关与模型决策默认关闭；启用模型需在界面明确保存次数与预算。说明见 [自主生活与天气重试](../../doc/whale-haven-autonomous-life.md)，本版测试与原生验收范围见 [0.4 验收记录](../../doc/whale-haven-autonomy-verification.md)。
+“小屋自由时间”可安排看书、睡觉或看风景，把实际完成的活动整理成日小结。总开关与模型选择默认关闭。每份共读材料还有独立且默认关闭的“空闲时接着读”：它只在一轮实际完成的自主看书后保存原文摘录与进度，不自动调用模型写书籍总结。0.4 的规则与实际验收仍分别保留在 [自主生活说明](../../doc/whale-haven-autonomous-life.md)、[0.4 历史验收](../../doc/whale-haven-autonomy-verification.md)。
 
 角色素材尚无明确公开分发许可，公开包显示可用占位，本机预览包使用本机已有素材；两个包的构建元数据与文件名不同。来源与本机素材说明见 [角色说明](assets/characters/README.md)。原课程 CLI、VSCode、DSH SVG 和 Code Atlas 未改动。
 
@@ -17,17 +19,28 @@
 | 小屋 | 点击地面走动；拖动/缩放镜头；长按大肥鱼抓起；进入布置模式移动、旋转、撤销、保存或取消家具 |
 | 聊一会儿 | 独立的鲸归对话；本地回应、可选模型聊天、查看分页原文、手动归档及检查点续聊 |
 | 共同日记 | 确认要记住的内容、查看原文来源、纠正或忘记 |
-| 学习收件箱 | 导入文字/字幕、获取选定文章或 RSS，预览后收藏、检索、停用及刷新来源 |
+| 学习收件箱 / 共读书架 | 添加本机 PDF；将实际取得的文字、文章或字幕加入书架；预览下一小段、本地摘录或明确确认后让模型讲讲 |
 | 人格与语气 | 编辑名字、语气和 Prompt，保存版本、比较与恢复旧版，查看三条本地模板示例 |
 | 问候与存档 | 问候频率、时区、勿扰、暂停、独立主动模型预算，备份与恢复预览 |
 | 状态 | 实际插件/运行环境版本、模型、资源与渲染状态、逐类用量及最近请求上下文清单 |
 | 屏幕共看 | 本机屏幕能力探测/显式选择和停止；不可用时转字幕或链接共读，不上传画面 |
 
-点击、休息和哼歌是本地角色互动，默认静音。打开“窗外与光线”可预览晴、云、雨、雪、雷雨；自动模式由上海明日预报选择窗景，并显示日期、来源和提醒。每个上海日期成功取得并保存一次预报后停止查询；失败最多补查两次，请求间隔依次为 15 分钟、1 小时，全天最多三次尝试。DSH 未运行时不查询，下次启动检查仍有效的次数及等待时间。手动预览不会增加查询。
+首页只显示一份有效的上海明日天气和一句提醒；天气结果本身链接 Open-Meteo，“窗外与小屋”中的“天气来源与更新详情”保留日期、获取时间、来源、CC BY 4.0 及更新状态。模型可用且条件允许时，根据缓存预报每天最多尝试生成一句提醒；没有模型或生成失败时使用预设短句。提醒不额外查天气，不附带聊天或书籍正文，可能产生一次很小的模型请求，详见阅读指南中的模型边界。
+
+打开“窗外与小屋”可预览晴、云、雨、雪、雷雨；手动预览只改变画面。天气查询仍只查上海明天：成功保存一次后当天停止，失败最多补查两次，依次等待 15 分钟、1 小时；DSH 未运行时不查。点击、休息和哼歌本身是本地互动，声音默认关闭。头像显示区域、抽屉单列卡片和画布内控制区也在本轮调整，原生效果以最终截图为准。
+
+## 先读一小段
+
+1. 打开“学习收件箱”，在“共读书架”点“添加 PDF”，选择本机带文字层的 PDF；导入不调用模型。
+2. 展开“这次读哪里”核对页码和真实摘录。点“读下一小段”只保存摘录及进度。
+3. 想听它讲讲，点“让小鲸鱼讲讲”，在确认框中选择“共读并记笔记”，才将本次有界摘录与人格发送给 DSH 当前模型；可以取消或停止。
+4. 想空闲时慢慢接着读，勾选该材料的“空闲时接着读”，并开启“小屋自由时间”。只有实际到达书架、被持续观察且完成一轮看书后，才推进一小段；它不会自动生成付费书籍总结。
+
+文章、文字笔记或字幕先取得真实正文，再在待确认材料卡片点“加入共读书架”。视频链接只有元数据时不可共读；PDF 链接请先下载到本机，扫描件需先做 OCR。容量、续读游标及 PDF 限制见 [详细指南](../../doc/whale-haven-reading-guide.md)。
 
 ## 安装与启动
 
-本包固定适配 **DSH Desktop 2.0.16 / DSH 0.2.0-rc.1 / Cordis 4.0.4**。构建使用 TypeScript 7.0.2，建议 Node.js 24。其他宿主版本需要重新核验接口，不能只凭包管理器安装成功判断兼容。
+本包固定适配 **DSH Desktop 2.0.16 / DSH 0.2.0-rc.1 / Cordis 4.0.4**。构建使用 TypeScript 7.0.2；PDF 解析运行于独立 Node worker，0.5 要求 Node.js 24+。其他宿主版本需要重新核验接口，不能只凭包管理器安装成功判断兼容。
 
 在仓库根目录构建：
 
@@ -39,17 +52,17 @@ npm --prefix extensions/dsh-whale-haven test
 npm --prefix extensions/dsh-whale-haven run package
 ```
 
-安装包为 `extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0.tgz`。使用独立测试 profile：
+完成构建后的公开占位安装包为 `extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0.tgz`。使用独立测试 profile：
 
 ```sh
-node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0.tgz
+node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0.tgz
 node extensions/dsh-whale-haven/scripts/local-desktop.mjs verify
 node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 ```
 
 该脚本管理鲸归测试环境，不覆盖原 profile，也不升级宿主。默认 `DSH_HOME` 为 `/private/tmp/whale-dsh-home`，profile 名为 `whale-haven`，窗口数据在其 `desktop-user-data/`。`WHALE_DSH_HOME` 可指定持久的独立 home，`WHALE_DSH_APP` 可指定 Desktop 应用路径；安装、验证、启动、状态查询及卸载应使用相同设置。可运行 `node extensions/dsh-whale-haven/scripts/local-desktop.mjs status` 查看所选环境。
 
-完整重启测试应用后再确认安装的前后端版本；只刷新页面可能仍在使用旧宿主服务。`verify` 使用独立的虚构安装验收存档，不用真实聊天验证模型。临时测试目录不保证经过系统清理后仍存在，长期使用应选择持久的独立环境。实际操作结果见 [验收记录](../../doc/whale-haven-verification.md)。
+完整重启测试应用后再确认前后端均为 0.5.0；只刷新页面可能仍在使用旧宿主服务。`verify` 使用独立的虚构安装验收存档，不用真实聊天验证模型。临时测试目录不保证经过系统清理后仍存在，长期使用应选择持久的独立环境。各版本实际操作范围分开留档，历史验收不证明本轮新增共读已完成实机检查。
 
 ## 先试本地，再按需聊天
 
@@ -77,7 +90,7 @@ node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 
 ```sh
 WHALE_LOCAL_ASSETS=1 npm --prefix extensions/dsh-whale-haven run package
-node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0-local.tgz
+node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0-local.tgz
 ```
 
 公开构建不设置该变量。状态查询会同时列出源码版本、实际已安装构建和素材模式；相同归档不会重复安装。既有 profile、历史安装归档和私人存档保留。
@@ -153,13 +166,13 @@ node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh
 $DSH_HOME/plugins/whale-haven/private
 ```
 
-没有设置 `DSH_HOME` 时使用 `~/.dsh/plugins/whale-haven/private`；独立测试环境使用它自己的 `DSH_HOME`。也可通过宿主插件配置 `dataDir` 指定独立目录。人格、房间、原文、摘要、记忆、收藏及问候状态都在该目录，项目源码和公开 Git 仅保存实现与虚构示例。
+没有设置 `DSH_HOME` 时使用 `~/.dsh/plugins/whale-haven/private`；独立测试环境使用它自己的 `DSH_HOME`。也可通过宿主插件配置 `dataDir` 指定独立目录。人格、房间、原文、摘要、记忆、收藏、生活记录及书架正文和进度都在该目录，项目源码和公开 Git 仅保存实现与虚构示例。原始 PDF 不持久保存，提取文字与来源摘要仍属于私人资料。
 
 “导出完整本机备份”包含保存文档的格式版本、文件清单和哈希。索引可由原记录重建，不是唯一真相；远程资源及附件二进制不在备份范围，附件只包含引用。插件不导出模型账户凭据，但用户原文会如实包含在备份中，没有自动正文脱敏。
 
-恢复步骤：先停止正在进行的回复 → 保存小屋并导出当前备份 → 导入待恢复 JSON → 校验并预览文件及哈希 → 确认恢复。界面选取备份文件最多 24 MB，粘贴内容也受原生字段长度限制；核心备份另有格式和容量限制。
+恢复步骤：先完成或取消 PDF 导入，停止正在进行的回复与自主生活 → 停止走动、保存小屋并导出当前备份 → 导入待恢复 JSON → 校验并预览文件及哈希 → 确认恢复。备份包含书架的提取正文、来源和进度，不含原始 PDF；界面选取备份文件最多 24 MB，粘贴内容也受原生字段长度限制，核心备份另有容量限制。
 
-预览同时绑定备份内容及当前本地存档。预览后聊天、编辑或资料变化会使标识过期，须重新预览。预览期间最多暂停主动问候两分钟，为确认清单留出时间；停留过久也应重新预览。
+预览同时绑定备份内容及当前本地存档。预览后聊天、编辑或资料变化会使标识过期，须重新预览。预览期间有限暂停背景活动，为确认清单留出时间；停留过久也应重新预览。天气网络及天气模型提醒的旁路额度不随旧备份回滚，避免恢复后重复请求；它们不是聊天或阅读进度。
 
 格式不兼容、记录越界、哈希损坏、引用缺失及非法字段会拒绝恢复。恢复采用旁路暂存、目录替换和恢复日志，提交前失败恢复旧目录；启动时诊断未完成恢复，不盲目创建空存档覆盖旧记录。备份与恢复只对清单中的实际材料负责。
 
@@ -191,4 +204,6 @@ npm --prefix extensions/dsh-whale-haven test
 npm --prefix extensions/dsh-whale-haven run package
 ```
 
-领域故障测试、无网络模型替身、原生接口验证、真实桌面操作和真实在线调用是不同证据。既有项目的历史 306 项不能直接当作本次通过数量。当前结果统一见 [验收记录](../../doc/whale-haven-verification.md)，架构、课程模式和审查取舍见 [设计说明](../../doc/whale-haven-design.md)，完整目标见 [实施计划](../../doc/whale-haven-plan.md)。
+领域故障测试、无网络模型替身、原生接口验证、真实桌面操作和真实在线调用是不同证据。0.5 的检查与原生验收尚在进行，本文不填写未确定的总数，也不把历史通过记录当成本轮结果；最终记录随完整作业清单交付。当前实现与待验收项见 [阅读指南](../../doc/whale-haven-reading-guide.md)。
+
+历史记录继续保留：[0.4 自主生活](../../doc/whale-haven-autonomy-verification.md)、[0.3 生活互动](../../doc/whale-haven-life-verification.md)、[0.2 三维小屋](../../doc/whale-haven-3d-verification.md)及[首版记录](../../doc/whale-haven-verification.md)。架构与审查取舍见 [设计说明](../../doc/whale-haven-design.md)，初始目标见 [实施计划](../../doc/whale-haven-plan.md)。

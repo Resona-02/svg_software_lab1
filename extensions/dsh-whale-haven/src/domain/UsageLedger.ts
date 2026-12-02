@@ -1,5 +1,5 @@
 /** Private, serializable request accounting. This module never calls a model or prices money. */
-export type UsageScope = 'manual-chat' | 'proactive' | 'learning' | 'screen-commentary' | 'autonomous-life';
+export type UsageScope = 'manual-chat' | 'proactive' | 'learning' | 'screen-commentary' | 'autonomous-life' | 'weather-reminder';
 export type UsageStatus = 'reserved' | 'running' | 'completed' | 'failed' | 'cancelled' | 'rejected';
 export interface UsageEstimate {
   method: string;
@@ -32,7 +32,7 @@ export interface UsageLimit { dailyCalls: number; dailyTokenReservation: number 
 export class UsageLedgerError extends Error {
   constructor(readonly code: string, message: string) { super(`${code}: ${message}`); this.name = 'UsageLedgerError'; }
 }
-const scopes: readonly UsageScope[] = ['manual-chat','proactive','learning','screen-commentary','autonomous-life'];
+const scopes: readonly UsageScope[] = ['manual-chat','proactive','learning','screen-commentary','autonomous-life','weather-reminder'];
 const statuses: readonly UsageStatus[] = ['reserved','running','completed','failed','cancelled','rejected'];
 const integer = (n: unknown): n is number => Number.isSafeInteger(n) && Number(n) >= 0;
 function instant(at: number) { if(!Number.isFinite(at) || !Number.isFinite(new Date(at).getTime()))throw new UsageLedgerError('USAGE_TIME','请求时间无效。'); }
