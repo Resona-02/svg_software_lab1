@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "scope": [
     "CLI",
     "VSCode SVG",
@@ -27,21 +27,21 @@
       "localOnly": false
     },
     {
-      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0.tgz",
-      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.4.0.tgz",
+      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0.tgz",
+      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.5.0.tgz",
       "purpose": "Whale Haven public placeholder build without character art",
-      "version": "0.4.0",
-      "bytes": 2961498,
-      "sha256": "bd7b9e357b7652a61de45aa3a9c9cfaa538de2fb76cfbf759c21e0f443e38ab6",
+      "version": "0.5.0",
+      "bytes": 4500210,
+      "sha256": "0b11f1ba58930702f7bf7979c604284a21e62da450ec6794d6d437ee2e20480b",
       "localOnly": false
     },
     {
-      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.4.0-local.tgz",
-      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.4.0-local.tgz",
+      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0-local.tgz",
+      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.5.0-local.tgz",
       "purpose": "Whale Haven local character build accepted in native Desktop",
-      "version": "0.4.0",
-      "bytes": 4880103,
-      "sha256": "33f91bbb8cf61795a62ca2bcb38938467650e308c36c4f34bfb5034542825d93",
+      "version": "0.5.0",
+      "bytes": 6418972,
+      "sha256": "13c3fd82cbd684dbf534c78a172d9d7b820815e538dc3ea5c9461f638742b606",
       "localOnly": true
     },
     {
@@ -59,8 +59,8 @@
     "vscodeParser": 10,
     "legacyDshSvg": 14,
     "codeAtlas": 84,
-    "whaleHaven": 268,
-    "total": 574,
+    "whaleHaven": 337,
+    "total": 643,
     "failed": 0
   },
   "vscodeInstalledHost": {
@@ -70,26 +70,29 @@
     "evidence": "evidence/vscode-vsix-2026-11-30.json"
   },
   "evidence": [
-    "verification/whale-autonomy-all-tests.txt",
-    "verification/whale-autonomy-typecheck.txt",
-    "whale-haven-autonomy-verification.json",
-    "code-atlas-verification.md",
-    "dsh-package-evidence.json"
+    "verification/whale-reading-all-tests.txt",
+    "verification/whale-reading-typecheck.txt",
+    "verification/whale-reading-installed.json",
+    "verification/whale-reading-real-materials.json",
+    "whale-haven-reading-verification.json",
+    "code-atlas-verification.md"
   ],
-  "historicalEvidence": "VSCode installed-host and Code Atlas native checks retain their original dates and records; no new mouse-driven VSCode or Atlas verification is claimed in the 0.4 delivery.",
+  "historicalEvidence": "VSCode/Atlas native evidence retains its original dates. Whale 0.5 PDF/UI native checks are recorded separately.",
   "runtimeSource": {
-    "whaleImplementationCommit": "bf6beaa194488e58fec3300b31736a249636e74a",
+    "whaleImplementationCommit": "edeabc4ad6612fd8ac06067ebb8b2fb1c7b7af9e",
     "atlasRelease": "code-atlas-v0.3.0",
-    "whaleRelease": "whale-haven-v0.4.0"
+    "whaleRelease": "whale-haven-v0.5.0"
   },
   "paidModelCallsDuringThisDelivery": 0,
   "limits": [
-    "Paid life-model dispatch is tested with the real adapter and offline streams; no fresh paid provider request is claimed.",
-    "Weather retry policy permits at most three Shanghai-tomorrow attempts and stops after one saved success.",
-    "Screen sharing and past low/2D native scope retain their original limitations.",
-    "Published p2 remains historical CLI-only; this complete archive identifies exact source using whale-haven-v0.4.0."
+    "Paid provider success for new reading/weather not claimed; native model adapter covered with offline streams.",
+    "Automatic book completion uses injected-clock tests; no fresh native multi-minute book completion timed.",
+    "No OCR/PDF visual understanding/encrypted PDFs/authenticated pages/video watching; PDF URLs require download.",
+    "Screenshots 01–03 are initial interaction checks; 04–05 show final accepted compact UI and version.",
+    "Current-day failed reminder quota preserved; native uses local fallback after bridge fix.",
+    "Published p2 remains historical CLI-only; full current source tag is whale-haven-v0.5.0."
   ],
-  "gitTag": "whale-haven-v0.4.0",
+  "gitTag": "whale-haven-v0.5.0",
   "atlasArchiveSelection": {
     "selectedSha256": "50a9d8f071822ab4e8c197222e2cd3bec065cac40a55d5f3e0af2118e40a3e09",
     "sourceUnchangedSinceRelease": true,

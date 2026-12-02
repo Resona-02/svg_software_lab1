@@ -1,0 +1,16 @@
+{
+  "pdf": {
+    "pages": 65,
+    "characters": 14453,
+    "pagesWithText": 65,
+    "firstPageCharacters": 65
+  },
+  "publicLink": {
+    "url": "https://example.com/",
+    "title": "Example Domain",
+    "characters": 156,
+    "books": 1,
+    "modelRequests": 0
+  },
+  "paidModelCalls": 0
+}

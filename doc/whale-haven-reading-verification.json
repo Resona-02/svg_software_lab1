@@ -1,0 +1,183 @@
+{
+  "version": "0.5.0",
+  "date": "2026-12-02",
+  "branch": "feat/dsh-whale-haven",
+  "implementationCommit": "edeabc4ad6612fd8ac06067ebb8b2fb1c7b7af9e",
+  "desktopAcceptance": true,
+  "desktopAcceptanceScope": "Real provided 65-page PDF imported using the native file picker; local pages 1–3 advanced to 4; next 4–6 model preview cancelled without dispatch; journal overlap inspected; final shelf/stage/weather and matched versions checked; original desktop reopened.",
+  "host": {
+    "desktop": "2.0.16",
+    "dsh": "0.2.0-rc.1",
+    "cordis": "4.0.4",
+    "three": "0.187.0",
+    "node": "24.18.1"
+  },
+  "tests": {
+    "cli": 198,
+    "vscodeParser": 10,
+    "dshSvg": 14,
+    "codeAtlas": 84,
+    "whaleHaven": 337,
+    "total": 643,
+    "failed": 0,
+    "typecheck": true
+  },
+  "packageSha256": "0b11f1ba58930702f7bf7979c604284a21e62da450ec6794d6d437ee2e20480b",
+  "publicPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0.tgz",
+    "bytes": 4500210,
+    "sha256": "0b11f1ba58930702f7bf7979c604284a21e62da450ec6794d6d437ee2e20480b",
+    "characterAssets": false
+  },
+  "localPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0-local.tgz",
+    "bytes": 6418972,
+    "sha256": "13c3fd82cbd684dbf534c78a172d9d7b820815e538dc3ea5c9461f638742b606",
+    "characterAssets": true,
+    "nativeInstalledArchiveVerified": true,
+    "redistribution": "local-user-preview-only"
+  },
+  "paidModelCalls": 0,
+  "native": {
+    "frontendVersion": "0.5.0",
+    "backendVersion": "0.5.0",
+    "sdk": {
+      "packageEntry": "/private/tmp/whale-dsh-home/profiles/whale-haven/node_modules/dsh-whale-haven/lib/index.js",
+      "packageVersion": "0.5.0",
+      "desktopSdk": "/Applications/DSH Desktop.app/Contents/Resources/app/node_modules/@deepseek-ai/cordis/lib/index.js",
+      "scene3dContract": true,
+      "editCancel": true,
+      "usageContract": true,
+      "nativeRpc": 8,
+      "roomSvg": true,
+      "independentChat": true,
+      "proactiveModelDefaultOff": true,
+      "paidModelCalls": 0,
+      "verifiedAt": "2026-12-02T06:56:46.048Z",
+      "serviceUnavailableAfterUnload": true
+    },
+    "pdf": {
+      "pages": 65,
+      "characters": 14453,
+      "pagesWithText": 65,
+      "firstPageCharacters": 65,
+      "importedViaNativeFilePicker": true,
+      "readRange": [
+        1,
+        3
+      ],
+      "cursorAfterRead": {
+        "page": 4,
+        "offset": 0
+      },
+      "nextPreviewRange": [
+        4,
+        6
+      ],
+      "progressPreservedAfterRestart": true,
+      "autoReadOptIn": false
+    },
+    "modelPreviewCancelledWithoutDispatch": true,
+    "journalNoOverlap": true,
+    "finalStageHasNoFooterStrip": true,
+    "weatherShortResultAndSingleReminder": true,
+    "originalDesktopEnvironmentRestored": true
+  },
+  "weather": {
+    "scope": "Shanghai tomorrow only; already saved daily forecast reused.",
+    "nativeForecast": {
+      "date": "2026-12-03",
+      "fetchedAt": "2026-12-01T16:00:02.156Z",
+      "weatherCode": 3,
+      "condition": "阴",
+      "preset": "cloudy",
+      "minC": 13.8,
+      "maxC": 21.9,
+      "precipitationProbability": 10,
+      "source": "Open-Meteo",
+      "sourceUrl": "https://open-meteo.com/",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "nativeAttempt": {
+      "date": "2026-12-02",
+      "targetDate": "2026-12-03",
+      "startedAt": "2026-12-01T16:00:00.692Z",
+      "status": "success",
+      "count": 1
+    },
+    "reminderAttempt": {
+      "day": "2026-12-02",
+      "forecastKey": "241370ce31860b0039a5f39ba5fab5a75d93292343844d3c59f9330972cb40b3",
+      "requestId": "weather-9a0ee9af-1621-4cbb-9bfc-3defe8041b85",
+      "startedAt": "2026-12-02T06:41:14.651Z",
+      "status": "failed"
+    },
+    "nativeModelDispatches": 0,
+    "todayFallbackReason": "Initial complete-personality preparation exceeded 2500 tokens before dispatch. Fixed bridge uses dedicated weather task prompt. Preserve spent attempt; no retry or quota reset.",
+    "nativeVisibleReminder": "明天早晚温差较大，记得带件薄外套。"
+  },
+  "preservation": {
+    "protectedRecordsCompared": 3,
+    "changedProtectedRecords": [],
+    "lifeSettingsPreserved": true,
+    "privateDataIncluded": false
+  },
+  "screenshots": [
+    {
+      "file": "artifacts/whale-reading-local/screenshots/01-real-pdf-progress.jpg",
+      "bytes": 450873,
+      "sha256": "ebdc307b7c328b2407d01b53077c32783b0f3ace15a575b1a2db00948ee69e51"
+    },
+    {
+      "file": "artifacts/whale-reading-local/screenshots/02-journal-no-overlap.jpg",
+      "bytes": 420604,
+      "sha256": "260fecda9b815fdf71b734623b0590dc8835ac1c46c2dce8d270962f1798da38"
+    },
+    {
+      "file": "artifacts/whale-reading-local/screenshots/03-reading-preview.jpg",
+      "bytes": 455591,
+      "sha256": "dda772c5b6ff3bfa444f9984a3eab42f3d893e2f3066a4198a1c82a9f8f09ad4"
+    },
+    {
+      "file": "artifacts/whale-reading-local/screenshots/04-final-reading-shelf.jpg",
+      "bytes": 489827,
+      "sha256": "a643be5fa7d4705babc80a914da4d6650b29fbb45b1a51d0538dffbbb8b797c0"
+    },
+    {
+      "file": "artifacts/whale-reading-local/screenshots/05-matched-versions.jpg",
+      "bytes": 437245,
+      "sha256": "a162d33bd20d5ac2ed1d5fb72834fafbef8343068e1486e93bed595d841b57ec"
+    }
+  ],
+  "localCharacterSources": [
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/idle.png",
+      "bytes": 194006,
+      "sha256": "38305389188ecc9494caead9bd2b6631093de7403772d7c71e06fb1f048e0640"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/idle.webp",
+      "bytes": 910894,
+      "sha256": "ae6c69438c6709325f9d242000f4e12f4be1c2bbcd450ed4b70b3f9273e30077"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/run.webp",
+      "bytes": 808578,
+      "sha256": "5babcb6ca57abdd95a6ed0f66ef94800b0e765a67ab678ce21c52874dac3e155"
+    }
+  ],
+  "evidence": [
+    "verification/whale-reading-all-tests.txt",
+    "verification/whale-reading-typecheck.txt",
+    "verification/whale-reading-installed.json",
+    "verification/whale-reading-real-materials.json"
+  ],
+  "limits": [
+    "Paid provider success for new reading/weather not claimed; native model adapter covered with offline streams.",
+    "Automatic book completion uses injected-clock tests; no fresh native multi-minute book completion timed.",
+    "No OCR/PDF visual understanding/encrypted PDFs/authenticated pages/video watching; PDF URLs require download.",
+    "Screenshots 01–03 are initial interaction checks; 04–05 show final accepted compact UI and version.",
+    "Current-day failed reminder quota preserved; native uses local fallback after bridge fix."
+  ],
+  "releaseTag": "whale-haven-v0.5.0"
+}
