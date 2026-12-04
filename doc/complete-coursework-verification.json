@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "date": "2026-12-02",
+  "date": "2026-12-04",
   "scope": [
     "CLI",
     "VSCode SVG",
@@ -27,21 +27,21 @@
       "localOnly": false
     },
     {
-      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0.tgz",
-      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.5.0.tgz",
+      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0.tgz",
+      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.6.0.tgz",
       "purpose": "Whale Haven public placeholder build without character art",
-      "version": "0.5.0",
-      "bytes": 4500210,
-      "sha256": "0b11f1ba58930702f7bf7979c604284a21e62da450ec6794d6d437ee2e20480b",
+      "version": "0.6.0",
+      "bytes": 4509341,
+      "sha256": "13e0e40de32a265ea89dc63493238a2882a1574e203cfc8c69c09c7407c27184",
       "localOnly": false
     },
     {
-      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0-local.tgz",
-      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.5.0-local.tgz",
+      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0-local.tgz",
+      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.6.0-local.tgz",
       "purpose": "Whale Haven local character build accepted in native Desktop",
-      "version": "0.5.0",
-      "bytes": 6418972,
-      "sha256": "13c3fd82cbd684dbf534c78a172d9d7b820815e538dc3ea5c9461f638742b606",
+      "version": "0.6.0",
+      "bytes": 6719187,
+      "sha256": "4b48aee2833926373db0fb3a258592fbf359f874182a83370c29f79caa276f3c",
       "localOnly": true
     },
     {
@@ -59,8 +59,8 @@
     "vscodeParser": 10,
     "legacyDshSvg": 14,
     "codeAtlas": 84,
-    "whaleHaven": 337,
-    "total": 643,
+    "whaleHaven": 412,
+    "total": 718,
     "failed": 0
   },
   "vscodeInstalledHost": {
@@ -70,29 +70,30 @@
     "evidence": "evidence/vscode-vsix-2026-11-30.json"
   },
   "evidence": [
-    "verification/whale-reading-all-tests.txt",
-    "verification/whale-reading-typecheck.txt",
-    "verification/whale-reading-installed.json",
-    "verification/whale-reading-real-materials.json",
-    "whale-haven-reading-verification.json",
+    "verification/whale-motion-all-tests.txt",
+    "verification/whale-motion-whale-tests.txt",
+    "verification/whale-motion-book-regression.txt",
+    "verification/whale-motion-typecheck-all.txt",
+    "verification/whale-motion-typecheck.txt",
+    "verification/whale-motion-installed.json",
+    "whale-haven-motion-verification.json",
     "code-atlas-verification.md"
   ],
-  "historicalEvidence": "VSCode/Atlas native evidence retains its original dates. Whale 0.5 PDF/UI native checks are recorded separately.",
+  "historicalEvidence": "VSCode, Atlas and Whale 0.5 PDF native evidence retain their original dates; 0.6 action scope is recorded separately.",
   "runtimeSource": {
-    "whaleImplementationCommit": "edeabc4ad6612fd8ac06067ebb8b2fb1c7b7af9e",
+    "whaleImplementationCommit": "69e34fdb7ada7444a6a90fdf2a99454fadbac139",
     "atlasRelease": "code-atlas-v0.3.0",
-    "whaleRelease": "whale-haven-v0.5.0"
+    "whaleRelease": "whale-haven-v0.6.0"
   },
   "paidModelCallsDuringThisDelivery": 0,
   "limits": [
-    "Paid provider success for new reading/weather not claimed; native model adapter covered with offline streams.",
-    "Automatic book completion uses injected-clock tests; no fresh native multi-minute book completion timed.",
-    "No OCR/PDF visual understanding/encrypted PDFs/authenticated pages/video watching; PDF URLs require download.",
-    "Screenshots 01–03 are initial interaction checks; 04–05 show final accepted compact UI and version.",
-    "Current-day failed reminder quota preserved; native uses local fallback after bridge fix.",
-    "Published p2 remains historical CLI-only; full current source tag is whale-haven-v0.5.0."
+    "Character remains 2.5D; 2D fallback retains input but does not render the new action art, book or quilt.",
+    "No fresh fully automated native long-press followed by cross-floor continuous drag; state and gesture sequencing have dedicated behavioural tests.",
+    "The scene book is a prop; manual animation does not read PDF pages or advance a material cursor.",
+    "Historical CLI, VSCode, Atlas and PDF native evidence retains its original scope. No new paid model request was used for action acceptance.",
+    "Published p2 remains historical CLI-only; full current source is identified by whale-haven-v0.6.0."
   ],
-  "gitTag": "whale-haven-v0.5.0",
+  "gitTag": "whale-haven-v0.6.0",
   "atlasArchiveSelection": {
     "selectedSha256": "50a9d8f071822ab4e8c197222e2cd3bec065cac40a55d5f3e0af2118e40a3e09",
     "sourceUnchangedSinceRelease": true,

@@ -1,0 +1,37 @@
+✔ approved textures replace only the active visual layer; idle/walk keep the original borrowed texture (58.575ms)
+✔ partial pose weights select a single opaque portrait without changing texture ownership (22.942375ms)
+✔ all action weights use one full-alpha character layer, with hysteresis across adjacent phases (228.056042ms)
+✔ a sleeping pose keeps its mattress anchor when approved art arrives after the original placeholder (13.681875ms)
+✔ the new curled pose lies in the mattress frame with its right-facing head at the pillow for every bed rotation (65.939708ms)
+✔ the physical quilt covers torso and legs while leaving the approved face and left tail exposed (10.812584ms)
+✔ new sleeping art and quilt recover together; a normal standing layer remains a billboard during entry (11.880792ms)
+✔ reading pages are visibly open and face upward toward the character, with the exterior cover on the viewer side (4.322875ms)
+✔ a single real paper sheet flips from reader-right to reader-left around its spine and stays below the chin (12.24625ms)
+✔ touch uses the real closed-eye portrait with transient hearts and hum signs outside its face (4.481333ms)
+✔ all new geometry, materials and symbol canvases release once and late texture bindings stay inert (7.867375ms)
+✔ a click has anticipation, airborne height and landing, then the same event cannot replay (6.894583ms)
+✔ bed rest eases onto a real mattress and movement interrupts without reviving the old event (8.496375ms)
+✔ editing, grabbing or a changed/removed bed safely cancel sleeping and keep the captured anchor only during recovery (21.144875ms)
+✔ singing is local and lasts until interrupted, while reduced motion keeps a readable static pose (19.620666ms)
+✔ bed feet follow each legal orientation and original face stays substantially still while tail moves (0.501709ms)
+✔ a fresh walk or edit consumes an arriving event instead of playing it when the blocker ends (0.205583ms)
+✔ the real Three surface lies on the mattress with the original head toward the rotated pillow, and closes all scene objects (17.592959ms)
+✔ active song indicators project above the transformed head for rotated cameras and disappear immediately on stop (21.7025ms)
+✔ sleep indicators remain beside the pillow when the bed turns in either direction (4.131792ms)
+✔ reading and viewing remain stable beyond jump age, and movement interrupts their visual state (5.008084ms)
+✔ the original portrait gains a local book only while reading, and all book resources share scene cleanup (14.4295ms)
+✔ the held book stays below the original face in both facing directions and moves with the reading pose (10.899166ms)
+✔ scene close releases every owned resource once, even after a disposal error or late asynchronous resource (1.765375ms)
+✔ hidden scenes retain no animation request; resume resets the delta and final close releases the listener (0.935791ms)
+✔ a native page hidden within a visible document also pauses and releases its visibility observer (1.418958ms)
+✔ closing a scene during static character loading rejects the pending load and releases its texture (7.20125ms)
+✔ render interpolation follows a checked path and never treats failed or requested actions as movement (0.711625ms)
+✔ the 2D fallback keeps actual object interaction and ground coordinates without inventing a television action (39.191709ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 776.104917

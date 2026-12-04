@@ -1,0 +1,162 @@
+{
+  "version": "0.6.0",
+  "date": "2026-12-04",
+  "branch": "feat/dsh-whale-haven",
+  "implementationCommit": "69e34fdb7ada7444a6a90fdf2a99454fadbac139",
+  "releaseTag": "whale-haven-v0.6.0",
+  "desktopAcceptance": true,
+  "desktopAcceptanceScope": "Installed the final local tgz in the existing whale-haven test profile. Observed native seated reading at the clear shared reading point, upward paper, bed quilt, uncover before touch, closed-eye affection and QwQ pickup/release; checked matching frontend/backend versions and kept the test room open. Continuous long-press followed by cross-floor drag is covered by behavioural tests and is not claimed as a fresh automated native gesture.",
+  "host": {
+    "desktop": "2.0.16",
+    "dsh": "0.2.0-rc.1",
+    "cordis": "4.0.4",
+    "three": "0.187.0",
+    "node": "24.18.1"
+  },
+  "tests": {
+    "cli": 198,
+    "vscodeParser": 10,
+    "dshSvg": 14,
+    "codeAtlas": 84,
+    "whaleHaven": 412,
+    "total": 718,
+    "failed": 0,
+    "typecheck": true,
+    "additionalBookRegression": 29,
+    "additionalBookRegressionCountedAgain": false
+  },
+  "packageSha256": "13e0e40de32a265ea89dc63493238a2882a1574e203cfc8c69c09c7407c27184",
+  "publicPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0.tgz",
+    "bytes": 4509341,
+    "sha256": "13e0e40de32a265ea89dc63493238a2882a1574e203cfc8c69c09c7407c27184",
+    "characterAssets": false
+  },
+  "localPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0-local.tgz",
+    "bytes": 6719187,
+    "sha256": "4b48aee2833926373db0fb3a258592fbf359f874182a83370c29f79caa276f3c",
+    "characterAssets": true,
+    "nativeInstalledArchiveVerified": true,
+    "redistribution": "local-user-preview-only"
+  },
+  "paidModelCalls": 0,
+  "native": {
+    "frontendVersion": "0.6.0",
+    "backendVersion": "0.6.0",
+    "sdk": {
+      "packageEntry": "/private/tmp/whale-dsh-home/profiles/whale-haven/node_modules/dsh-whale-haven/lib/index.js",
+      "packageVersion": "0.6.0",
+      "desktopSdk": "/Applications/DSH Desktop.app/Contents/Resources/app/node_modules/@deepseek-ai/cordis/lib/index.js",
+      "scene3dContract": true,
+      "editCancel": true,
+      "usageContract": true,
+      "nativeRpc": 8,
+      "roomSvg": true,
+      "independentChat": true,
+      "proactiveModelDefaultOff": true,
+      "paidModelCalls": 0,
+      "verifiedAt": "2026-12-04T02:22:19.017Z",
+      "serviceUnavailableAfterUnload": true
+    },
+    "seatedReading": true,
+    "readingFaceClearOfShelfAndWall": true,
+    "upwardPaperVisible": true,
+    "quiltOnMattress": true,
+    "uncoverBeforeTouch": true,
+    "touchClosedEyesAndHearts": true,
+    "grabQwqAndRelease": true,
+    "continuousCrossFloorDragAutomated": false,
+    "manualReadingDoesNotAdvancePdf": true,
+    "testWindowLeftOpen": true
+  },
+  "preservation": {
+    "protectedRecordsCompared": 4,
+    "changedProtectedRecords": [],
+    "lifeSettingsPreserved": true,
+    "restoredMissingRecords": [
+      "branches/main.json",
+      "personality/state.json"
+    ],
+    "restorationMode": "missing files only, no current file overwritten; complete before-change backup retained locally",
+    "privateDataIncluded": false
+  },
+  "screenshots": [
+    {
+      "file": "artifacts/whale-motion-local/screenshots/01-version.jpg",
+      "bytes": 423277,
+      "sha256": "27965264ad196aa3d4bc74cedc99bf95a92c37f1b80fb2c045f48dd9da857284"
+    },
+    {
+      "file": "artifacts/whale-motion-local/screenshots/08-reading-final.jpg",
+      "bytes": 384564,
+      "sha256": "b5a2c26d00144cd73793cb056c41d9487b17123a3e587852a9f6100edbc6ece2"
+    },
+    {
+      "file": "artifacts/whale-motion-local/screenshots/09-bed-covered.jpg",
+      "bytes": 397897,
+      "sha256": "27f9e5e0a003d472e2171e544fbc9ea6296c6e26821c2f3b10f28a8dcbb7fae9"
+    },
+    {
+      "file": "artifacts/whale-motion-local/screenshots/10-bed-uncover.jpg",
+      "bytes": 399385,
+      "sha256": "9e643d35da96feb1ad2485375cefbcdb13f33ca87cc54fb3790556405e28d4ad"
+    },
+    {
+      "file": "artifacts/whale-motion-local/screenshots/11-bed-touch-after-wake.jpg",
+      "bytes": 399205,
+      "sha256": "7d0015057fe42582b2107b9cff3f9fba2e387d49a06326deeca5429a23c923a2"
+    },
+    {
+      "file": "artifacts/whale-motion-local/screenshots/12-final-grab.jpg",
+      "bytes": 379005,
+      "sha256": "215195f32a1b802f046f718a81d3afb7a0e88f905c07de3d46343921aab50467"
+    },
+    {
+      "file": "artifacts/whale-motion-local/screenshots/13-final-touch.jpg",
+      "bytes": 382732,
+      "sha256": "cbd73f1b87e23998c62b34a587c94c0010eb52b373bbbe013639159cb754a286"
+    },
+    {
+      "file": "artifacts/whale-motion-local/screenshots/14-ready-room.jpg",
+      "bytes": 385021,
+      "sha256": "3d3cdb9c2f17e35b70378a4a724c984f9337b2917ddffb70d73a7bf9c03c4a1e"
+    }
+  ],
+  "localCharacterSources": [
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/idle.png",
+      "bytes": 194006,
+      "sha256": "38305389188ecc9494caead9bd2b6631093de7403772d7c71e06fb1f048e0640"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/idle.webp",
+      "bytes": 910894,
+      "sha256": "ae6c69438c6709325f9d242000f4e12f4be1c2bbcd450ed4b70b3f9273e30077"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/run.webp",
+      "bytes": 808578,
+      "sha256": "5babcb6ca57abdd95a6ed0f66ef94800b0e765a67ab678ce21c52874dac3e155"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/actions-v1.webp",
+      "bytes": 290350,
+      "sha256": "d54beb492c8daa2207b32fcc32257e65721ae0ea147e34377c2d1e1eaa764eec"
+    }
+  ],
+  "evidence": [
+    "verification/whale-motion-all-tests.txt",
+    "verification/whale-motion-whale-tests.txt",
+    "verification/whale-motion-book-regression.txt",
+    "verification/whale-motion-typecheck-all.txt",
+    "verification/whale-motion-typecheck.txt",
+    "verification/whale-motion-installed.json"
+  ],
+  "limits": [
+    "Character remains 2.5D; 2D fallback retains input but does not render the new action art, book or quilt.",
+    "No fresh fully automated native long-press followed by cross-floor continuous drag; state and gesture sequencing have dedicated behavioural tests.",
+    "The scene book is a prop; manual animation does not read PDF pages or advance a material cursor.",
+    "Historical CLI, VSCode, Atlas and PDF native evidence retains its original scope. No new paid model request was used for action acceptance."
+  ]
+}
