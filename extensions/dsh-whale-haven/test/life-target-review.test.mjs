@@ -24,16 +24,16 @@ const closePoint = (actual, expected) => {
   assert.ok(Math.abs(actual.x - expected.x) < 1e-8, `x ${actual.x} should equal ${expected.x}`);
   assert.ok(Math.abs(actual.z - expected.z) < 1e-8, `z ${actual.z} should equal ${expected.z}`);
 };
-const frontDistance = furniture3DCatalog.bookshelf.depth / 2 + 1.1;
+const frontDistance = furniture3DCatalog.bookshelf.depth / 2 + 1.35;
 
-async function fixture(t, { rotation = 0, blocked = false, beforeWalk } = {}) {
+async function fixture(t, { rotation = 0, blocked = false, beforeWalk, roomState } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'whale-life-target-'));
-  const shelf = { id: 'reading-shelf', kind: 'bookshelf', x: -5, z: -2, rotation };
+  const shelf = roomState?.furniture.find(item => item.kind === 'bookshelf') ?? { id: 'reading-shelf', kind: 'bookshelf', x: -5, z: -2, rotation };
   // ThreeRuntime renders the open face along local +Z and rotates around Y by
   // -rotation. Use Three's own transform to check the world-space front.
-  const normal = new Vector3(0, 0, 1).applyAxisAngle(new Vector3(0, 1, 0), -rotation * Math.PI / 180);
+  const normal = new Vector3(0, 0, 1).applyAxisAngle(new Vector3(0, 1, 0), -shelf.rotation * Math.PI / 180);
   const front = { x: shelf.x + normal.x * frontDistance, z: shelf.z + normal.z * frontDistance };
-  const room = validateRoom3D({ ...createRoom3D(), character: { x: -3, z: 2, facing: 0 },
+  const room = validateRoom3D(roomState ?? { ...createRoom3D(), character: { x: -3, z: 2, facing: 0 },
     furniture: [shelf, ...(blocked ? [{ id: 'front-plant', kind: 'plant', rotation: 0, ...front }] : [])] });
   let now = Date.parse('2026-12-01T09:00:00+08:00');
   const store = new PrivateStore(join(root, 'private')); await store.init();
@@ -56,11 +56,11 @@ function assertHostRoute(scene, expected) {
   for (let i = 1; i < action.path.length; i++) assert.ok(isSegmentWalkable(view.room, action.path[i - 1], action.path[i]), `segment ${i} must remain collision-free`);
 }
 
-test('reading prefers the shelf open face with clearance and begins only after a real host route arrives', async t => {
+test('autonomous reading uses the same roomy hotspot as manual interaction and begins only after a real route arrives', async t => {
   const f = await fixture(t);
-  const legacy = f.scene.snapshot().hotspots.find(h => h.furnitureId === f.shelf.id);
-  assert.notEqual(legacy.z, f.front.z, 'the new clearance differs from the old nearby interaction point');
-  await f.begin(); assertHostRoute(f.scene, f.front);
+  const hotspot = f.scene.snapshot().hotspots.find(h => h.furnitureId === f.shelf.id);
+  closePoint(hotspot, f.front);
+  await f.begin(); assertHostRoute(f.scene, hotspot);
   assert.equal(f.life.snapshot().active.furnitureId, f.shelf.id); assert.equal(f.life.snapshot().active.phase, 'moving');
   await f.arrive();
   const saved = await f.store.readRequired('room3d/state');
@@ -69,10 +69,21 @@ test('reading prefers the shelf open face with clearance and begins only after a
   assert.equal(f.life.snapshot().diaries.length, 0, 'reaching a shelf is not yet a completed reading session');
 });
 
+test('autonomous reading keeps the default shelf inward seat instead of overriding it with an old wall-side front', async t => {
+  const f = await fixture(t, { roomState: createRoom3D() });
+  const hotspot = f.scene.snapshot().hotspots.find(h => h.furnitureId === f.shelf.id);
+  assert.ok(hotspot.x > -7.6, 'manual reading has moved inward from the left wall');
+  assert.ok(isPositionWalkable(f.room, hotspot, .7));
+  await f.begin(); assertHostRoute(f.scene, hotspot);
+  await f.arrive(); closePoint(f.scene.snapshot().room.character, hotspot);
+  assert.equal(f.life.snapshot().active.phase, 'active');
+});
+
 test('all quarter-turn shelf fronts agree with ThreeRuntime rotation and retain valid host paths', async t => {
   const directions = [{ rotation: 0, x: 0, z: 1 }, { rotation: 90, x: -1, z: 0 }, { rotation: 180, x: 0, z: -1 }, { rotation: 270, x: 1, z: 0 }];
   for (const direction of directions) await t.test(`${direction.rotation} degrees`, async t => {
     const f = await fixture(t, direction); assert.ok(Math.abs(f.normal.x - direction.x) < 1e-8); assert.ok(Math.abs(f.normal.z - direction.z) < 1e-8);
+    closePoint(f.scene.snapshot().hotspots.find(h => h.furnitureId === f.shelf.id), f.front);
     await f.begin(); assertHostRoute(f.scene, { x: f.shelf.x + direction.x * frontDistance, z: f.shelf.z + direction.z * frontDistance });
     await f.arrive(); closePoint(f.scene.snapshot().room.character, f.front); assert.equal(f.life.snapshot().active.phase, 'active');
   });

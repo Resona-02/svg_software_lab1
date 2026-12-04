@@ -70,15 +70,15 @@ function homeFixture() {
   return { value, calls, panels, chats, controller, props: { controller, view: value, pending: false, quality: 'low', mode: '2d', visible: true, onPanel: panel => panels.push(panel), onScreen() {}, onStatus() {} } };
 }
 
-test('clicking the character waits for stop before a local jump and never opens chat or invokes a model', async t => {
+test('clicking the character waits for stop before a local touch response and never opens chat or invokes a model', async t => {
   const f = homeFixture(), stopped = deferred(); f.controller.act = action => { f.calls.push(action); return stopped.promise; }; let tree;
   await act(async () => { tree = Renderer.create(React.createElement(SceneHome, f.props)); }); t.after(async () => { await act(async () => tree.unmount()); });
   await act(async () => tree.root.findByType(RoomScene).props.onCharacter());
   assert.equal(f.calls.length, 1); assert.equal(f.calls[0].type, 'scene.stop');
-  assert.equal(tree.root.findByType(RoomScene).props.characterActivity, undefined, 'no jump while the stop request is still pending');
+  assert.equal(tree.root.findByType(RoomScene).props.characterActivity, undefined, 'no touch response while the stop request is still pending');
   await act(async () => stopped.resolve());
   const activity = tree.root.findByType(RoomScene).props.characterActivity;
-  assert.equal(activity.kind, 'jump'); assert(Number.isFinite(activity.startedAt));
+  assert.equal(activity.kind, 'touch'); assert(Number.isFinite(activity.startedAt));
   assert.equal(f.panels.length, 0); assert.equal(f.chats.length, 0);
 });
 

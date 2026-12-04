@@ -161,6 +161,27 @@ export function commitRoomEdit(session: RoomEditSession, current: Room3DState): 
   if (current.revision !== session.baseRevision) throw new Error('ROOM3D_EDIT_STALE: 房间已变化，请重新进入布置模式。');
   return markRoom3DSaved({ ...session.draft, undo: [] });
 }
+function bookshelfReadingApproach(state: Room3DState, item: Furniture3D, fallback: PointXZ[]): PointXZ | undefined {
+  const spec = furniture3DCatalog.bookshelf, angle = -item.rotation * Math.PI / 180;
+  const cosine = Math.cos(angle), sine = Math.sin(angle);
+  // Reading uses a seated illustration wider than the walking collision circle.
+  // Prefer the open face, then the sides/back when furniture or an outer wall
+  // leaves too little room for the head, book and page-turn animation.
+  const candidates: PointXZ[] = [];
+  for (const face of [
+    { x: 0, z: 1, distance: spec.depth / 2 + 1.35 },
+    { x: 1, z: 0, distance: spec.width / 2 + 1.35 },
+    { x: -1, z: 0, distance: spec.width / 2 + 1.35 },
+    { x: 0, z: -1, distance: spec.depth / 2 + 1.35 },
+  ]) for (const extra of [0, 0.45]) for (const lateral of [0, 0.9, -0.9, 1.5, -1.5]) {
+    const x = face.x * (face.distance + extra) + face.z * lateral;
+    const z = face.z * (face.distance + extra) - face.x * lateral;
+    candidates.push({ x: item.x + cosine * x + sine * z, z: item.z - sine * x + cosine * z });
+  }
+  return candidates.find(point => isInsideBounds(point, ROOM_BOUNDS, 1.4) && isPositionWalkable(state, point, 0.7))
+    ?? candidates.find(point => isPositionWalkable(state, point, 0.7))
+    ?? [...candidates, ...fallback].find(point => isPositionWalkable(state, point));
+}
 export function hotspotsForRoom(state: Room3DState): RoomHotspot[] {
   const output: RoomHotspot[] = [];
   for (const item of state.furniture) {
@@ -170,7 +191,7 @@ export function hotspotsForRoom(state: Room3DState): RoomHotspot[] {
       { x: item.x, z: box.maxZ + 0.6 }, { x: box.maxX + 0.6, z: item.z },
       { x: box.minX - 0.6, z: item.z }, { x: item.x, z: box.minZ - 0.6 },
     ];
-    const approach = candidates.find(p => isPositionWalkable(state, p));
+    const approach = item.kind === 'bookshelf' ? bookshelfReadingApproach(state, item, candidates) : candidates.find(p => isPositionWalkable(state, p));
     if (approach) output.push({ id: `hotspot-${item.id}`, furnitureId: item.id, interaction: spec.interaction, label: spec.label, ...approach, radius: 0.45 });
   }
   output.push({ id: 'hotspot-window', interaction: 'sing', label: '窗边哼歌', x: -4, z: -4.7, radius: 0.45 });

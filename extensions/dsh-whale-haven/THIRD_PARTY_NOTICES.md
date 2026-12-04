@@ -4,6 +4,8 @@
 
 DeepSeek character art: Betterlol/dafeiyu-sprites, linked by the user through https://www.bilibili.com/opus/1256007518701748240 . Upstream https://github.com/Betterlol/dafeiyu-sprites currently states that no explicit asset license is provided. Source attribution is retained. This update uses the assets for the requested local preview, with no claim of MIT licensing or permission for public redistribution; these assets have not been publicly published by this update.
 
+The 0.6.0 local build also includes `actions-v1.webp`, a user-approved four-pose derivative generated from that local reference (sleep/read/grab/touch). Provenance and exact hashes are recorded in `assets/characters/action-study.json` and `source-hashes.json`. It has the same local-only distribution boundary; the public code installer contains no character bitmap data.
+
 This package is a private coursework extension (`UNLICENSED`); that package metadata does not change the licenses of third-party components. The SVG implementation is reused from this repository. The production JavaScript bundles contain code from the following MIT-licensed dependencies.
 
 ## @xmldom/xmldom 0.9.12 — MIT

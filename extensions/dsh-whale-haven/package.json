@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-haven",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "A private whale companion with a room, versioned personality and traceable memories for DSH",
   "private": true,
   "license": "UNLICENSED",

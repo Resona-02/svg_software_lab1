@@ -41,7 +41,7 @@ if (git(['status', '--porcelain'])) throw new Error('Commit source and acceptanc
 const version = JSON.parse(await readFile(resolve(root, 'extensions/dsh-whale-haven/package.json'), 'utf8')).version;
 if (!/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(version)) throw new Error('Invalid plugin version.');
 let evidence, evidenceFile;
-for (const file of ['whale-haven-reading-verification.json', 'whale-haven-autonomy-verification.json', 'whale-haven-life-verification.json', 'whale-haven-3d-verification.json', 'whale-haven-verification.json']) {
+for (const file of ['whale-haven-motion-verification.json', 'whale-haven-reading-verification.json', 'whale-haven-autonomy-verification.json', 'whale-haven-life-verification.json', 'whale-haven-3d-verification.json', 'whale-haven-verification.json']) {
   const record = await readFile(resolve(root, 'doc', file), 'utf8').then(JSON.parse, error => {
     if (error.code === 'ENOENT') return undefined;
     throw error;
@@ -93,7 +93,7 @@ with tarfile.open(sys.argv[1], 'r:gz') as archive:
     safeRelative(entry.name);
     if ((entry.name !== 'package' && !entry.name.startsWith('package/')) || entry.link) throw new Error(`Unexpected package member: ${entry.name}`);
   }
-  if (!isLocal) for (const action of ['still', 'idle', 'run']) {
+  if (!isLocal) for (const action of ['still', 'idle', 'run', 'actions']) {
     const chunk = execFileSync('tar', ['-xOf', selected.absolute, `package/lib/client.character-${action}.js`], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
     if (chunk.includes('data:image/')) throw new Error('Public delivery cannot contain local character art. Rebuild without WHALE_LOCAL_ASSETS.');
   }
@@ -105,17 +105,22 @@ const screenshots = [];
 const characterSources = [];
 if (local) {
   for (const item of evidence.screenshots ?? []) {
-    if (!/^artifacts\/whale-(?:life|autonomy|reading)-local\/screenshots\/[^/]+\.(?:png|jpe?g|webp)$/.test(item.file)) throw new Error(`Screenshot is outside the accepted local screenshot directory: ${item.file}`);
+    if (!/^artifacts\/whale-(?:life|autonomy|reading|motion)-local\/screenshots\/[^/]+\.(?:png|jpe?g|webp)$/.test(item.file)) throw new Error(`Screenshot is outside the accepted local screenshot directory: ${item.file}`);
     screenshots.push(await selectedFile(item.file, item.sha256));
   }
   const assetRoot = 'extensions/dsh-whale-haven/assets/characters/dafeiyu/';
-  const allowedAssets = new Set(['idle.png', 'idle.webp', 'run.webp'].map(file => assetRoot + file));
+  const allowedAssets = new Set(['idle.png', 'idle.webp', 'run.webp', 'actions-v1.webp'].map(file => assetRoot + file));
   const assetHashes = JSON.parse(await readFile(resolve(root, 'extensions/dsh-whale-haven/assets/characters/source-hashes.json'), 'utf8')).files;
-  for (const item of evidence.localCharacterSources ?? []) {
+  const acceptedSources = evidence.localCharacterSources;
+  if (!Array.isArray(acceptedSources) || acceptedSources.length !== allowedAssets.size) throw new Error(`Local delivery requires exactly ${allowedAssets.size} accepted character source files.`);
+  const seenAssets = new Set();
+  for (const item of acceptedSources) {
     if (!allowedAssets.has(item.file)) throw new Error(`Character source is outside the explicit asset whitelist: ${item.file}`);
+    if (seenAssets.has(item.file)) throw new Error(`Duplicate character source: ${item.file}`);
+    seenAssets.add(item.file);
     const pluginRelative = item.file.replace(/^extensions\/dsh-whale-haven\//, '');
     if (assetHashes[pluginRelative] !== item.sha256) throw new Error(`Character source hash differs from the recorded material provenance: ${item.file}`);
-    const action = { 'idle.png': 'still', 'idle.webp': 'idle', 'run.webp': 'run' }[basename(item.file)];
+    const action = { 'idle.png': 'still', 'idle.webp': 'idle', 'run.webp': 'run', 'actions-v1.webp': 'actions' }[basename(item.file)];
     if (localPackage.buildInfo.characterHashes?.[action] !== item.sha256) throw new Error(`Character source differs from the accepted local build: ${item.file}`);
     characterSources.push(await selectedFile(item.file, item.sha256));
   }
@@ -165,7 +170,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
             os.chmod(os.path.join(sys.argv[2], entry.filename), stat.S_IMODE(mode))
 `, sourceZip, staging]);
   await filesIn(delivery);
-  if (!local) for (const name of ['idle.png', 'idle.webp', 'run.webp']) {
+  if (!local) for (const name of ['idle.png', 'idle.webp', 'run.webp', 'actions-v1.webp']) {
     const file = resolve(delivery, 'source/extensions/dsh-whale-haven/assets/characters/dafeiyu', name);
     const exists = await lstat(file).then(() => true, error => { if (error.code === 'ENOENT') return false; throw error; });
     if (exists) throw new Error('Public source archive unexpectedly contains local character images.');

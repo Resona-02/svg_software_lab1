@@ -1,8 +1,8 @@
-# 鲸归 · Whale Haven 0.5.0
+# 鲸归 · Whale Haven 0.6.0
 
 三维小屋里的独立伙伴：走动、布置、聊天、来源记忆和自主生活继续保留。0.5 新增本机 PDF/文章共读：真正提取正文，按页和段落接着读；首页天气收为一个结果和一句简短提醒，来源与更新细节按需展开。共读操作、数据范围和限制见 [0.5 阅读指南](../../doc/whale-haven-reading-guide.md)。
 
-本文描述当前 0.5.0 源码及操作步骤；本版实际检查范围、准确安装包及截图见 [验收记录](../../doc/whale-haven-reading-verification.md)，随 CLI、VSCode、Code Atlas 和小屋的完整作业清单交付。
+0.6 将已确认的四组角色动作接入本机 3D 小屋：盖被休息、坐下翻书、抓起 QwQ 和轻点摸摸。操作及代码分工见 [0.6 动作指南](../../doc/whale-haven-motion-guide.md)。阅读能力继续沿用 0.5；历史阅读验收保留在 [阅读验收记录](../../doc/whale-haven-reading-verification.md)。
 
 唯一角色仍是大肥鱼。用户提供的完整初始人格保留；现有存档不会被默认人格覆盖，保存和恢复均新增版本，旧人格和原文继续保留。人格文字中的 QQ、语音等描述不代表插件已接入这些能力。
 
@@ -52,17 +52,17 @@ npm --prefix extensions/dsh-whale-haven test
 npm --prefix extensions/dsh-whale-haven run package
 ```
 
-完成构建后的公开占位安装包为 `extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0.tgz`。使用独立测试 profile：
+完成构建后的公开占位安装包为 `extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0.tgz`。使用独立测试 profile：
 
 ```sh
-node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0.tgz
+node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0.tgz
 node extensions/dsh-whale-haven/scripts/local-desktop.mjs verify
 node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 ```
 
 该脚本管理鲸归测试环境，不覆盖原 profile，也不升级宿主。默认 `DSH_HOME` 为 `/private/tmp/whale-dsh-home`，profile 名为 `whale-haven`，窗口数据在其 `desktop-user-data/`。`WHALE_DSH_HOME` 可指定持久的独立 home，`WHALE_DSH_APP` 可指定 Desktop 应用路径；安装、验证、启动、状态查询及卸载应使用相同设置。可运行 `node extensions/dsh-whale-haven/scripts/local-desktop.mjs status` 查看所选环境。
 
-完整重启测试应用后再确认前后端均为 0.5.0；只刷新页面可能仍在使用旧宿主服务。`verify` 使用独立的虚构安装验收存档，不用真实聊天验证模型。临时测试目录不保证经过系统清理后仍存在，长期使用应选择持久的独立环境。各版本实际操作范围分开留档，历史验收不证明本轮新增共读已完成实机检查。
+完整重启测试应用后再确认前后端均为 0.6.0；只刷新页面可能仍在使用旧宿主服务。`verify` 使用独立的虚构安装验收存档，不用真实聊天验证模型。临时测试目录不保证经过系统清理后仍存在，长期使用应选择持久的独立环境。各版本实际操作范围分开留档，历史验收不证明本轮新增共读已完成实机检查。
 
 ## 先试本地，再按需聊天
 
@@ -76,9 +76,9 @@ node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 
 ## 房间、布置和存档
 
-第一次打开时等待“3D 生活小屋”或明确的“二维回退”状态。点击空地行走；拖动空白区域旋转镜头，滚轮或 ＋/− 缩放；“回到大肥鱼”和“重置镜头”用于找回视角。短按大肥鱼跳一跳；聊天使用“聊一会儿”。长按后拖动并放下，落点仍需通过碰撞检查。
+第一次打开时等待“3D 生活小屋”或明确的“二维回退”状态。点击空地行走；拖动空白区域旋转镜头，滚轮或 ＋/− 缩放；“回到大肥鱼”和“重置镜头”用于找回视角。轻点大肥鱼会闭眼轻哼，浮出小爱心；聊天使用“聊一会儿”。长按后拖动并放下，落点仍需通过碰撞检查。
 
-“去书桌/书架/公告板”会先走到可达位置，再打开聊天/日记/学习。到床边会自然躺下，到窗边会摇摆哼歌、浮出音符；“窗外与光线”可显式开启轻声旋律。走动、抓取、布置或“停下来”会结束动作，默认没有声音。台灯打开光线设置。角色沿用原图的连续网格动作（2.5D），没有改成新的完整三维角色。无法到达会说明原因；“停下来”取消当前动作，保留可靠位置。移动只在浏览器插值，宿主保存动作与完成事实，不逐帧发请求。
+“去书桌/公告板”会先走到可达位置，再打开聊天/学习。“去书架”先走到书架旁，再坐下翻书；纸面朝上并朝向角色，封面与书脊边缘朝外。到床边会蜷身躺下、缓缓盖被，起身前先掀被；到窗边会摇摆哼歌、浮出音符；“窗外与光线”可显式开启轻声旋律。走动、抓取、布置或“停下来”会结束动作，默认没有声音。台灯打开光线设置。角色仍使用 2.5D：原始待机/走路图与经确认的四姿态图组合，书页、被子及小爱心分别渲染。长按约半秒后出现 QwQ 并轻轻悬起；床上抓取会先掀被起身，起身中松手取消抓起，放下后回弹。二维兼容模式保留操作，但暂不显示这些 3D 道具动作。无法到达会说明原因；“停下来”取消当前动作，保留可靠位置。移动只在浏览器插值，宿主保存动作与完成事实，不逐帧发请求。
 
 点击“布置小屋”后才可选中并拖动家具。可用方向键、坐标和旋转 90° 微调；越界、重叠及阻挡角色的修改会拒绝。撤销本次编辑，保存提交，取消回到本次编辑前。家具布局和角色米制坐标独立保存为 v2，原 v1 布局与迁移说明保留。
 
@@ -90,7 +90,7 @@ node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 
 ```sh
 WHALE_LOCAL_ASSETS=1 npm --prefix extensions/dsh-whale-haven run package
-node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.5.0-local.tgz
+node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0-local.tgz
 ```
 
 公开构建不设置该变量。状态查询会同时列出源码版本、实际已安装构建和素材模式；相同归档不会重复安装。既有 profile、历史安装归档和私人存档保留。

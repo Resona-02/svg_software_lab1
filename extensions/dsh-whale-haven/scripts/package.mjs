@@ -8,7 +8,7 @@ execFileSync(process.execPath,['scripts/build.mjs'],{cwd:root,stdio:'inherit',en
 const manifest=JSON.parse(await readFile(resolve(root,'package.json'),'utf8'));
 const info=JSON.parse(await readFile(resolve(root,'lib/build-info.json'),'utf8'));
 if(info.localCharacterAssets!==local)throw new Error('Build asset mode differs from requested package mode.');
-if(!local)for(const action of ['still','idle','run']){
+if(!local)for(const action of ['still','idle','run','actions']){
  const chunk=await readFile(resolve(root,`lib/client.character-${action}.js`),'utf8');
  if(chunk.includes('data:image/'))throw new Error('Public archive unexpectedly contains local character art.');
 }

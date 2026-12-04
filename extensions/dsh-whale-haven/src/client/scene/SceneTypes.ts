@@ -28,7 +28,7 @@ export interface SceneStatus {
 }
 export interface CharacterActivity {
   id: string;
-  kind: 'jump' | 'rest' | 'sing' | 'read' | 'view';
+  kind: 'jump' | 'rest' | 'sing' | 'read' | 'view' | 'touch';
   startedAt: number;
   furnitureId?: string;
 }
@@ -47,6 +47,7 @@ export interface SceneProps {
   className?: string;
   onWalk(point: GroundPoint): void;
   onCharacter(): void;
+  onCharacterGrab?(): void;
   onCharacterDrop(point: GroundPoint): void;
   onFurnitureSelect(id: string): void;
   onFurnitureMove(id: string, point: GroundPoint): void;

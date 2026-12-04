@@ -33,7 +33,8 @@ WHALE_ROOT = "WhaleHaven/"
 FORBIDDEN = {"node_modules", ".git", ".DS_Store", ".whale-haven", "whale-private", "pre-upgrade-private", ".vscode-test"}
 PRIVATE_DIRECTORIES = {"profiles", "credentials", "private-credentials", ".dsh", ".deepseek-harness", ".ssh", ".aws"}
 ASSET_ROOT = "extensions/dsh-whale-haven/assets/characters/dafeiyu/"
-ASSETS = {ASSET_ROOT + name for name in ("idle.png", "idle.webp", "run.webp")}
+CHARACTER_ACTIONS = {"idle.png": "still", "idle.webp": "idle", "run.webp": "run", "actions-v1.webp": "actions"}
+ASSETS = {ASSET_ROOT + name for name in CHARACTER_ACTIONS}
 PRESERVED_PACKAGES = ("packages/vscode/", "packages/dsh-code-atlas/", "optional/legacy-dsh-svg/")
 
 
@@ -146,6 +147,15 @@ def inspect_package(path, record):
                 require(item.name == "package" or item.name.startswith("package/"), f"Unexpected tar root: {item.name}")
             package = json.load(archive.extractfile("package/package.json"))
             info = json.load(archive.extractfile("package/lib/build-info.json")) if package["name"] == "dsh-whale-haven" else None
+            if info is not None:
+                if record.get("localOnly"):
+                    require(set(info.get("characterHashes", {})) == set(CHARACTER_ACTIONS.values()), "Local Whale package must register every whitelisted character resource")
+                else:
+                    require(not info.get("characterHashes"), "Public Whale package must not register local character art")
+                    require(not any(PurePosixPath(name).name in CHARACTER_ACTIONS for name in archive.getnames()), "Public Whale package contains a local character source image")
+                    for action in CHARACTER_ACTIONS.values():
+                        chunk = archive.extractfile(f"package/lib/client.character-{action}.js")
+                        require(chunk is not None and b"data:image/" not in chunk.read(), f"Public Whale package contains local character art: {action}")
     else:
         require(path.suffix == ".vsix", f"Unexpected installable package: {path.name}")
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -209,7 +219,7 @@ def main():
                 require(not whale_manifest.get("packagingOverrides"), "Accepted source must not contain uncommitted packaging overrides")
                 current_assets = {}
                 character_sources = whale_manifest.get("localCharacterSources", [])
-                require(isinstance(character_sources, list) and len(character_sources) == len(ASSETS), "Accepted local ZIP must register exactly the three character source files")
+                require(isinstance(character_sources, list) and len(character_sources) == len(ASSETS), f"Accepted local ZIP must register exactly {len(ASSETS)} whitelisted character source files")
                 for item in character_sources:
                     file, data = checked_member(accepted, WHALE_ROOT, item)
                     require(file.startswith("source/") and file.removeprefix("source/") in ASSETS, f"Unapproved source addition: {file}")
@@ -286,7 +296,7 @@ def main():
                         require(expected == item["sha256"], "Current Whale package differs from its exact acceptance record")
                         if item["buildInfo"]["localCharacterAssets"]:
                             for name, asset_hash in current_assets.items():
-                                action = {"idle.png": "still", "idle.webp": "idle", "run.webp": "run"}[PurePosixPath(name).name]
+                                action = CHARACTER_ACTIONS[PurePosixPath(name).name]
                                 require(item["buildInfo"].get("characterHashes", {}).get(action) == asset_hash, "Local source art differs from the accepted package")
                 guide = base / "source/doc/complete-coursework-guide.md"
                 require(guide.is_file(), "Commit the current complete-coursework guide before release")

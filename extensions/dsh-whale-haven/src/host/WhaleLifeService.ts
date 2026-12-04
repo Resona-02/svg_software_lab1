@@ -3,7 +3,6 @@ import { PrivateStore } from '../domain/Storage.js';
 import { createLifeState, compactLife, lifeDurations, lifeNames, lifeSettingsSchema, localLifeChoice, parseLifeChoice, validateLifeState,
   type LifeKind, type LifeSettings, type LifeState, type LifeView } from '../domain/Life.js';
 import { shanghaiDate } from '../domain/Weather.js';
-import { furniture3DCatalog, isPositionWalkable } from '../domain/Room3D.js';
 import type { RoomSceneService } from './RoomSceneService.js';
 
 export interface LifeDecisionContext { requestId: string; available: LifeKind[]; time: string; recent: string[] }
@@ -71,13 +70,7 @@ export class WhaleLifeService {
   }
   private targets() {
     const s = this.scene.snapshot();
-    let book = s.hotspots.find(h => s.room.furniture.some(f => f.id === h.furnitureId && f.kind === 'bookshelf'));
-    const shelf = s.room.furniture.find(f => f.id === book?.furnitureId && f.kind === 'bookshelf');
-    if (book && shelf) {
-      const angle = -shelf.rotation * Math.PI / 180, distance = furniture3DCatalog.bookshelf.depth / 2 + 1.1;
-      const front = { x: shelf.x + Math.sin(angle) * distance, z: shelf.z + Math.cos(angle) * distance };
-      if (isPositionWalkable(s.room, front)) book = { ...book, ...front };
-    }
+    const book = s.hotspots.find(h => s.room.furniture.some(f => f.id === h.furnitureId && f.kind === 'bookshelf'));
     const bed = s.hotspots.find(h => s.room.furniture.some(f => f.id === h.furnitureId && f.kind === 'bed'));
     const view = s.hotspots.find(h => h.id === 'hotspot-window');
     return { read: book, sleep: bed, view };

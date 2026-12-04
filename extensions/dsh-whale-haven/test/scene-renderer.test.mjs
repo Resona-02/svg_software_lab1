@@ -62,6 +62,6 @@ test('the 2D fallback keeps actual object interaction and ground coordinates wit
  const tv=tree.root.findAll(node=>node.type==='g'&&node.props['aria-label']==='电视（布景）');assert.equal(tv.length,0,'television is scenery without an advertised click capability');
  const svg=tree.root.findByType('svg');await act(async()=>svg.props.onClick({clientX:450,clientY:300}));assert.equal(walk[0].x,0);assert.equal(walk[0].z,0);
  await act(async()=>svg.props.onClick({clientX:-100,clientY:300}));assert.equal(walk.length,1,'clicks outside the room never dispatch navigation');
- const actor=tree.root.findByProps({'aria-label':'大肥鱼互动，长按抓起'});await act(async()=>actor.props.onClick({stopPropagation(){}}));assert.equal(character.length,1);
+ const actor=tree.root.findByProps({'aria-label':'大肥鱼互动，轻点摸摸，长按抓起'});await act(async()=>actor.props.onClick({stopPropagation(){}}));assert.equal(character.length,1);
  assert.match(JSON.stringify(tree.toJSON()),/大肥鱼位置/);await act(async()=>tree.unmount());
 });

@@ -25,7 +25,7 @@ if(await access(resolve(root,'src/client/scene/ThreeRuntime.ts')).then(()=>true,
  const scene=await build({...browserOptions,entryPoints:['src/client/scene/ThreeRuntime.ts']});await writeFile(resolve(root,'lib/client.scene.js'),wrap('client.scene.js',scene.outputFiles[0].text));
 }
 const hashes={};
-for(const [action,file,mime] of [['still','idle.png','image/png'],['idle','idle.webp','image/webp'],['run','run.webp','image/webp']]){
+for(const [action,file,mime] of [['still','idle.png','image/png'],['idle','idle.webp','image/webp'],['run','run.webp','image/webp'],['actions','actions-v1.webp','image/webp']]){
  let url='';if(includeLocal){const bytes=await readFile(resolve(root,'assets/characters/dafeiyu',file));if(bytes.length>4*1024*1024)throw new Error('Local character resource exceeds 4 MiB.');hashes[action]=createHash('sha256').update(bytes).digest('hex');url=`data:${mime};base64,${bytes.toString('base64')}`;}
  const name=`client.character-${action}.js`;await writeFile(resolve(root,'lib',name),wrap(name,`module.exports={url:${JSON.stringify(url)}};`));
 }

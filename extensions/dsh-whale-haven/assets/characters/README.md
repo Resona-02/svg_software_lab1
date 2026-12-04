@@ -2,8 +2,16 @@
 
 ## DeepSeek 小鲸鱼
 
-用户指定参考：[B站原帖](https://www.bilibili.com/opus/1256007518701748240)。资源来自 [Betterlol/dafeiyu-sprites](https://github.com/Betterlol/dafeiyu-sprites)，制作者 Betterlol / B站「好菜无猪拱」。本版使用 idle 静帧及 idle/run WebP，保留统一的 640×640 画布。
+用户指定参考：[B站原帖](https://www.bilibili.com/opus/1256007518701748240)。资源来自 [Betterlol/dafeiyu-sprites](https://github.com/Betterlol/dafeiyu-sprites)，制作者 Betterlol / B站「好菜无猪拱」。基础角色使用 `idle.png` 静帧及 `idle.webp` / `run.webp`，保留统一的 640×640 画布。
 
 上游 README 当前没有明确的资源许可证。本次用于用户指定的本机预览，不能据公开仓库推断为 MIT 或自由再分发；本次没有公开发布这些素材。
 
-试作的 Claude 外观已按用户反馈从项目资源与界面移除，仅保留小鲸鱼。私人记忆与备份格式没有因外观调整改变。
+## 0.6 已确认的动作图
+
+`dafeiyu/actions-v1.webp` 是以既有本机角色为参考制作、经用户于 2026-12-03 确认可接入测试插件的动作图。它包含睡觉、坐下看书、QwQ 被拎起和摸摸四个姿态，保留原角色外观；动作说明见 [0.6 用户指南](../../../../doc/whale-haven-motion-guide.md)。
+
+来源与确认元数据保存在 [action-study.json](action-study.json)，四份源素材的校验值保存在 [source-hashes.json](source-hashes.json)。图集尺寸为 1261×1247，按已确认的非均分区域提取姿态，再对齐原 640×640 画布及脚部基线；不能随意更换为另一张等分四格图。翻页书本与被子是代码生成的场景几何，未额外引入外部道具图片。
+
+新增图集由原图参考衍生，**不因本次制作和用户确认就取得上游角色的公开分发许可**。原图、衍生图、本机安装包及含角色的真实截图均限本机交付；公开构建不带这些图片，保留明确占位和业务入口。用户确认指向素材及接入选择，不代表完整原生界面已经通过验收。
+
+角色仍为 2.5D 原画/图集与姿态插值，不是完整三维骨骼人物。纹理与解码资源由页面资源所有者持有并在关闭时释放；动作不会改写人格、记忆或 PDF 共读进度。原先试作的 Claude 外观已按用户反馈移除，私人存档继续沿用。

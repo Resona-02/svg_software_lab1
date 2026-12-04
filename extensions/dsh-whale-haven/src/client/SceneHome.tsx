@@ -24,14 +24,21 @@ export function SceneHome({ controller, view, pending, quality, mode, visible = 
   const [selected, setSelected] = useState('');
   const [lighting, setLighting] = useState(false);
   const [activity, setActivity] = useState<CharacterActivity>();
-  useEffect(() => { if(activity?.kind!=='jump')return;const id=activity.id;const timer=setTimeout(()=>setActivity(old=>old?.id===id?undefined:old),1800);return()=>clearTimeout(timer); },[activity?.id]);
+  const gestureEpoch = useRef(0), mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; gestureEpoch.current++; }; }, []);
+  useEffect(() => { if(activity?.kind!=='jump'&&activity?.kind!=='touch')return;const id=activity.id;const timer=setTimeout(()=>setActivity(old=>old?.id===id?undefined:old),activity.kind==='touch'?2400:1800);return()=>clearTimeout(timer); },[activity?.id]);
   const [sound, setSound] = useState(false);
   const [soundNotice, setSoundNotice] = useState('');
   const humming = useRef<LocalHumming>();
   humming.current ??= new LocalHumming();
   useEffect(() => () => { void humming.current?.dispose(); }, []);
   useEffect(() => {
-    const update = () => { if (visible && sound && activity?.kind === 'sing' && !scene?.motion && !scene?.editing && (typeof document === 'undefined' || !document.hidden)) humming.current?.play(); else humming.current?.stop(); };
+    const update = () => {
+      if (!visible || !sound || scene?.motion || scene?.editing || (typeof document !== 'undefined' && document.hidden)) { humming.current?.stop(); return; }
+      if (activity?.kind === 'sing') humming.current?.play();
+      else if (activity?.kind === 'touch') humming.current?.playTouch();
+      else humming.current?.stop();
+    };
     update(); if (typeof document !== 'undefined') document.addEventListener('visibilitychange', update);
     return () => { if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', update); humming.current?.stop(); };
   }, [sound, visible, activity?.id, scene?.motion?.id, scene?.editing]);
@@ -43,9 +50,11 @@ export function SceneHome({ controller, view, pending, quality, mode, visible = 
   const handledInteraction = useRef('');
   useEffect(() => {
     const event = scene?.lastInteraction;
-    if (!event) { setActivity(previous => previous?.kind === 'jump' ? previous : undefined); return; }
+    if (!event) { setActivity(previous => previous?.kind === 'jump' || previous?.kind === 'touch' ? previous : undefined); return; }
     if (event.eventId === handledInteraction.current) return;
     handledInteraction.current = event.eventId;
+    const atBookshelf = event.interaction === 'journal' && scene?.room.furniture.some(item => item.id === event.furnitureId && item.kind === 'bookshelf');
+    if (atBookshelf) { setActivity({ id: event.eventId, kind: 'read', startedAt: event.startedAt, furnitureId: event.furnitureId }); return; }
     if (event.interaction === 'chat' || event.interaction === 'journal' || event.interaction === 'learning') onPanel(event.interaction);
     else if (event.interaction === 'lighting') setLighting(true);
     if (event.interaction === 'rest' || event.interaction === 'sing') setActivity({ id: event.eventId, kind: event.interaction, startedAt: event.startedAt, furnitureId: event.furnitureId });
@@ -56,15 +65,20 @@ export function SceneHome({ controller, view, pending, quality, mode, visible = 
   if (!scene) return <section className="wh-scene-home wh-scene-unavailable"><h2>正在连接小屋场景</h2><p>当前宿主尚未提供 3D 房间数据。聊天、日记与设置仍可从顶部打开。</p><button onClick={() => void controller.reload()}>重新连接</button></section>;
   const move = (x: number, z: number) => { if (picked && Number.isFinite(x) && Number.isFinite(z)) void controller.act({ type: 'scene.move', id: picked.id, x, z }); };
   return <section className="wh-scene-home" aria-label="大肥鱼的生活小屋">
-    <div className="wh-room-bar"><div><span className="wh-caption">HOME, AT YOUR PACE</span><span className="wh-room-state">{scene.editing ? '正在布置 · 角色暂时休息' : scene.motion ? '正在走过去' : '客厅 · 卧室 · 阳台'}</span></div><div className="wh-row"><button className="wh-room-quiet" aria-pressed={lighting} onClick={() => setLighting(!lighting)}>窗外与光线</button><button className="wh-room-quiet" onClick={onScreen}>屏幕共看</button><button className="wh-room-quiet" disabled={pending || scene.editing} onClick={() => { setActivity(undefined); void controller.act({ type: 'scene.edit' }); }}>{scene.editing ? '布置中' : '布置小屋'}</button></div></div>
+    <div className="wh-room-bar"><div><span className="wh-caption">HOME, AT YOUR PACE</span><span className="wh-room-state">{scene.editing ? '正在布置 · 角色暂时休息' : scene.motion ? '正在走过去' : '客厅 · 卧室 · 阳台'}</span></div><div className="wh-row"><button className="wh-room-quiet" aria-pressed={lighting} onClick={() => setLighting(!lighting)}>窗外与光线</button><button className="wh-room-quiet" onClick={onScreen}>屏幕共看</button><button className="wh-room-quiet" disabled={pending || scene.editing} onClick={() => { gestureEpoch.current++; setActivity(undefined); void controller.act({ type: 'scene.edit' }); }}>{scene.editing ? '布置中' : '布置小屋'}</button></div></div>
     <div className="wh-scene-stage">
     <RoomScene characterActivity={activity ?? automaticActivity} weather={view.weather ? { preset: view.weather.activePreset, preview: view.weather.preset !== 'auto' || view.weather.stale } : undefined} room={scene.room} motion={scene.motion} walls={ROOM_WALLS} hotspots={scene.hotspots} editing={scene.editing} selectedId={selected} quality={quality} mode={mode}
-      onWalk={point => { if (!scene.editing) { setActivity(undefined); void controller.act({ type: 'scene.walk', x: point.x, z: point.z, requestId: requestId() }); } }}
-      onCharacter={() => { if (scene.editing) return; void (async () => { await controller.act({ type: 'scene.stop' }); setActivity({ id: `jump-${requestId()}`, kind: 'jump', startedAt: Date.now() }); })(); }}
-      onCharacterDrop={point => { if (!scene.editing) { setActivity(undefined); void controller.act({ type: 'scene.drop', x: point.x, z: point.z, requestId: requestId() }); } }}
+      onWalk={point => { if (!scene.editing) { gestureEpoch.current++; setActivity(undefined); void controller.act({ type: 'scene.walk', x: point.x, z: point.z, requestId: requestId() }); } }}
+      onCharacter={() => { if (scene.editing) return; const epoch = ++gestureEpoch.current; void (async () => {
+        try { await controller.act({ type: 'scene.stop' }); } catch { return; }
+        if (!mounted.current || gestureEpoch.current !== epoch || controller.getSnapshot?.().error) return;
+        setActivity({ id: `touch-${epoch}-${requestId()}`, kind: 'touch', startedAt: Date.now() });
+      })(); }}
+      onCharacterGrab={() => { if (!scene.editing) { gestureEpoch.current++; setActivity(undefined); void controller.act({ type: 'scene.stop' }); } }}
+      onCharacterDrop={point => { if (!scene.editing) { gestureEpoch.current++; setActivity(undefined); void controller.act({ type: 'scene.drop', x: point.x, z: point.z, requestId: requestId() }); } }}
       onFurnitureSelect={setSelected}
       onFurnitureMove={(id, point) => { if (scene.editing) void controller.act({ type: 'scene.move', id, x: point.x, z: point.z }); }}
-      onHotspot={hotspotId => { if (!scene.editing) { setActivity(undefined); void controller.act({ type: 'scene.interact', hotspotId, requestId: requestId() }); } }}
+      onHotspot={hotspotId => { if (!scene.editing) { gestureEpoch.current++; setActivity(undefined); void controller.act({ type: 'scene.interact', hotspotId, requestId: requestId() }); } }}
       onMotionEnd={id => void controller.act({ type: 'scene.finish', requestId: id })}
       onStatus={onStatus} />
     {scene.editing && <aside className="wh-scene-editor wh-scene-card" aria-label="布置小屋工具">
@@ -77,7 +91,7 @@ export function SceneHome({ controller, view, pending, quality, mode, visible = 
       {scene.error && <p className="wh-scene-error" role="alert">{scene.error}</p>}
       <div className="wh-room-save"><button disabled={pending || !scene.canUndo} onClick={() => void controller.act({ type: 'scene.undo' })}>撤销</button><span /><button disabled={pending} onClick={() => void controller.act({ type: 'scene.cancel' })}>取消布置</button><button className="wh-primary" disabled={pending || !scene.dirty} onClick={() => void controller.act({ type: 'scene.save' })}>保存布局</button></div>
     </aside>}
-    {!scene.editing && <div className="wh-room-bottom">{(scene.motion || activity || automaticActivity) && <button className="wh-room-stop" onClick={() => { setActivity(undefined); void controller.act({ type: 'scene.stop' }); }}>停下来</button>}<button className="wh-quick-chat" aria-label={`和${view.personality.current.name}聊一会儿`} title="聊一会儿" onClick={() => onPanel('chat')}><span className="wh-quick-avatar" aria-hidden="true">◌</span><span>和{view.personality.current.name}聊一会儿<small>{view.model.available ? '本地回应或发送给模型，由你选择' : '本地回应可用'}</small></span><span aria-hidden="true">↗</span></button></div>}
+    {!scene.editing && <div className="wh-room-bottom">{(scene.motion || activity || automaticActivity) && <button className="wh-room-stop" onClick={() => { gestureEpoch.current++; setActivity(undefined); void controller.act({ type: 'scene.stop' }); }}>停下来</button>}<button className="wh-quick-chat" aria-label={`和${view.personality.current.name}聊一会儿`} title="聊一会儿" onClick={() => onPanel('chat')}><span className="wh-quick-avatar" aria-hidden="true">◌</span><span>和{view.personality.current.name}聊一会儿<small>{view.model.available ? '本地回应或发送给模型，由你选择' : '本地回应可用'}</small></span><span aria-hidden="true">↗</span></button></div>}
     </div>
     {lighting && <RoomEnvironmentPanel weather={view.weather} pending={pending} onClose={() => setLighting(false)} lighting={scene.room.lighting}
       onLighting={value => void controller.act({ type: 'scene.lighting', lighting: value })}

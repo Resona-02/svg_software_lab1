@@ -1,6 +1,7 @@
 import type * as Three from 'three';
 import { ROOM_BOUNDS, ROOM_REGIONS, ROOM_WALLS, furniture3DCatalog, type Room3DFurnitureKind } from '../../domain/Room3D.js';
 import { loadCharacterArt } from '../CharacterAssets.js';
+import { CharacterPoseAtlas } from './CharacterPoseAtlas.js';
 import { CharacterTexture } from './CharacterTexture.js';
 import { CharacterMotion } from './CharacterMotion.js';
 import { CharacterRig } from './CharacterRig.js';
@@ -10,7 +11,7 @@ import { sampleMotion, type GroundPoint, type SceneFurniture, type SceneProps, t
 
 type ThreeModule = typeof Three;
 type PickData = { kind: 'floor' | 'character' | 'furniture' | 'hotspot'; id?: string };
-interface Gesture { id: number; x: number; y: number; previousX: number; previousY: number; kind: 'floor' | 'character' | 'furniture' | 'hotspot' | 'camera'; furnitureId?: string; moved: boolean; grabbed: boolean }
+interface Gesture { id: number; x: number; y: number; previousX: number; previousY: number; kind: 'floor' | 'character' | 'furniture' | 'hotspot' | 'camera'; furnitureId?: string; moved: boolean; grabbed: boolean; lifted: boolean }
 
 /** Load only when a room is mounted. The host build keeps this module in a lazy chunk. */
 export async function createThreeRoom(container: HTMLElement, initial: SceneProps): Promise<SceneRuntime> {
@@ -48,6 +49,9 @@ class ThreeRoom implements SceneRuntime {
   private readonly pendingTextures = new Set<string>();
   private readonly unavailableTextures = new Set<string>();
   private assetMode = '';
+  private actionTexturesState: 'idle' | 'loading' | 'ready' | 'missing' = 'idle';
+  private dragRecoverUntil = 0;
+  private interactionsVisible = true;
   private renderedKey = '';
   private path?: Three.Line;
   private pathKey = '';
@@ -77,7 +81,7 @@ class ThreeRoom implements SceneRuntime {
     this.renderer.outputColorSpace = three.SRGBColorSpace; this.renderer.toneMapping = three.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.1;
     this.renderer.shadowMap.enabled = props.quality !== 'low'; this.renderer.shadowMap.type = three.PCFSoftShadowMap;
     const canvas = this.renderer.domElement; canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;outline:none;'; canvas.tabIndex = 0;
-    canvas.setAttribute('aria-label', '大肥鱼的三维生活小屋，点击角色跳跃，点击地面走动，拖动旋转镜头，长按角色后可抓起。');
+    canvas.setAttribute('aria-label', '大肥鱼的三维生活小屋，轻点角色摸摸，点击地面走动，拖动旋转镜头，长按角色后可抓起。');
     container.appendChild(canvas); this.life.add(() => { this.renderer.dispose(); this.renderer.forceContextLoss(); canvas.remove(); });
     this.cube = this.life.own(new three.BoxGeometry(1, 1, 1)); this.cylinder = this.life.own(new three.CylinderGeometry(1, 1, 1, props.quality === 'low' ? 18 : 32)); this.sphere = this.life.own(new three.SphereGeometry(1, 16, 10));
     this.staticWorld = new three.Group(); this.furniture = new three.Group(); this.scene.add(this.staticWorld, this.furniture);
@@ -100,14 +104,18 @@ class ThreeRoom implements SceneRuntime {
     this.life.listen(canvas, 'pointerdown', event => this.pointerDown(event as PointerEvent));
     this.life.listen(canvas, 'pointermove', event => this.pointerMove(event as PointerEvent));
     this.life.listen(canvas, 'pointerup', event => this.pointerUp(event as PointerEvent));
-    this.life.listen(canvas, 'pointercancel', () => this.cancelGesture());
-    this.life.listen(canvas, 'lostpointercapture', () => this.cancelGesture());
+    this.life.listen(canvas, 'pointercancel', event => { if (this.gesture?.id === (event as PointerEvent).pointerId) this.cancelGesture(); });
+    this.life.listen(canvas, 'lostpointercapture', event => { if (this.gesture?.id === (event as PointerEvent).pointerId) this.cancelGesture(); });
     this.life.listen(canvas, 'contextmenu', event => event.preventDefault());
     this.life.listen(canvas, 'wheel', event => { event.preventDefault(); this.zoom((event as WheelEvent).deltaY > 0 ? -1 : 1); }, { passive: false });
     this.life.listen(canvas, 'webglcontextlost', event => { event.preventDefault(); this.report({ renderer: 'fallback', message: '图形上下文已丢失，切换为可操作的二维房间。' }); });
     const resize = new ResizeObserver(() => this.resize()); resize.observe(container); this.life.add(() => resize.disconnect());
     this.life.add(() => this.cancelGesture()); this.life.add(() => { this.path?.geometry.dispose(); (this.path?.material as Three.Material | undefined)?.dispose(); this.path = undefined; });
-    this.update(props); this.resize(); this.life.own(new VisibleFrameLoop((now, delta) => this.frame(now, delta), browserFrameDriver(container)));
+    this.update(props); this.resize();
+    const driver = browserFrameDriver(container); this.interactionsVisible = driver.visible();
+    this.life.own(new VisibleFrameLoop((now, delta) => this.frame(now, delta), { ...driver, onVisibility: callback => driver.onVisibility(() => {
+      this.interactionsVisible = driver.visible(); if (!this.interactionsVisible) this.cancelGesture(); callback();
+    }) }));
     } catch(error) { this.life.dispose(); throw error; }
   }
   private material(color: string, roughness = 0.82) { const key = `${color}:${roughness}`; let material = this.palette.get(key); if (!material) { material = this.life.own(new this.three.MeshStandardMaterial({ color, roughness, metalness: 0 })); this.palette.set(key, material); } return material; }
@@ -165,6 +173,7 @@ class ThreeRoom implements SceneRuntime {
   }
   update(props: SceneProps) {
     this.props = props;
+    if (props.editing && this.gesture?.kind === 'character') this.cancelGesture();
     const key = JSON.stringify([props.room.furniture, props.selectedId, props.editing, props.quality]);
     if (key !== this.renderedKey) { this.renderedKey = key; this.furniture.clear(); for (const item of props.room.furniture) this.furniture.add(this.buildFurniture(item)); }
     const evening = props.room.lighting === 'evening'; this.scene.background = new this.three.Color(evening ? '#777e84' : '#e9e4d8'); this.ambient.intensity = evening ? 1.35 : 2.3; this.directional.intensity = evening ? 0.55 : 2.7; this.pointLight.intensity = evening ? 28 : 0;
@@ -190,18 +199,38 @@ class ThreeRoom implements SceneRuntime {
     catch (error) { this.unavailableTextures.add(mode); if (!this.life.disposed) this.report({ assets: 'failed', message: `角色素材读取失败：${(error as Error).message}。可继续使用位置标记。` }); }
     finally { this.pendingTextures.delete(mode); }
   }
+  private async ensureActionTextures() {
+    if (this.actionTexturesState !== 'idle' || this.life.disposed) return;
+    this.actionTexturesState = 'loading';
+    try {
+      const source = await loadCharacterArt('actions'); if (this.life.disposed) return;
+      if (!source) { this.actionTexturesState = 'missing'; return; }
+      const atlas = new CharacterPoseAtlas(this.three, this.life), textures = await atlas.load(source);
+      if (!this.life.disposed) { this.actor.setActionTextures(textures); this.actionTexturesState = 'ready'; }
+    } catch (error) { this.actionTexturesState = 'missing'; if (!this.life.disposed) this.report({ message: `房间可继续使用，新增动作暂未载入：${(error as Error).message}` }); }
+  }
   private frame(now: number, delta: number) {
     if (this.life.disposed || (this.props.quality === 'low' && now - this.lastRender < 32)) return; this.lastRender = now;
     this.weather.setReducedMotion(this.props.reducedMotion ?? this.reducedMotion.matches);
     const motion = this.props.motion?.roomRevision !== undefined && this.props.motion.roomRevision !== this.props.room.revision ? undefined : this.props.motion;
     const sampled = sampleMotion(motion, { x: this.props.room.character.x, z: this.props.room.character.z }, Date.now());
-    const previous = this.actorPoint; this.actorPoint = this.dragPoint ?? { x: sampled.point.x, z: sampled.point.z };
+    const previous = this.actorPoint;
     const mode = sampled.moving && !this.dragPoint ? 'run' : 'idle';
     if (!this.textures.has('still')) void this.ensureTexture('still'); else void this.ensureTexture(mode);
     const texture = this.textures.get(mode) ?? this.textures.get('idle') ?? this.textures.get('still');
     if (this.assetMode !== (texture?.texture.uuid ?? 'missing')) { this.actor.setTexture(texture?.texture); this.assetMode = texture?.texture.uuid ?? 'missing'; }
     texture?.update(now);
+    if (this.textures.has('still')) void this.ensureActionTextures();
     const pose = this.characterMotion.step({ activity: this.props.characterActivity, now: Date.now(), delta, moving: sampled.moving, grabbed: !!this.dragPoint, editing: !!this.props.editing, furniture: this.props.room.furniture, reducedMotion: this.props.reducedMotion ?? this.reducedMotion.matches });
+    if (this.dragPoint) this.dragRecoverUntil = now + 300;
+    const canFollowDrag = pose.rest < .03;
+    // A long press can still be uncovering the bed. Only an observed pickup
+    // may follow the pointer or commit its floor position when released.
+    // grab, rather than lift, also works when reduced motion keeps lift at zero.
+    if (this.gesture?.grabbed && canFollowDrag && pose.grab > .01) this.gesture.lifted = true;
+    const target = this.dragPoint && this.gesture?.lifted && canFollowDrag ? this.dragPoint : sampled.point;
+    const ease = canFollowDrag && (this.dragPoint || (now < this.dragRecoverUntil && !sampled.moving)) ? 1 - Math.exp(-delta * 18) : 1;
+    this.actorPoint = { x: previous.x + (target.x - previous.x) * ease, z: previous.z + (target.z - previous.z) * ease };
     const direction = (this.actorPoint.x - previous.x) * Math.cos(this.angle) - (this.actorPoint.z - previous.z) * Math.sin(this.angle); if (Math.abs(direction) > 0.0001) this.actorFacing = Math.sign(direction);
     this.actor.update(pose, this.actorPoint, this.camera, this.actorFacing, now);
     this.actorHit.position.set(this.actorPoint.x, 1.05 + pose.lift, this.actorPoint.z);
@@ -228,10 +257,10 @@ class ThreeRoom implements SceneRuntime {
   private groundPoint(event: PointerEvent): GroundPoint | undefined { this.setRay(event); const plane = new this.three.Plane(new this.three.Vector3(0, 1, 0), 0); const point = this.raycaster.ray.intersectPlane(plane, new this.three.Vector3()); return point ? { x: Math.round(point.x * 100) / 100, z: Math.round(point.z * 100) / 100 } : undefined; }
   private pick(event: PointerEvent): PickData { this.setRay(event); const targets:Three.Object3D[]=[this.actorHit,this.furniture,this.ground];if(this.windowMesh)targets.push(this.windowMesh);const hits = this.raycaster.intersectObjects(targets, true); for (const hit of hits) { let item: Three.Object3D | null = hit.object; while (item) { if (item.userData.pick) return item.userData.pick; item = item.parent; } } return { kind: 'floor' }; }
   private pointerDown(event: PointerEvent) {
-    if (this.gesture) return; event.preventDefault(); const hit = this.pick(event); this.gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, previousX: event.clientX, previousY: event.clientY, kind: event.button === 2 ? 'camera' : hit.kind, furnitureId: hit.id, moved: false, grabbed: false };
+    if (this.life.disposed || !this.interactionsVisible || this.gesture) return; event.preventDefault(); const hit = this.pick(event); this.gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, previousX: event.clientX, previousY: event.clientY, kind: event.button === 2 ? 'camera' : hit.kind, furnitureId: hit.id, moved: false, grabbed: false, lifted: false };
     this.renderer.domElement.setPointerCapture(event.pointerId);
     if (hit.kind === 'furniture' && this.props.editing && hit.id) this.props.onFurnitureSelect(hit.id);
-    if (hit.kind === 'character' && event.button !== 2) this.pressTimer = setTimeout(() => { if (this.gesture?.id === event.pointerId && !this.gesture.moved) { this.gesture.grabbed = true; this.dragPoint = { x: this.actorPoint.x, z: this.actorPoint.z }; this.renderer.domElement.style.cursor = 'grabbing'; } }, 450);
+    if (hit.kind === 'character' && event.button !== 2 && !this.props.editing) this.pressTimer = setTimeout(() => { if (this.gesture?.id === event.pointerId && !this.gesture.moved && !this.props.editing && !this.life.disposed) { this.props.onCharacterGrab?.(); this.gesture.grabbed = true; this.dragPoint = { x: this.actorPoint.x, z: this.actorPoint.z }; this.renderer.domElement.style.cursor = 'grabbing'; } }, 450);
   }
   private pointerMove(event: PointerEvent) {
     const g = this.gesture; if (!g || event.pointerId !== g.id) return; const dx = event.clientX - g.previousX, dy = event.clientY - g.previousY; g.previousX = event.clientX; g.previousY = event.clientY;
@@ -243,13 +272,13 @@ class ThreeRoom implements SceneRuntime {
   private pointerUp(event: PointerEvent) {
     const g = this.gesture; if (!g || g.id !== event.pointerId) return; const point = this.groundPoint(event); const drop = this.dragPoint; const move = this.furniturePreview; this.cancelGesture();
     try { if (this.renderer.domElement.hasPointerCapture(event.pointerId)) this.renderer.domElement.releasePointerCapture(event.pointerId); } catch { /* Browser may release capture first. */ }
-    if (g.grabbed && drop) this.props.onCharacterDrop(drop);
-    else if (g.kind === 'furniture' && this.props.editing && g.furnitureId) { if (g.moved && move) this.props.onFurnitureMove(g.furnitureId, move.point); }
-    else if (!g.moved && g.kind === 'character') this.props.onCharacter();
+    if (g.grabbed) { if (g.lifted && drop && !this.props.editing && !this.life.disposed && this.interactionsVisible) this.props.onCharacterDrop(drop); return; }
+    if (g.kind === 'furniture' && this.props.editing && g.furnitureId) { if (g.moved && move) this.props.onFurnitureMove(g.furnitureId, move.point); }
+    else if (!g.moved && g.kind === 'character' && !this.props.editing) this.props.onCharacter();
     else if (!g.moved && g.kind === 'hotspot' && g.furnitureId && this.props.hotspots?.some(h=>h.id===g.furnitureId)) this.props.onHotspot(g.furnitureId);
     else if (!g.moved && g.kind === 'furniture' && g.furnitureId) { const hotspot = this.props.hotspots?.find(h => h.furnitureId === g.furnitureId); if (hotspot) this.props.onHotspot(hotspot.id); }
     else if (!g.moved && g.kind === 'floor' && point && point.x >= ROOM_BOUNDS.minX && point.x <= ROOM_BOUNDS.maxX && point.z >= ROOM_BOUNDS.minZ && point.z <= ROOM_BOUNDS.maxZ) this.props.onWalk(point);
   }
-  private cancelGesture() { if (this.pressTimer) clearTimeout(this.pressTimer); this.pressTimer = undefined; this.gesture = undefined; this.dragPoint = undefined; if (this.furniturePreview) { this.furniturePreview = undefined; this.renderedKey = ''; if(!this.life.disposed)this.update(this.props); } this.renderer.domElement.style.cursor = ''; }
+  private cancelGesture() { const pointerId = this.gesture?.id; if (this.pressTimer) clearTimeout(this.pressTimer); this.pressTimer = undefined; this.gesture = undefined; this.dragPoint = undefined; if (this.furniturePreview) { this.furniturePreview = undefined; this.renderedKey = ''; if(!this.life.disposed)this.update(this.props); } this.renderer.domElement.style.cursor = ''; try { if (pointerId !== undefined && this.renderer.domElement.hasPointerCapture(pointerId)) this.renderer.domElement.releasePointerCapture(pointerId); } catch { /* Cancellation can arrive after the browser releases capture. */ } }
   dispose() { this.life.dispose(); this.scene.clear(); this.textures.clear(); this.palette.clear(); }
 }

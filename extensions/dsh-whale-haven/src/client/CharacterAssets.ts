@@ -1,10 +1,10 @@
 declare const require: { async?: (file: string) => Promise<{ url: string }> };
 declare const __WHALE_LOCAL_ASSETS__: boolean;
-export type CharacterArt = 'still' | 'idle' | 'run';
+export type CharacterArt = 'still' | 'idle' | 'run' | 'actions';
 const localBuild = typeof __WHALE_LOCAL_ASSETS__ !== 'undefined' && __WHALE_LOCAL_ASSETS__;
-export const characterAssets = { deepseek: { name: 'DeepSeek 小鲸鱼', still: '', idle: '', run: '', thinking: '' } };
-export interface CharacterAssetSnapshot { still: string; idle: string; run: string; localBuild: boolean; status: 'missing'|'loading'|'ready'|'failed'; message: string }
-let state: CharacterAssetSnapshot = { still:'',idle:'',run:'',localBuild,status:localBuild?'loading':'missing',message:localBuild?'正在读取本机角色素材':'公开构建不包含未明确许可的大肥鱼素材，可使用本机素材构建。' };
+export const characterAssets = { deepseek: { name: 'DeepSeek 小鲸鱼', still: '', idle: '', run: '', actions: '', thinking: '' } };
+export interface CharacterAssetSnapshot { still: string; idle: string; run: string; actions: string; localBuild: boolean; status: 'missing'|'loading'|'ready'|'failed'; message: string }
+let state: CharacterAssetSnapshot = { still:'',idle:'',run:'',actions:'',localBuild,status:localBuild?'loading':'missing',message:localBuild?'正在读取本机角色素材':'公开构建不包含未明确许可的大肥鱼素材，可使用本机素材构建。' };
 const listeners=new Set<()=>void>();const pending=new Map<CharacterArt,Promise<string>>();
 export const characterAssetStore={getSnapshot:()=>state,subscribe:(fn:()=>void)=>{listeners.add(fn);return()=>listeners.delete(fn);}};
 const emit=(patch:Partial<CharacterAssetSnapshot>)=>{state={...state,...patch};for(const fn of listeners)fn();};

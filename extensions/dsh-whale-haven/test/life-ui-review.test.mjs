@@ -50,7 +50,7 @@ test('autonomous rendering waits for arrival and a local click has priority over
   await act(async () => tree.update(React.createElement(SceneHome, { ...props, view: arrived })));
   const reading = tree.root.findByType(RoomScene).props.characterActivity; assert.equal(reading.kind, 'read'); assert.equal(reading.startedAt, 4000); assert.equal(reading.furnitureId, 'bookshelf-1');
   await act(async () => tree.root.findByType(RoomScene).props.onCharacter());
-  assert.equal(calls[0].type, 'scene.stop'); assert.equal(tree.root.findByType(RoomScene).props.characterActivity.kind, 'jump'); assert.equal(panels.length, 0);
+  assert.equal(calls[0].type, 'scene.stop'); assert.equal(tree.root.findByType(RoomScene).props.characterActivity.kind, 'touch'); assert.equal(panels.length, 0);
 });
 
 test('the actual controller distinguishes a visible DSH document from the currently visible room', async () => {
