@@ -16,13 +16,14 @@ export class ReadingBook {
   private readonly segments = 12;
   private readonly half = .39;
   private readonly depth = .45;
+  private readonly pageSlope = .60;
   constructor(private readonly three: typeof Three, scope: SceneLifetime) {
-    this.root = new three.Group(); this.root.name = 'life-reading-book'; this.root.position.set(.30, .45, .12); this.root.visible = false;
+    this.root = new three.Group(); this.root.name = 'life-reading-book'; this.root.position.set(.30, .44, .12); this.root.visible = false;
     const cover = scope.own(new three.MeshBasicMaterial({ color: '#527c82', side: three.DoubleSide }));
     const paper = scope.own(new three.MeshBasicMaterial({ color: '#fff7e5', side: three.DoubleSide }));
     const stack = scope.own(new three.MeshBasicMaterial({ color: '#d7c7a5', side: three.DoubleSide }));
     const h = this.half, d = this.depth / 2;
-    const p = (x: number, z: number, lift = 0): [number, number, number] => [x, -z * .34 + lift, z * .94];
+    const p = (x: number, z: number, lift = 0): [number, number, number] => [x, -z * this.pageSlope + lift, z * .94];
     const add = (name: string, points: [number, number, number][], material: Three.MeshBasicMaterial) => { const mesh = new three.Mesh(quad(three, scope, points), material); mesh.name = name; this.root.add(mesh); return mesh; };
     add('book-outer-cover', [p(-h-.03,-d-.02),p(h+.03,-d-.02),p(h+.03,d+.02),p(-h-.03,d+.02)], cover);
     for (const side of [-1,1]) {
@@ -53,7 +54,7 @@ export class ReadingBook {
     const positions=this.page.geometry.getAttribute('position');
     for (let row=0;row<2;row++) for (let column=0;column<=this.segments;column++) {
       const fraction=column/this.segments,u=this.half*fraction,z=(row?1:-1)*this.depth/2,curl=Math.sin(fraction*Math.PI)*sine;
-      positions.setXYZ(row*(this.segments+1)+column,u*cosine+curl*.024,-z*.34+.021+fraction*sine*.115+curl*.008,z*.94+.004);
+      positions.setXYZ(row*(this.segments+1)+column,u*cosine+curl*.024,-z*this.pageSlope+.021+fraction*sine*.09+curl*.008,z*.94+.004);
     }
     positions.needsUpdate=true; this.page.geometry.computeVertexNormals(); this.page.geometry.computeBoundingSphere(); this.page.visible=visible&&t>0&&t<1;
     this.shadow.visible=this.page.visible; this.shadow.scale.x=cosine; this.shadow.material.opacity=sine*.12;
