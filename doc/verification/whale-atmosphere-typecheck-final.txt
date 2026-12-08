@@ -1,0 +1,4 @@
+
+> dsh-whale-haven@0.7.0 check
+> tsc --noEmit
+

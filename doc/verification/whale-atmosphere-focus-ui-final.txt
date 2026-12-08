@@ -1,0 +1,13 @@
+✔ saved-note snapshots and late save acknowledgements preserve newer typing (27.072792ms)
+✔ focus controls emit only explicit, bounded local actions and respect pending state (7.402791ms)
+✔ absolute deadlines survive delayed ticks, pause stays frozen, and expiry does not dispatch a model or completion action (4.829458ms)
+✔ hidden documents stop UI timers, visible documents recalculate once, and unmount releases subscriptions (4.635084ms)
+✔ completed sessions make no claim about productivity and unavailable snapshots render no controls (3.639334ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.048417

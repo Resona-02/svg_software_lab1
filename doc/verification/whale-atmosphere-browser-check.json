@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-08",
+  "mode": "headless Chrome isolated fixture; not native DSH acceptance",
+  "errors": [],
+  "externalRequests": [],
+  "narrowPageOverflow": false,
+  "checks": [
+    "actual SceneHome and ThreeRuntime rendered",
+    "window camera toggle",
+    "sun/rain/snow/thunder preview",
+    "note saved across reload",
+    "focus start pause resume finish",
+    "500px responsive view"
+  ]
+}

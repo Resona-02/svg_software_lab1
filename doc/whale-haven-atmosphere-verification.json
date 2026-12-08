@@ -1,0 +1,160 @@
+{
+  "version": "0.7.0",
+  "date": "2026-12-08",
+  "branch": "feat/dsh-whale-haven",
+  "implementationCommit": "7a7c71d0481e61e164debc8d5ba72acd27649558",
+  "releaseTag": "whale-haven-v0.7.0-preview",
+  "desktopAcceptance": false,
+  "desktopAcceptanceScope": "No fresh native DSH window manual acceptance. Actual installed Desktop SDK/RPC checks and isolated headless Chrome previews are recorded separately. The existing user window was not closed.",
+  "host": {
+    "desktop": "2.0.16",
+    "dsh": "0.2.0-rc.1",
+    "cordis": "4.0.4",
+    "three": "0.187.0",
+    "node": "24.16.0",
+    "nodeScope": "SDK verification process; not a new native window run"
+  },
+  "tests": {
+    "cli": 198,
+    "vscodeParser": 10,
+    "dshSvg": 14,
+    "codeAtlas": 84,
+    "whaleHaven": 444,
+    "total": 750,
+    "failed": 0,
+    "typecheck": true
+  },
+  "publicPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.7.0.tgz",
+    "bytes": 4524544,
+    "sha256": "0931622e8ac99c2bc4335bb10c51b17eb9c6acc79e029aa7a9c806371df6c991"
+  },
+  "localPackage": {
+    "file": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.7.0-local.tgz",
+    "bytes": 6735779,
+    "sha256": "25f2616498e53e7d99b7a52013ba0cd472bef5263e3a8d0105e666b2500fdaa4",
+    "nativeInstalledArchiveVerified": true,
+    "redistribution": "local-user-preview-only"
+  },
+  "nativeSdk": {
+    "packageEntry": "/private/tmp/whale-070-sdk-home/profiles/whale-haven/node_modules/dsh-whale-haven/lib/index.js",
+    "packageVersion": "0.7.0",
+    "desktopSdk": "/Applications/DSH Desktop.app/Contents/Resources/app/node_modules/@deepseek-ai/cordis/lib/index.js",
+    "scene3dContract": true,
+    "editCancel": true,
+    "focusContract": true,
+    "weatherSceneryContract": true,
+    "usageContract": true,
+    "nativeRpc": 8,
+    "roomSvg": true,
+    "independentChat": true,
+    "proactiveModelDefaultOff": true,
+    "paidModelCalls": 0,
+    "verifiedAt": "2026-12-08T06:11:54.097Z",
+    "serviceUnavailableAfterUnload": true
+  },
+  "browserPreview": {
+    "date": "2026-12-08",
+    "mode": "headless Chrome isolated fixture; not native DSH acceptance",
+    "errors": [],
+    "externalRequests": [],
+    "narrowPageOverflow": false,
+    "checks": [
+      "actual SceneHome and ThreeRuntime rendered",
+      "window camera toggle",
+      "sun/rain/snow/thunder preview",
+      "note saved across reload",
+      "focus start pause resume finish",
+      "500px responsive view"
+    ]
+  },
+  "paidModelCalls": 0,
+  "forecastHttpRequestsDuringThisVerification": 0,
+  "localCharacterSources": [
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/idle.png",
+      "bytes": 194006,
+      "sha256": "38305389188ecc9494caead9bd2b6631093de7403772d7c71e06fb1f048e0640"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/idle.webp",
+      "bytes": 910894,
+      "sha256": "ae6c69438c6709325f9d242000f4e12f4be1c2bbcd450ed4b70b3f9273e30077"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/run.webp",
+      "bytes": 808578,
+      "sha256": "5babcb6ca57abdd95a6ed0f66ef94800b0e765a67ab678ce21c52874dac3e155"
+    },
+    {
+      "file": "extensions/dsh-whale-haven/assets/characters/dafeiyu/actions-v1.webp",
+      "bytes": 290350,
+      "sha256": "d54beb492c8daa2207b32fcc32257e65721ae0ea147e34377c2d1e1eaa764eec"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "artifacts/whale-0.7-local/screenshots/01-room-preview.png",
+      "bytes": 181876,
+      "sha256": "da357a7e26693686ddfc1171a31fefc6e1d370e7da692fc27a122945d59d3633"
+    },
+    {
+      "file": "artifacts/whale-0.7-local/screenshots/02-sun-preview.png",
+      "bytes": 147314,
+      "sha256": "2d9fb81e6b18ee85b4e9e38db87613c2a4a9fd221f39b663305917645a3f1b51"
+    },
+    {
+      "file": "artifacts/whale-0.7-local/screenshots/03-rain-preview.png",
+      "bytes": 156296,
+      "sha256": "c0bb20df2b144f72e588cea444a14759e5b2d376a545265889ed6d327f558d7a"
+    },
+    {
+      "file": "artifacts/whale-0.7-local/screenshots/04-snow-preview.png",
+      "bytes": 153495,
+      "sha256": "ee9a34d606f6edcbb74ec2c3d1913e2a8a2fbcbd8a1670768c9047cc76c5355d"
+    },
+    {
+      "file": "artifacts/whale-0.7-local/screenshots/05-thunder-preview.png",
+      "bytes": 159747,
+      "sha256": "9fc4e085dcf4d9d05a4bfac4fc2b22a332cbc5c5fb917ca00cb76c75fec001cc"
+    },
+    {
+      "file": "artifacts/whale-0.7-local/screenshots/06-focus-preview.png",
+      "bytes": 166643,
+      "sha256": "9653d0329906c229423954d6d427394d908fe428138013ddeb79c4471e0c91af"
+    },
+    {
+      "file": "artifacts/whale-0.7-local/screenshots/07-narrow-preview.png",
+      "bytes": 119096,
+      "sha256": "da17cd11d96bec7097b3ef97856da2dc27545beb1fd7509d8295a5e7fb4d0d46"
+    }
+  ],
+  "evidence": [
+    "verification/whale-atmosphere-all-tests.txt",
+    "verification/whale-atmosphere-typecheck-all.txt",
+    "verification/whale-atmosphere-native-sdk.json",
+    "verification/whale-atmosphere-browser-check.json"
+  ],
+  "limits": [
+    "0.7 native DSH window manual acceptance remains pending.",
+    "Weather preview uses fictional manual presets; real daily forecast dispatch was not exercised again.",
+    "The scene book is a prop, and a focus deadline does not establish task completion.",
+    "No new online model request; historical evidence keeps its original version scope."
+  ],
+  "packageSha256": "0931622e8ac99c2bc4335bb10c51b17eb9c6acc79e029aa7a9c806371df6c991",
+  "cliReplay": {
+    "rawByteComparisons": 4,
+    "passed": true,
+    "evidence": "verification/whale-atmosphere-cli-replay.txt"
+  },
+  "extensionDiffs": {
+    "cases": [
+      "box-code-A",
+      "box-config-B",
+      "tree-star"
+    ],
+    "passed": true,
+    "evidence": "verification/whale-atmosphere-extension-diffs.txt"
+  },
+  "installedArchiveSha256": "25f2616498e53e7d99b7a52013ba0cd472bef5263e3a8d0105e666b2500fdaa4"
+}

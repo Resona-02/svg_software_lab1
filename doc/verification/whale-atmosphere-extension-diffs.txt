@@ -1,0 +1,5 @@
+
+> svg-editor-cli@0.3.0 verify:extensions
+> node scripts/verify-extension-diffs.mjs
+
+Extension diff verification passed: box-code-A, box-config-B, tree-star. Report: /Users/xiaoziheng/课程文件/高级软件开发/svg-whale-haven/docs/metrics/extension-diffs.json

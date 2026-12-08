@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-08",
+  "file": "doc/软件设计课程讨论报告.docx",
+  "sha256": "8a75e90ba2e64a85eaea4ff9cdde9b48de2279d0b19b19a9faca9915b3cc16cc",
+  "pages": 17,
+  "allPagesVisuallyInspected": true,
+  "figures": 6,
+  "tables": 6,
+  "scope": [
+    "VSCode extension patterns and extensibility",
+    "SVG design decisions modules dependencies patterns tradeoffs",
+    "DSH requirements and demonstrations",
+    "actual human agent collaboration feedback"
+  ],
+  "source": "doc/course-discussion-report.md",
+  "nativeWindowAcceptanceClaimed": false
+}

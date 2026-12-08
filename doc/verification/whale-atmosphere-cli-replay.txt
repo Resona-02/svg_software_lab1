@@ -1,0 +1,5 @@
+
+> svg-editor-cli@0.3.0 verify
+> node scripts/verify-phase2.mjs
+
+Phase 2 replay passed: 4 raw-byte comparisons; recorded outputs verified.

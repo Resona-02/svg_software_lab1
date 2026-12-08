@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "date": "2026-12-04",
+  "date": "2026-12-08",
   "scope": [
     "CLI",
     "VSCode SVG",
@@ -27,21 +27,21 @@
       "localOnly": false
     },
     {
-      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0.tgz",
-      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.6.0.tgz",
-      "purpose": "Whale Haven public placeholder build without character art",
-      "version": "0.6.0",
-      "bytes": 4509341,
-      "sha256": "13e0e40de32a265ea89dc63493238a2882a1574e203cfc8c69c09c7407c27184",
+      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.7.0.tgz",
+      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.7.0.tgz",
+      "purpose": "Whale Haven 0.7 installed SDK-verified preview; native window manual acceptance pending; public placeholder",
+      "version": "0.7.0",
+      "bytes": 4524544,
+      "sha256": "0931622e8ac99c2bc4335bb10c51b17eb9c6acc79e029aa7a9c806371df6c991",
       "localOnly": false
     },
     {
-      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0-local.tgz",
-      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.6.0-local.tgz",
-      "purpose": "Whale Haven local character build accepted in native Desktop",
-      "version": "0.6.0",
-      "bytes": 6719187,
-      "sha256": "4b48aee2833926373db0fb3a258592fbf359f874182a83370c29f79caa276f3c",
+      "source": "extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.7.0-local.tgz",
+      "destination": "packages/dsh-whale-haven/dsh-whale-haven-0.7.0-local.tgz",
+      "purpose": "Whale Haven 0.7 installed SDK-verified preview; native window manual acceptance pending; local character art",
+      "version": "0.7.0",
+      "bytes": 6735779,
+      "sha256": "25f2616498e53e7d99b7a52013ba0cd472bef5263e3a8d0105e666b2500fdaa4",
       "localOnly": true
     },
     {
@@ -59,8 +59,8 @@
     "vscodeParser": 10,
     "legacyDshSvg": 14,
     "codeAtlas": 84,
-    "whaleHaven": 412,
-    "total": 718,
+    "whaleHaven": 444,
+    "total": 750,
     "failed": 0
   },
   "vscodeInstalledHost": {
@@ -70,34 +70,59 @@
     "evidence": "evidence/vscode-vsix-2026-11-30.json"
   },
   "evidence": [
-    "verification/whale-motion-all-tests.txt",
-    "verification/whale-motion-whale-tests.txt",
-    "verification/whale-motion-book-regression.txt",
-    "verification/whale-motion-typecheck-all.txt",
-    "verification/whale-motion-typecheck.txt",
-    "verification/whale-motion-installed.json",
-    "whale-haven-motion-verification.json",
-    "code-atlas-verification.md"
+    "verification/whale-atmosphere-all-tests.txt",
+    "verification/whale-atmosphere-typecheck-all.txt",
+    "verification/whale-atmosphere-native-sdk.json",
+    "verification/whale-atmosphere-browser-check.json",
+    "whale-haven-atmosphere-verification.json",
+    "course-discussion-report.md"
   ],
-  "historicalEvidence": "VSCode, Atlas and Whale 0.5 PDF native evidence retain their original dates; 0.6 action scope is recorded separately.",
+  "historicalEvidence": "VSCode, Atlas, PDF and Whale 0.6 native evidence keep their original versions and dates. Current 0.7 screenshots are isolated automated browser previews.",
   "runtimeSource": {
-    "whaleImplementationCommit": "69e34fdb7ada7444a6a90fdf2a99454fadbac139",
+    "whaleImplementationCommit": "7a7c71d0481e61e164debc8d5ba72acd27649558",
     "atlasRelease": "code-atlas-v0.3.0",
-    "whaleRelease": "whale-haven-v0.6.0"
+    "whaleRelease": "whale-haven-v0.7.0-preview"
   },
   "paidModelCallsDuringThisDelivery": 0,
   "limits": [
-    "Character remains 2.5D; 2D fallback retains input but does not render the new action art, book or quilt.",
-    "No fresh fully automated native long-press followed by cross-floor continuous drag; state and gesture sequencing have dedicated behavioural tests.",
-    "The scene book is a prop; manual animation does not read PDF pages or advance a material cursor.",
-    "Historical CLI, VSCode, Atlas and PDF native evidence retains its original scope. No new paid model request was used for action acceptance.",
-    "Published p2 remains historical CLI-only; full current source is identified by whale-haven-v0.6.0."
+    "0.7 native DSH window manual acceptance remains pending.",
+    "Weather preview uses fictional manual presets; real daily forecast dispatch was not exercised again.",
+    "The scene book is a prop, and a focus deadline does not establish task completion.",
+    "No new online model request; historical evidence keeps its original version scope.",
+    "Published p2 remains historical CLI-only; exact complete source uses whale-haven-v0.7.0-preview."
   ],
-  "gitTag": "whale-haven-v0.6.0",
+  "gitTag": "whale-haven-v0.7.0-preview",
   "atlasArchiveSelection": {
     "selectedSha256": "50a9d8f071822ab4e8c197222e2cd3bec065cac40a55d5f3e0af2118e40a3e09",
     "sourceUnchangedSinceRelease": true,
     "evidence": "evidence/code-atlas-archive-2026-11-30.json",
     "reason": "Use the original natively accepted archive. Rebuild differs only in bundler path labels and source-map paths, but is not byte-identical."
+  },
+  "preview": true,
+  "desktopAcceptance": false,
+  "discussionReport": {
+    "date": "2026-12-08",
+    "file": "doc/软件设计课程讨论报告.docx",
+    "sha256": "8a75e90ba2e64a85eaea4ff9cdde9b48de2279d0b19b19a9faca9915b3cc16cc",
+    "pages": 17,
+    "allPagesVisuallyInspected": true,
+    "figures": 6,
+    "tables": 6,
+    "scope": [
+      "VSCode extension patterns and extensibility",
+      "SVG design decisions modules dependencies patterns tradeoffs",
+      "DSH requirements and demonstrations",
+      "actual human agent collaboration feedback"
+    ],
+    "source": "doc/course-discussion-report.md",
+    "nativeWindowAcceptanceClaimed": false
+  },
+  "cliReplay": {
+    "passed": true,
+    "comparisons": 4
+  },
+  "extensionDiffs": {
+    "passed": true,
+    "cases": 3
   }
 }
