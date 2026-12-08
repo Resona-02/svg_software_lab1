@@ -1,3 +1,4 @@
+import type { FocusAction, FocusView } from './domain/Focus.js';
 import type { RoomSceneSnapshot, RoomSceneAction } from './host/RoomSceneService.js';
 import type { summarizeUsage, UsageEntry } from './domain/UsageLedger.js';
 import type { WhaleRequestReceipt } from './host/DshWhaleModel.js';
@@ -10,6 +11,7 @@ export interface BookShelfView {
   items: { id: string; title: string; kind: 'pdf' | 'article' | 'text'; pageCount: number; page: number; offset: number; finished: boolean; autoRead: boolean; next?: { label: string; text: string; digest: string }; lastRead?: { label: string; excerpt: string; summary?: string; mode: 'local' | 'model'; at: string } }[];
 }
 export interface WhaleView {
+  focus?: FocusView;
   books?: BookShelfView;
   life?: LifeView;
   weather?: WeatherView;
@@ -29,7 +31,7 @@ export interface WhaleView {
   model: { available: boolean; label: string; message: string };
   notice?: string;
 }
-export type WhaleAction = RoomSceneAction
+export type WhaleAction = RoomSceneAction | FocusAction
   | { type: 'life.configure'; settings: LifeSettings }
   | { type: 'life.summarize' }
   | { type: 'life.pin'; day: string; pinned: boolean }

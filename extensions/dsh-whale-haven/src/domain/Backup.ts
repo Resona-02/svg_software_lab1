@@ -1,3 +1,4 @@
+import { validateFocusState } from './Focus.js';
 import { digest, HavenDataError, type PrivateStore, type StoreEntry } from './Storage.js';
 import { validatePersonalityInput, type PersonalityState } from './Personality.js';
 import { validateBranch, validateMessage, type Branch, type ChapterSummary, type Checkpoint, type MemoryFactVersion, type MemoryMessage } from './Memory.js';
@@ -23,7 +24,7 @@ export interface BackupPreview {
   warnings: string[]; fingerprint: string; dataFingerprint: string; backupHash: string;
 }
 type EntryValidators = Record<string, (payload: unknown) => void>;
-const allowed = /^(?:personality\/state|branches\/[a-zA-Z0-9_-]+|messages\/[a-zA-Z0-9_-]+|summaries\/[a-zA-Z0-9_-]+|checkpoints\/[a-zA-Z0-9_-]+|facts\/[a-zA-Z0-9_-]+|memory\/forgotten|room\/state|room3d\/state|usage\/state|greeting\/(?:state|settings)|learning\/state|books\/state|weather\/state|life\/state|app\/state)$/;
+const allowed = /^(?:personality\/state|branches\/[a-zA-Z0-9_-]+|messages\/[a-zA-Z0-9_-]+|summaries\/[a-zA-Z0-9_-]+|checkpoints\/[a-zA-Z0-9_-]+|facts\/[a-zA-Z0-9_-]+|memory\/forgotten|room\/state|room3d\/state|usage\/state|greeting\/(?:state|settings)|learning\/state|books\/state|weather\/state|life\/state|focus\/state|app\/state)$/;
 const sensitiveKey = /^(?:api[-_]?key|access[-_]?token|refresh[-_]?token|authorization|password|secret|credentials|private[-_]?key)$/i;
 function validatePlainData(value: unknown, depth = 0): void {
   if (depth > 64) throw new HavenDataError('备份嵌套过深。', 'INVALID_BACKUP');
@@ -70,6 +71,7 @@ export class BackupManager {
       if (file.name === 'books/state') validateBookLibrary(file.payload);
       if (file.name === 'learning/state') validateLearningState(file.payload);
       if (file.name === 'weather/state') validateWeatherState(file.payload);
+      if (file.name === 'focus/state') validateFocusState(file.payload);
       if (file.name === 'life/state') validateLifeState(file.payload);
       this.validators[file.name]?.(file.payload);
     }

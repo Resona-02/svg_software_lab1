@@ -112,3 +112,23 @@ test('secondary pointer cancellation cannot cancel the primary held character, a
   f.hide(); stale(); f.release(21); assert.equal(f.calls.filter(call => call[0] === 'grab').length, 1);
   f.show(); f.room.pointerDown(pointer(22)); f.release(22); assert.equal(f.calls.filter(call => call[0] === 'touch').length, 1);
 });
+
+test('looking through the window and returning restores the exact previous camera without room writes', t => {
+ const f=fixture(t,{sleeping:false});f.room.rotate(-1);f.room.zoom(1);f.room.focusCharacter();
+ const before={position:f.room.camera.position.toArray(),quaternion:f.room.camera.quaternion.toArray(),projection:f.room.camera.projectionMatrix.toArray()};
+ const room=JSON.stringify(f.props.room);f.room.setWindowView(true);
+ const target=new Three.Vector3(-4.2,1.55,-5.932).project(f.room.camera);assert(Math.abs(target.x)<1e-9&&Math.abs(target.y)<1e-9);
+ f.room.setWindowView(true);f.room.zoom(1);f.room.rotate(1);f.room.setWindowView(false);
+ assert.deepEqual(f.room.camera.position.toArray(),before.position);assert.deepEqual(f.room.camera.quaternion.toArray(),before.quaternion);assert.deepEqual(f.room.camera.projectionMatrix.toArray(),before.projection);
+ assert.equal(JSON.stringify(f.props.room),room);assert.deepEqual(f.calls,[]);
+});
+test('editing exits the window close-up and explicit focus/reset do not retain a stale return camera',t=>{
+ const f=fixture(t,{sleeping:false});f.room.setWindowView(true);f.props.editing=true;f.room.update(f.props);assert.equal(f.room.windowCamera,undefined);
+ const camera=f.room.camera.position.toArray();f.room.setWindowView(true);assert.deepEqual(f.room.camera.position.toArray(),camera);
+ f.props.editing=false;f.room.update(f.props);f.room.setWindowView(true);f.room.focusCharacter();assert.equal(f.room.windowCamera,undefined);f.room.setWindowView(true);f.room.resetCamera();assert.equal(f.room.windowCamera,undefined);
+});
+test('low-quality skipped frames retain elapsed weather time',t=>{
+ const f=fixture(t,{sleeping:false});f.props.quality='low';f.room.update(f.props);
+ for(let i=0;i<64;i++)f.step(16);
+ assert(f.room.weather.elapsed>.98&&f.room.weather.elapsed<1.04,'weather advances with wall duration rather than half-speed discarded deltas');
+});

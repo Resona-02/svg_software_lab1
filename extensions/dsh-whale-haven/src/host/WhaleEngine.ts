@@ -1,3 +1,5 @@
+import { FocusService } from './FocusService.js';
+import type { FocusAction } from '../domain/Focus.js';
 import { randomUUID } from 'node:crypto';
 import type { WhaleAction, WhaleView, PersonalityView } from '../contracts.js';
 import { PrivateStore, digest } from '../domain/Storage.js';
@@ -46,6 +48,7 @@ export class WhaleEngine {
   readonly memory: MemoryRepository;
   readonly backup: BackupManager;
   private room!: RoomState;
+  private readonly focus: FocusService;
   private readonly scene: RoomSceneService;
   private readonly weather: ShanghaiWeatherService;
   private readonly life: WhaleLifeService;
@@ -82,9 +85,10 @@ export class WhaleEngine {
   private readonly owner = randomUUID();
   constructor(dataDir: string, private readonly options: { clock?: () => number; fetcher?: SourceFetcher; weatherFetcher?: WeatherFetcher; model?: WhaleModelPort; lease?: boolean; storageHooks?: { beforeWrite?: (name:string,payload:unknown)=>void|Promise<void> } } = {}) {
     this.store = new PrivateStore(dataDir,options.storageHooks); this.personality = new PersonalityRepository(this.store); this.memory = new MemoryRepository(this.store); this.backup = new BackupManager(this.store,{'app/state':validateAppState}); this.model = options.model;
+    this.focus = new FocusService(this.store, { clock: () => this.now() });
     this.weather = new ShanghaiWeatherService(this.store, { clock: () => this.now(), fetcher: options.weatherFetcher, onChange: () => { if (this.app && !this.lifetime.signal.aborted) void this.run(() => this.bump()).catch(() => {}); } });
     this.weatherReminder = new WeatherReminderService(this.store, { clock: () => this.now(), modelAvailable: () => !!this.model,
-      blocked: () => !this.app || this.lifetime.signal.aborted || this.weatherMaintenance || !this.weather.snapshot().enabled || this.busyHost || !!this.request || this.life?.planning === true,
+      blocked: () => !this.app || this.lifetime.signal.aborted || this.weatherMaintenance || !this.weather.snapshot().enabled || this.focus.quiet || this.busyHost || !!this.request || this.life?.planning === true,
       generate: (context, signal) => this.generateWeatherReminder(context, signal),
       onChange: () => { if (this.app && !this.lifetime.signal.aborted) void this.run(() => this.bump()).catch(() => {}); } });
     this.scene = new RoomSceneService(this.store, { clock: () => this.now(), onChange: snapshot => { if (this.app && !this.lifetime.signal.aborted) void this.run(async () => { const event=snapshot.lastInteraction; if(event && event.eventId!==this.lastRoomInteraction){this.lastRoomInteraction=event.eventId;if(event.interaction==='rest'){if(!this.request)this.state='resting';this.notice=event.furnitureId&&snapshot.room.furniture.some(f=>f.id===event.furnitureId&&f.kind==='bed')?'大肥鱼在床上盖好被子，安静休息了。':'大肥鱼在选定的位置轻轻歇了一会儿。';}else if(event.interaction==='sing'){this.notice='大肥鱼在窗边轻轻哼歌。默认静音，可在窗外设置开启本地旋律。';}} await this.bump(); }).catch(() => {}); } });
@@ -162,6 +166,7 @@ export class WhaleEngine {
     await this.store.init(); const p = await this.personality.init(); const main = await this.memory.init(p.version);
     this.room = validateRoom(await this.store.read('room/state', createRoom()));
     await this.scene.load(this.room, materialize);
+    await this.focus.load();
     await this.weather.load();
     await this.weatherReminder.load();
     await this.life.load();
@@ -219,7 +224,7 @@ export class WhaleEngine {
     const messages = page.messages.map(m => ({ id: m.id, role: m.role, text: m.text, createdAt: m.createdAt, personalityVersion: m.personalityVersion, mode: m.model?.model ?? 'local' }));
     if (streamText) messages.push({ id: 'pending-stream', role: 'assistant', text: streamText, createdAt: new Date(this.now()).toISOString(), mode: 'streaming', personalityVersion: branch.pinnedPersonalityVersion ?? current.version });
     const weather = this.weather.snapshot();
-    return { books: this.bookShelfView(), life: this.life.snapshot(), weather: { ...weather, reminder: this.weatherReminder.snapshot(weather.forecast) }, scene: this.scene.snapshot(), usage: { ...summarizeUsage(this.usage, { at: this.now(), timeZone: this.settings.timezone }), recent: this.usage.entries.slice(-20).reverse() }, contextReceipt: this.latestReceipt,
+    return { focus: this.focus.snapshot(), books: this.bookShelfView(), life: this.life.snapshot(), weather: { ...weather, reminder: this.weatherReminder.snapshot(weather.forecast) }, scene: this.scene.snapshot(), usage: { ...summarizeUsage(this.usage, { at: this.now(), timeZone: this.settings.timezone }), recent: this.usage.entries.slice(-20).reverse() }, contextReceipt: this.latestReceipt,
       environment: { pluginVersion: BUILD_INFO.version, threeVersion: BUILD_INFO.three, nodeVersion: process.versions.node, profile: process.env.WHALE_PROFILE_LABEL || '当前宿主 profile', storage: '本机独立私有存档', localCharacterAssets: BUILD_INFO.localCharacterAssets, modelRequestActive: !!this.request || this.life.planning || this.weatherReminder.busy },
       revision: app.revision, status: state, room: { furniture: this.room.furniture.map(f => {const spec=furnitureCatalog[f.kind];return { id: f.id, type: f.kind, x: f.x, y: f.y,bounds:{minX:spec.width/2,maxX:840-spec.width/2,minY:210,maxY:420-spec.height/2} };}), canUndo: !!this.room.undo.length, dirty: this.room.savedRevision !== this.room.revision, svg: await roomSvg(this.room) },
       personality: { current: person(current), versions: versions.slice(-50).reverse().map(person), preview: preview.inputs.map((input, i) => ({ input, reply: preview.outputs[i]! })) },
@@ -242,6 +247,15 @@ export class WhaleEngine {
     return this.run(async () => {
       let note = '';
       if (a.type.startsWith('scene.')) { if(a.type!=='scene.finish'){this.lastManualSceneAt=this.now();await this.life.interrupt();} await this.scene.act(a as RoomSceneAction); await this.bump(); return this.view(); }
+      if (a.type.startsWith('focus.')) {
+        this.idle();
+        if (a.type === 'focus.start' || a.type === 'focus.resume') {
+          this.weatherReminder.cancel(); this.lastManualSceneAt = this.now();
+          await this.life.interrupt('正在书桌共伴，小屋先安静一会儿。');
+          await this.scene.act({ type: 'scene.stop' });
+        }
+        await this.focus.act(a as FocusAction); await this.bump(''); return this.view();
+      }
       switch (a.type) {
         case 'life.configure': await this.life.configure(a.settings); break;
         case 'life.summarize': await this.life.summarize(); break;
@@ -397,10 +411,11 @@ export class WhaleEngine {
     try { const result = await model.reply(input, AbortSignal.any([signal,this.lifetime.signal]), undefined, 96, identity, this.audit('weather-reminder', context.requestId)); await this.finishUsage(context.requestId,result); signal.throwIfAborted(); return result.text; }
     catch (error) { await this.finishUsage(context.requestId,undefined,error,signal.aborted); throw error; }
   }
-  private lifeConditions() { const clients=[...this.clients.values()].filter(c=>this.now()-c.seenAt<90_000);return {visible:clients.some(c=>c.visible&&c.roomVisible),typing:clients.some(c=>c.visible&&c.typing),busy:this.busyHost||!!this.request||this.weatherReminder.busy,lastManualAt:this.lastManualSceneAt}; }
+  private lifeConditions() { const clients=[...this.clients.values()].filter(c=>this.now()-c.seenAt<90_000);return {visible:clients.some(c=>c.visible&&c.roomVisible),typing:clients.some(c=>c.visible&&c.typing),busy:this.busyHost||this.focus.quiet||!!this.request||this.weatherReminder.busy,lastManualAt:this.lastManualSceneAt}; }
   private assertLifeDispatch(){const conditions=this.lifeConditions();if(!conditions.visible||conditions.typing||conditions.busy||this.now()-conditions.lastManualAt<120_000)throw new Error('LIFE_MODEL_PAUSED: 你正在使用小屋或助手，未发出生活决策请求。');}
   async checkLife(): Promise<void> {
     if (this.lifetime.signal.aborted || this.weatherMaintenance || this.now() < this.previewUntil) return;
+    if (await this.focus.tick()) await this.run(() => this.bump());
     await this.life.tick(this.lifeConditions());
     await this.run(async () => {
       const life = this.life.snapshot(), active = life.active;
@@ -432,7 +447,7 @@ export class WhaleEngine {
     await this.run(async () => {
       if(this.now()<this.previewUntil)return;
       const now = this.now(); for (const [id,c] of this.clients) if (now-c.seenAt > 90000) this.clients.delete(id);
-      const windows = [...this.clients.values()]; const activity:Activity={ visible: windows.some(c=>c.visible), typing: windows.some(c=>c.visible&&c.typing), lastUserActivityAt: Math.max(0,...windows.filter(c=>c.visible).map(c=>c.lastActiveAt)), busy: this.busyHost || !!this.request,
+      const windows = [...this.clients.values()]; const activity:Activity={ visible: windows.some(c=>c.visible), typing: windows.some(c=>c.visible&&c.typing), lastUserActivityAt: Math.max(0,...windows.filter(c=>c.visible).map(c=>c.lastActiveAt)), busy: this.busyHost || this.focus.quiet || !!this.request,
         source: event.event ? 'host' : 'user', ...event, hasNewContent: true };
       let decision=evaluateGreeting(this.greeting,this.settings,activity,now,this.owner);
       if(decision.send && this.app.lastGreeting){const feedback=recordGreetingFeedback(this.greeting,this.app.lastGreeting.id,'ignored');if(feedback!==this.greeting)decision=evaluateGreeting(feedback,this.settings,activity,now,this.owner);}
@@ -465,9 +480,9 @@ export class WhaleEngine {
   }
   private async backupIdle():Promise<void>{ if(this.bookUpload || this.bookImport) throw new Error('BOOK_IMPORT_BUSY: 请先完成或取消 PDF 导入，再操作备份。'); await this.scene.flush(); const scene=this.scene.snapshot(); if(scene.editing || scene.action?.status==='moving' || scene.action?.status==='requested')throw new Error('SCENE_BUSY: 请先停止走动，并保存或取消布置，再操作备份。'); }
   async exportBackup(): Promise<string> { return this.run(()=>this.withWeatherPaused(async()=>{ this.idle(); await this.backupIdle(); if(this.room.savedRevision!==this.room.revision || this.scene.snapshot().editing || this.scene.snapshot().dirty)throw new Error('ROOM_UNSAVED: 请先保存小屋再备份。'); const text=await this.backup.export();if(Buffer.byteLength(text)>24000000)throw new Error('BACKUP_TRANSFER_LIMIT: 本版原生备份传输上限24 MB，未报告已导出。');return text; })); }
-  async previewRestore(text: string): Promise<string> { return this.run(()=>this.withWeatherPaused(async()=>{this.idle();await this.backupIdle();const result=await this.backup.preview(text);this.previewUntil=this.now()+120000;return JSON.stringify({...result,warnings:[...result.warnings,'预览期间最多暂停主动问候及天气查询两分钟；聊天、编辑或过期后请重新预览。']});})); }
-  async restoreBackup(text: string,fingerprint:string): Promise<WhaleView> { return this.run(()=>this.withWeatherPaused(async()=>{ this.idle(); await this.backupIdle(); const previousRevision=this.app.revision;await this.backup.restore(text,fingerprint); await this.load(false);this.app.revision=Math.max(previousRevision,this.app.revision);this.previewUntil=0;
+  async previewRestore(text: string): Promise<string> { return this.run(()=>this.withWeatherPaused(async()=>{this.idle();await this.backupIdle();const result=await this.backup.preview(text);this.previewUntil=this.now()+120000;return JSON.stringify({...result,warnings:[...result.warnings,'预览期间最多暂停主动问候及天气查询两分钟；聊天、编辑或过期后请重新预览。','恢复专注计时后会先暂停，由你选择是否继续。']});})); }
+  async restoreBackup(text: string,fingerprint:string): Promise<WhaleView> { return this.run(()=>this.withWeatherPaused(async()=>{ this.idle(); await this.backupIdle(); const previousRevision=this.app.revision;await this.backup.restore(text,fingerprint); await this.load(false);if(this.focus.quiet)await this.focus.act({type:'focus.pause'});this.app.revision=Math.max(previousRevision,this.app.revision);this.previewUntil=0;
     const note='备份已恢复；历史备份可能重新包含之前遗忘的材料，请检查共同日记。';
     try{await this.bump(note);}catch(error){this.app.revision++;this.notice=`${note}恢复已提交，但界面版本提示未能落盘：${(error as Error).message}`;await this.publish();}return this.view(); })); }
-  async dispose() { this.lifetime.abort(); this.cancel(); await this.queue; await this.life.dispose().catch(()=>{}); this.bookImport?.controller.abort(); this.bookUploads.dispose(); await this.pdf.dispose(); await this.weatherReminder.dispose().catch(()=>{}); await this.weather.dispose().catch(() => {}); await this.scene.dispose(); this.listeners.clear(); this.clients.clear(); await this.releaseLease?.(); this.releaseLease=undefined; }
+  async dispose() { this.lifetime.abort(); this.cancel(); await this.queue; await this.life.dispose().catch(()=>{}); await this.focus.dispose(); this.bookImport?.controller.abort(); this.bookUploads.dispose(); await this.pdf.dispose(); await this.weatherReminder.dispose().catch(()=>{}); await this.weather.dispose().catch(() => {}); await this.scene.dispose(); this.listeners.clear(); this.clients.clear(); await this.releaseLease?.(); this.releaseLease=undefined; }
 }

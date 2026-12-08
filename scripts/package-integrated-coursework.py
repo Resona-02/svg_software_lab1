@@ -186,6 +186,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--npm-cache", type=Path)
     parser.add_argument("--offline", action="store_true", help="Use only cached npm packages for the fresh CLI install")
+    parser.add_argument("--allow-preview", action="store_true", help="Explicitly include a preview and preserve its pending native-acceptance status")
+    parser.add_argument("--domain-lecture", type=Path, help="Include the supplied domain-model lecture PDF as local coursework material")
     args = parser.parse_args()
     running_script = Path(__file__).resolve().read_bytes()
     require(re.fullmatch(r"[0-9a-f]{40}", args.source_commit), "Pass the full accepted source commit")
@@ -214,7 +216,8 @@ def main():
                 old_manifest = checked_zip(old, ROOT)
                 whale_manifest = checked_zip(accepted, WHALE_ROOT)
                 require(whale_manifest.get("sourceCommit") == args.source_commit and whale_manifest.get("version") == args.whale_version, "Accepted Whale ZIP differs from the requested commit/version")
-                require(whale_manifest.get("desktopAcceptance") is True and whale_manifest.get("preview") is False, "Use the accepted release ZIP, not a preview")
+                native_accepted = whale_manifest.get("desktopAcceptance") is True and whale_manifest.get("preview") is False
+                require(native_accepted or (args.allow_preview and whale_manifest.get("desktopAcceptance") is False and whale_manifest.get("preview") is True), "Native acceptance is required by default; preview delivery needs explicit --allow-preview")
                 require(whale_manifest.get("localOnly") is True, "The full local coursework requires the accepted local-character ZIP")
                 require(not whale_manifest.get("packagingOverrides"), "Accepted source must not contain uncommitted packaging overrides")
                 current_assets = {}
@@ -277,7 +280,7 @@ def main():
                 verification_file = whale_manifest.get("verificationRecord")
                 require(isinstance(verification_file, str) and verification_file.startswith("source/doc/"), "Whale ZIP must name its versioned acceptance record")
                 life = json.loads((base / verification_file).read_text(encoding="utf-8"))
-                require(life.get("version") == args.whale_version and life.get("desktopAcceptance") is True, "Whale acceptance record does not match the release")
+                require(life.get("version") == args.whale_version and life.get("desktopAcceptance") is whale_manifest.get("desktopAcceptance"), "Whale acceptance record does not match the selected release/preview")
                 require(life.get("implementationCommit") == whale_manifest.get("implementationCommit"), "Whale implementation commits in the ZIP/acceptance record disagree")
                 source_record_path = base / "source/doc/complete-coursework-verification.json"
                 source_record = json.loads(source_record_path.read_text(encoding="utf-8"))
@@ -310,6 +313,16 @@ def main():
                 safe_path(bundle_file)
                 require(bundle_file.startswith("history/") and bundle_file.endswith(".bundle"), "Unexpected accepted history bundle")
                 extract(accepted, WHALE_ROOT + bundle_file, stage / "whale.bundle")
+
+            added_materials = []
+            if args.domain_lecture:
+                lecture = args.domain_lecture.resolve()
+                data = lecture.read_bytes()
+                require(data.startswith(b"%PDF-"), "Domain-model lecture must be a PDF")
+                destination = base / "materials/Chapter9-领域模型.pdf"
+                require(not destination.exists(), "Domain-model lecture destination already exists")
+                destination.write_bytes(data)
+                added_materials.append({"file": destination.relative_to(base).as_posix(), "bytes": len(data), "sha256": digest(data)})
 
             # Merge history in an isolated bare repository; never fetch into the
             # user's working repository or rewrite its published refs.
@@ -378,6 +391,7 @@ def main():
                 require((restored / name).read_bytes() == (source / name).read_bytes(), f"CLI build changed tracked source: {name}")
 
             summary = {"sourceCommit": args.source_commit, "sourceTag": args.tag, "whaleVersion": args.whale_version,
+                       "desktopAcceptance": whale_manifest.get("desktopAcceptance"), "preview": whale_manifest.get("preview"), "materialsAdded": added_materials,
                        "materialsPreserved": preserved_materials, "trackedSourceFilesMatchGit": len(tracked_files),
                        "sourceDocumentOverrides": [], "registeredLocalCharacterSources": current_assets,
                        "freshCliLockfileInstall": True, "cliCodeConfigOutputAndSvgEqual": True, "gitBundleRestored": True,
@@ -392,6 +406,7 @@ def main():
                 if path.is_file() and path.relative_to(base).parts[0] in ("materials", "packages", "optional", "evidence", "screenshots"):
                     copied_files.append({"path": path.relative_to(base).as_posix(), "bytes": path.stat().st_size, "sha256": digest(path.read_bytes())})
             manifest = {"format": 3, "date": args.date, "sourceCommit": args.source_commit, "sourceTag": args.tag,
+                        "desktopAcceptance": whale_manifest.get("desktopAcceptance"), "preview": whale_manifest.get("preview"),
                         "branch": whale_manifest.get("branch"), "scope": ["plugin-based CLI", "VSCode SVG badge and Outline", "DSH Code Atlas", f"DSH Whale Haven {args.whale_version}"],
                         "distributionMode": "integrated-complete-coursework", "localOnly": True,
                         "verification": "source/doc/complete-coursework-verification.json", "packages": source_record["packages"],

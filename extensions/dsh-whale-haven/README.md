@@ -1,8 +1,10 @@
-# 鲸归 · Whale Haven 0.6.0
+# 鲸归 · Whale Haven 0.7.0
 
 三维小屋里的独立伙伴：走动、布置、聊天、来源记忆和自主生活继续保留。0.5 新增本机 PDF/文章共读：真正提取正文，按页和段落接着读；首页天气收为一个结果和一句简短提醒，来源与更新细节按需展开。共读操作、数据范围和限制见 [0.5 阅读指南](../../doc/whale-haven-reading-guide.md)。
 
 0.6 将已确认的四组角色动作接入本机 3D 小屋：盖被休息、坐下翻书、抓起 QwQ 和轻点摸摸。操作及代码分工见 [0.6 动作指南](../../doc/whale-haven-motion-guide.md)。阅读能力继续沿用 0.5；历史阅读验收保留在 [阅读验收记录](../../doc/whale-haven-reading-verification.md)。
+
+0.7 增加五种天气窗景与可返回原视角的“看窗外”，并加入书桌共伴计时和接续便笺。今日画面使用日期匹配的已有预报缓存；每天仍只查询上海明日预报。详情见 [窗景与共伴设计](../../doc/whale-haven-atmosphere-design.md)。当前为可安装预览版，原生界面人工验收尚未补齐；0.6 的动作验收保留原日期。
 
 唯一角色仍是大肥鱼。用户提供的完整初始人格保留；现有存档不会被默认人格覆盖，保存和恢复均新增版本，旧人格和原文继续保留。人格文字中的 QQ、语音等描述不代表插件已接入这些能力。
 
@@ -52,17 +54,17 @@ npm --prefix extensions/dsh-whale-haven test
 npm --prefix extensions/dsh-whale-haven run package
 ```
 
-完成构建后的公开占位安装包为 `extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0.tgz`。使用独立测试 profile：
+完成构建后的公开占位安装包为 `extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.7.0.tgz`。使用独立测试 profile：
 
 ```sh
-node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0.tgz
+node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.7.0.tgz
 node extensions/dsh-whale-haven/scripts/local-desktop.mjs verify
 node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 ```
 
 该脚本管理鲸归测试环境，不覆盖原 profile，也不升级宿主。默认 `DSH_HOME` 为 `/private/tmp/whale-dsh-home`，profile 名为 `whale-haven`，窗口数据在其 `desktop-user-data/`。`WHALE_DSH_HOME` 可指定持久的独立 home，`WHALE_DSH_APP` 可指定 Desktop 应用路径；安装、验证、启动、状态查询及卸载应使用相同设置。可运行 `node extensions/dsh-whale-haven/scripts/local-desktop.mjs status` 查看所选环境。
 
-完整重启测试应用后再确认前后端均为 0.6.0；只刷新页面可能仍在使用旧宿主服务。`verify` 使用独立的虚构安装验收存档，不用真实聊天验证模型。临时测试目录不保证经过系统清理后仍存在，长期使用应选择持久的独立环境。各版本实际操作范围分开留档，历史验收不证明本轮新增共读已完成实机检查。
+完整重启测试应用后再确认前后端均为 0.7.0；只刷新页面可能仍在使用旧宿主服务。`verify` 使用独立的虚构安装验收存档，不用真实聊天验证模型。临时测试目录不保证经过系统清理后仍存在，长期使用应选择持久的独立环境。各版本实际操作范围分开留档，历史验收不证明 0.7 的窗景与共伴已完成原生界面人工检查。
 
 ## 先试本地，再按需聊天
 
@@ -90,7 +92,7 @@ node extensions/dsh-whale-haven/scripts/local-desktop.mjs launch
 
 ```sh
 WHALE_LOCAL_ASSETS=1 npm --prefix extensions/dsh-whale-haven run package
-node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.6.0-local.tgz
+node extensions/dsh-whale-haven/scripts/local-desktop.mjs install extensions/dsh-whale-haven/artifacts/dsh-whale-haven-0.7.0-local.tgz
 ```
 
 公开构建不设置该变量。状态查询会同时列出源码版本、实际已安装构建和素材模式；相同归档不会重复安装。既有 profile、历史安装归档和私人存档保留。
@@ -204,6 +206,6 @@ npm --prefix extensions/dsh-whale-haven test
 npm --prefix extensions/dsh-whale-haven run package
 ```
 
-领域故障测试、无网络模型替身、原生接口验证、真实桌面操作和真实在线调用是不同证据。0.5 的检查与原生验收尚在进行，本文不填写未确定的总数，也不把历史通过记录当成本轮结果；最终记录随完整作业清单交付。当前实现与待验收项见 [阅读指南](../../doc/whale-haven-reading-guide.md)。
+领域故障测试、无网络模型替身、原生接口验证、真实桌面操作和真实在线调用是不同证据。0.7 的全套自动测试与独立浏览器预览见 [本轮记录](../../doc/whale-haven-atmosphere-verification.md)；目前没有新的原生桌面人工验收或付费模型调用。0.5 PDF 与 0.6 动作原生记录继续保留对应范围。
 
 历史记录继续保留：[0.4 自主生活](../../doc/whale-haven-autonomy-verification.md)、[0.3 生活互动](../../doc/whale-haven-life-verification.md)、[0.2 三维小屋](../../doc/whale-haven-3d-verification.md)及[首版记录](../../doc/whale-haven-verification.md)。架构与审查取舍见 [设计说明](../../doc/whale-haven-design.md)，初始目标见 [实施计划](../../doc/whale-haven-plan.md)。

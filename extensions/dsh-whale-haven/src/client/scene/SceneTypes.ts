@@ -42,7 +42,7 @@ export interface SceneProps {
   quality?: 'normal' | 'low';
   mode?: 'auto' | '2d';
   characterActivity?: CharacterActivity;
-  weather?: { preset: 'clear' | 'cloudy' | 'rain' | 'snow' | 'thunder'; preview: boolean };
+  weather?: { preset: 'clear' | 'cloudy' | 'rain' | 'snow' | 'thunder'; preview: boolean; label?: string };
   reducedMotion?: boolean;
   className?: string;
   onWalk(point: GroundPoint): void;
@@ -60,6 +60,7 @@ export interface SceneRuntime {
   rotate(direction: -1 | 1): void;
   zoom(direction: -1 | 1): void;
   focusCharacter(): void;
+  setWindowView?(enabled: boolean): void;
   resetCamera(): void;
   dispose(): void;
 }

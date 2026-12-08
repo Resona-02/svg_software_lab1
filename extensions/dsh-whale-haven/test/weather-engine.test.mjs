@@ -63,7 +63,7 @@ test('one host check publishes Shanghai tomorrow in the view without adding mess
   assert.equal(urls.length, 1); const query = new URL(urls[0]).searchParams;
   assert.equal(query.get('start_date'), '2026-12-01'); assert.equal(query.get('end_date'), '2026-12-01');
   assert.equal(view.weather.status, 'ready'); assert.equal(view.weather.forecast.date, '2026-12-01');
-  assert.equal(view.weather.activePreset, 'snow'); assert.ok(view.weather.reminders.some(text => text.includes('下雪')));
+  assert.equal(view.weather.activePreset, 'cloudy'); assert.equal(view.weather.scenery.basis, 'decoration'); assert.ok(view.weather.reminders.some(text => text.includes('下雪')));
   assert.equal(view.chat.total, before.chat.total); assert.deepEqual(view.memories, before.memories);
   assert.deepEqual(await engine.store.list('messages'), []);
   assert.deepEqual(await engine.store.readRequired('usage/state'), ledger); assert.deepEqual(view.usage.recent, []);

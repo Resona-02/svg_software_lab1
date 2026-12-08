@@ -157,8 +157,19 @@ async function verify() {
     if(!edited.scene.editing || !edited.scene.canUndo)throw new Error('Installed edit contract failed.');
     const cancelled=JSON.parse(await invoke('act',{actionJson:JSON.stringify({type:'scene.cancel'})}));
     if(cancelled.scene.editing || cancelled.scene.room.revision!==sceneBefore)throw new Error('Installed cancel did not restore scene.');
+    const act=action=>invoke('act',{actionJson:JSON.stringify(action)}).then(JSON.parse);
+    await act({type:'focus.note',note:'虚构验收：回来继续检查属性撤销。'});
+    const focused=await act({type:'focus.start',minutes:15});
+    if(!focused.focus?.quiet || focused.focus.session?.status!=='running')throw new Error('Installed focus start contract failed.');
+    const paused=await act({type:'focus.pause'});
+    if(paused.focus.quiet || paused.focus.session.status!=='paused')throw new Error('Installed focus pause contract failed.');
+    await act({type:'focus.resume'});const finished=await act({type:'focus.finish'});
+    if(finished.focus.session.status!=='completed' || !finished.focus.note.includes('虚构验收'))throw new Error('Installed focus completion/note contract failed.');
+    const snow=await act({type:'weather.configure',enabled:false,preset:'snow'});
+    if(snow.weather?.scenery?.basis!=='preview' || snow.weather.activePreset!=='snow')throw new Error('Installed scenery contract failed.');
+    await act({type:'weather.configure',enabled:false,preset:'auto'});
     if(!view.room.svg.includes('<svg')||!view.chat.messages.some(m=>m.mode==='local-demo')||main.seq!==originalSeq)throw new Error('Installed room/local chat/session isolation failed.');
-    const record={packageEntry,packageVersion:requireProfile('dsh-whale-haven/package.json').version,desktopSdk:requireDesktop.resolve('@deepseek-ai/cordis'),scene3dContract:true,editCancel:true,usageContract:true,nativeRpc:ctx.typert.local.list().filter(i=>i.namespace==='whaleHaven').length,roomSvg:true,independentChat:true,proactiveModelDefaultOff:!before.greeting.modelEnabled,paidModelCalls:0,verifiedAt:new Date().toISOString()};
+    const record={packageEntry,packageVersion:requireProfile('dsh-whale-haven/package.json').version,desktopSdk:requireDesktop.resolve('@deepseek-ai/cordis'),scene3dContract:true,editCancel:true,focusContract:true,weatherSceneryContract:true,usageContract:true,nativeRpc:ctx.typert.local.list().filter(i=>i.namespace==='whaleHaven').length,roomSvg:true,independentChat:true,proactiveModelDefaultOff:!before.greeting.modelEnabled,paidModelCalls:0,verifiedAt:new Date().toISOString()};
     await fibers.pop().dispose();record.serviceUnavailableAfterUnload=false;
     try{await invoke('getState');}catch(e){record.serviceUnavailableAfterUnload=e.code==='gateway/service-unavailable';}
     if(!record.serviceUnavailableAfterUnload)throw new Error('Installed service was not released.');

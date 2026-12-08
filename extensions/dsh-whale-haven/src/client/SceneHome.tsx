@@ -8,6 +8,7 @@ import type { SceneStatus } from './scene/RoomScene.js';
 import type { CharacterActivity } from './scene/SceneTypes.js';
 import { RoomEnvironmentPanel, WeatherNote } from './RoomEnvironmentPanel.js';
 import { LocalHumming } from './LocalHumming.js';
+import { FocusCorner } from './FocusCorner.js';
 import { LifePanel } from './LifePanel.js';
 
 type ReadingPanel = 'chat' | 'journal' | 'learning';
@@ -34,14 +35,15 @@ export function SceneHome({ controller, view, pending, quality, mode, visible = 
   useEffect(() => () => { void humming.current?.dispose(); }, []);
   useEffect(() => {
     const update = () => {
-      if (!visible || !sound || scene?.motion || scene?.editing || (typeof document !== 'undefined' && document.hidden)) { humming.current?.stop(); return; }
+      if (!visible || !sound || view.focus?.quiet || scene?.motion || scene?.editing || (typeof document !== 'undefined' && document.hidden)) { humming.current?.stop(); return; }
       if (activity?.kind === 'sing') humming.current?.play();
       else if (activity?.kind === 'touch') humming.current?.playTouch();
       else humming.current?.stop();
     };
     update(); if (typeof document !== 'undefined') document.addEventListener('visibilitychange', update);
     return () => { if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', update); humming.current?.stop(); };
-  }, [sound, visible, activity?.id, scene?.motion?.id, scene?.editing]);
+  }, [sound, visible, activity?.id, scene?.motion?.id, scene?.editing, view.focus?.quiet]);
+  useEffect(() => { if(view.focus?.quiet) { gestureEpoch.current++; setActivity(undefined); humming.current?.stop(); } }, [view.focus?.quiet]);
   const [kind, setKind] = useState<Room3DFurnitureKind>('plant');
   const [position, setPosition] = useState({ x: '', z: '' });
   const picked = scene?.room.furniture.find(item => item.id === selected);
@@ -65,9 +67,10 @@ export function SceneHome({ controller, view, pending, quality, mode, visible = 
   if (!scene) return <section className="wh-scene-home wh-scene-unavailable"><h2>正在连接小屋场景</h2><p>当前宿主尚未提供 3D 房间数据。聊天、日记与设置仍可从顶部打开。</p><button onClick={() => void controller.reload()}>重新连接</button></section>;
   const move = (x: number, z: number) => { if (picked && Number.isFinite(x) && Number.isFinite(z)) void controller.act({ type: 'scene.move', id: picked.id, x, z }); };
   return <section className="wh-scene-home" aria-label="大肥鱼的生活小屋">
+    <FocusCorner focus={view.focus} pending={pending} onAct={action => void controller.act(action)} />
     <div className="wh-room-bar"><div><span className="wh-caption">HOME, AT YOUR PACE</span><span className="wh-room-state">{scene.editing ? '正在布置 · 角色暂时休息' : scene.motion ? '正在走过去' : '客厅 · 卧室 · 阳台'}</span></div><div className="wh-row"><button className="wh-room-quiet" aria-pressed={lighting} onClick={() => setLighting(!lighting)}>窗外与光线</button><button className="wh-room-quiet" onClick={onScreen}>屏幕共看</button><button className="wh-room-quiet" disabled={pending || scene.editing} onClick={() => { gestureEpoch.current++; setActivity(undefined); void controller.act({ type: 'scene.edit' }); }}>{scene.editing ? '布置中' : '布置小屋'}</button></div></div>
     <div className="wh-scene-stage">
-    <RoomScene characterActivity={activity ?? automaticActivity} weather={view.weather ? { preset: view.weather.activePreset, preview: view.weather.preset !== 'auto' || view.weather.stale } : undefined} room={scene.room} motion={scene.motion} walls={ROOM_WALLS} hotspots={scene.hotspots} editing={scene.editing} selectedId={selected} quality={quality} mode={mode}
+    <RoomScene characterActivity={activity ?? (view.focus?.quiet ? undefined : automaticActivity)} weather={view.weather ? { preset: view.weather.activePreset, preview: view.weather.scenery ? view.weather.scenery.basis !== 'today-forecast' : true, label: view.weather.scenery?.label } : undefined} room={scene.room} motion={scene.motion} walls={ROOM_WALLS} hotspots={scene.hotspots} editing={scene.editing} selectedId={selected} quality={quality} mode={mode}
       onWalk={point => { if (!scene.editing) { gestureEpoch.current++; setActivity(undefined); void controller.act({ type: 'scene.walk', x: point.x, z: point.z, requestId: requestId() }); } }}
       onCharacter={() => { if (scene.editing) return; const epoch = ++gestureEpoch.current; void (async () => {
         try { await controller.act({ type: 'scene.stop' }); } catch { return; }

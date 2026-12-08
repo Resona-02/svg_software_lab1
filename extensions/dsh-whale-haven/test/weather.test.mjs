@@ -71,11 +71,11 @@ test('reminders compare only consecutive cached forecasts and do not invent a cu
   const hot = parseShanghaiForecast(response('2026-12-01', 0, 28, 36, 5), '2026-12-01', Date.now());
   assert.ok(weatherReminders(hot).some(text => text.includes('喝水')));
 });
-test('old cached dates are visibly stale and never drive auto background or tomorrow reminders', () => {
+test('today cache drives the current scenery but never masquerades as tomorrow or creates tomorrow reminders', () => {
   const state = createWeatherState();
   state.forecasts = [parseShanghaiForecast(response('2026-11-30', 75, -3, 1, 85), '2026-11-30', at('2026-11-29T01:00:00Z'))];
   const view = weatherView(state, at('2026-11-30T09:00:00+08:00'));
-  assert.equal(view.stale, true); assert.equal(view.activePreset, 'clear'); assert.deepEqual(view.reminders, []);
+  assert.equal(view.stale, true); assert.equal(view.activePreset, 'snow'); assert.equal(view.scenery.basis, 'today-forecast'); assert.deepEqual(view.reminders, []);
   assert.match(view.message, /缓存为 2026-11-30/); assert.equal(view.forecast.date, '2026-11-30');
 });
 test('loading and manual background choices do not query the internet; invalid settings are rejected', async t => {

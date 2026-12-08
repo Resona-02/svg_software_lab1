@@ -5,7 +5,7 @@ import { CharacterPoseAtlas } from './CharacterPoseAtlas.js';
 import { CharacterTexture } from './CharacterTexture.js';
 import { CharacterMotion } from './CharacterMotion.js';
 import { CharacterRig } from './CharacterRig.js';
-import { WeatherBackdrop } from './WeatherBackdrop.js';
+import { WeatherBackdrop, weatherWindowFocus } from './WeatherBackdrop.js';
 import { SceneLifetime, VisibleFrameLoop, browserFrameDriver } from './SceneLifecycle.js';
 import { sampleMotion, type GroundPoint, type SceneFurniture, type SceneProps, type SceneRuntime, type SceneStatus } from './SceneTypes.js';
 
@@ -65,6 +65,9 @@ class ThreeRoom implements SceneRuntime {
   private elevation = 0.9;
   private zoomFactor = 1;
   private lastRender = 0;
+  private pendingFrameDelta = 0;
+  private targetHeight = 0;
+  private windowCamera?: { target: GroundPoint; angle: number; elevation: number; zoom: number; height: number };
   private statsAt = 0;
   private statsFrames = 0;
   private arrived = '';
@@ -173,6 +176,7 @@ class ThreeRoom implements SceneRuntime {
   }
   update(props: SceneProps) {
     this.props = props;
+    if (props.editing && this.windowCamera) this.setWindowView(false);
     if (props.editing && this.gesture?.kind === 'character') this.cancelGesture();
     const key = JSON.stringify([props.room.furniture, props.selectedId, props.editing, props.quality]);
     if (key !== this.renderedKey) { this.renderedKey = key; this.furniture.clear(); for (const item of props.room.furniture) this.furniture.add(this.buildFurniture(item)); }
@@ -210,7 +214,10 @@ class ThreeRoom implements SceneRuntime {
     } catch (error) { this.actionTexturesState = 'missing'; if (!this.life.disposed) this.report({ message: `房间可继续使用，新增动作暂未载入：${(error as Error).message}` }); }
   }
   private frame(now: number, delta: number) {
-    if (this.life.disposed || (this.props.quality === 'low' && now - this.lastRender < 32)) return; this.lastRender = now;
+    if (this.life.disposed) return;
+    this.pendingFrameDelta += Math.max(0, Number.isFinite(delta) ? delta : 0);
+    if (this.props.quality === 'low' && now - this.lastRender < 32) return;
+    delta = Math.min(.2, this.pendingFrameDelta); this.pendingFrameDelta = 0; this.lastRender = now;
     this.weather.setReducedMotion(this.props.reducedMotion ?? this.reducedMotion.matches);
     const motion = this.props.motion?.roomRevision !== undefined && this.props.motion.roomRevision !== this.props.room.revision ? undefined : this.props.motion;
     const sampled = sampleMotion(motion, { x: this.props.room.character.x, z: this.props.room.character.z }, Date.now());
@@ -248,11 +255,23 @@ class ThreeRoom implements SceneRuntime {
   }
   private report(patch: Partial<SceneStatus>) { this.status = { ...this.status, ...patch }; this.props.onStatus?.(this.status); }
   private resize() { if (this.life.disposed) return; const rect = this.container.getBoundingClientRect(); if (!rect.width || !rect.height || (this.size.width === rect.width && this.size.height === rect.height)) return; this.size = { width: rect.width, height: rect.height }; this.renderer.setSize(rect.width, rect.height, false); this.updateCamera(); }
-  private updateCamera() { const aspect = this.size.width / this.size.height; const halfHeight = Math.max(8.8, 11 / aspect) / this.zoomFactor; this.camera.left = -halfHeight * aspect; this.camera.right = halfHeight * aspect; this.camera.top = halfHeight; this.camera.bottom = -halfHeight; this.camera.updateProjectionMatrix(); const distance = 28; this.camera.position.set(this.target.x + Math.sin(this.angle) * distance * Math.cos(this.elevation), Math.sin(this.elevation) * distance, this.target.z + Math.cos(this.angle) * distance * Math.cos(this.elevation)); this.camera.lookAt(this.target.x, 0, this.target.z); this.camera.updateMatrixWorld(true); }
+  private updateCamera() { const aspect = this.size.width / this.size.height; const halfHeight = Math.max(8.8, 11 / aspect) / this.zoomFactor; this.camera.left = -halfHeight * aspect; this.camera.right = halfHeight * aspect; this.camera.top = halfHeight; this.camera.bottom = -halfHeight; this.camera.updateProjectionMatrix(); const distance = 28; this.camera.position.set(this.target.x + Math.sin(this.angle) * distance * Math.cos(this.elevation), this.targetHeight + Math.sin(this.elevation) * distance, this.target.z + Math.cos(this.angle) * distance * Math.cos(this.elevation)); this.camera.lookAt(this.target.x, this.targetHeight, this.target.z); this.camera.updateMatrixWorld(true); }
   rotate(direction: -1 | 1) { this.angle += direction * Math.PI / 12; this.updateCamera(); }
-  zoom(direction: -1 | 1) { this.zoomFactor = Math.min(2.7, Math.max(0.65, this.zoomFactor * (direction === 1 ? 1.15 : 1 / 1.15))); this.updateCamera(); }
-  focusCharacter() { this.target = { ...this.actorPoint }; this.zoomFactor = 1.55; this.updateCamera(); }
-  resetCamera() { this.target = { x: 0, z: 0 }; this.angle = Math.PI / 4; this.elevation = 0.9; this.zoomFactor = 1; this.updateCamera(); }
+  zoom(direction: -1 | 1) { this.zoomFactor = Math.min(this.windowCamera ? 5 : 2.7, Math.max(0.65, this.zoomFactor * (direction === 1 ? 1.15 : 1 / 1.15))); this.updateCamera(); }
+  focusCharacter() { this.windowCamera = undefined; this.targetHeight = 0; this.target = { ...this.actorPoint }; this.zoomFactor = 1.55; this.updateCamera(); }
+  resetCamera() { this.windowCamera = undefined; this.targetHeight = 0; this.target = { x: 0, z: 0 }; this.angle = Math.PI / 4; this.elevation = 0.9; this.zoomFactor = 1; this.updateCamera(); }
+  setWindowView(enabled: boolean) {
+    if (this.life.disposed || (enabled && this.props.editing)) return;
+    if (enabled) {
+      if (this.windowCamera) return;
+      this.windowCamera = { target: { ...this.target }, angle: this.angle, elevation: this.elevation, zoom: this.zoomFactor, height: this.targetHeight };
+      this.target = { x: weatherWindowFocus.x, z: weatherWindowFocus.z }; this.targetHeight = weatherWindowFocus.y; this.angle = 0; this.elevation = .26; this.zoomFactor = 4.5;
+    } else if (this.windowCamera) {
+      const previous = this.windowCamera; this.windowCamera = undefined;
+      this.target = previous.target; this.angle = previous.angle; this.elevation = previous.elevation; this.zoomFactor = previous.zoom; this.targetHeight = previous.height;
+    }
+    this.updateCamera();
+  }
   private setRay(event: PointerEvent) { const r = this.renderer.domElement.getBoundingClientRect(); this.pointer.set((event.clientX - r.left) / r.width * 2 - 1, -(event.clientY - r.top) / r.height * 2 + 1); this.scene.updateMatrixWorld(true); this.raycaster.setFromCamera(this.pointer, this.camera); }
   private groundPoint(event: PointerEvent): GroundPoint | undefined { this.setRay(event); const plane = new this.three.Plane(new this.three.Vector3(0, 1, 0), 0); const point = this.raycaster.ray.intersectPlane(plane, new this.three.Vector3()); return point ? { x: Math.round(point.x * 100) / 100, z: Math.round(point.z * 100) / 100 } : undefined; }
   private pick(event: PointerEvent): PickData { this.setRay(event); const targets:Three.Object3D[]=[this.actorHit,this.furniture,this.ground];if(this.windowMesh)targets.push(this.windowMesh);const hits = this.raycaster.intersectObjects(targets, true); for (const hit of hits) { let item: Three.Object3D | null = hit.object; while (item) { if (item.userData.pick) return item.userData.pick; item = item.parent; } } return { kind: 'floor' }; }

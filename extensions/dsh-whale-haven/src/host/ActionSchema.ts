@@ -6,6 +6,10 @@ const id = z.string().min(1).max(120);
 const obj = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict();
 const score = z.number().min(0).max(100);
 export const actionSchema = z.discriminatedUnion('type', [
+  obj({ type: z.literal('focus.note'), note: str(600) }),
+  obj({ type: z.literal('focus.start'), minutes: z.union([z.literal(15), z.literal(25), z.literal(45)]) }),
+  obj({ type: z.literal('focus.pause') }), obj({ type: z.literal('focus.resume') }),
+  obj({ type: z.literal('focus.finish') }), obj({ type: z.literal('focus.cancel') }),
   obj({type:z.literal('life.configure'),settings:lifeSettingsSchema}),
   obj({type:z.literal('life.summarize')}),
   obj({type:z.literal('life.pin'),day:str(10),pinned:z.boolean()}),

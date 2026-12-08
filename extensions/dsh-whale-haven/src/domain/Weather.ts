@@ -1,4 +1,5 @@
 import type { WeatherReminderView } from './WeatherReminder.js';
+import { roomAtmosphere, type RoomAtmosphere } from './RoomAtmosphere.js';
 /** Weather is a dated forecast, never a claim about the current room or live sky. */
 export const SHANGHAI_WEATHER = {
   city: '上海', latitude: 31.2304, longitude: 121.4737, timeZone: 'Asia/Shanghai',
@@ -20,6 +21,7 @@ const WEATHER_RETRY_DELAYS = [15 * 60_000, 60 * 60_000] as const;
 export interface WeatherState { version: 1; settings: WeatherSettings; forecasts: WeatherForecast[]; attempt?: WeatherAttempt }
 export interface WeatherView extends WeatherSettings {
   city: '上海'; timeZone: 'Asia/Shanghai'; activePreset: WeatherPreset;
+  scenery?: RoomAtmosphere;
   status: 'disabled' | 'idle' | 'loading' | 'ready' | 'error'; stale: boolean;
   forecast?: WeatherForecast; message: string; reminders: string[];
   reminder?: WeatherReminderView;
@@ -140,6 +142,7 @@ export function nextWeatherCheckAt(attempt: WeatherAttempt | undefined, at: numb
 }
 export function weatherView(state: WeatherState, at: number, loading = false): WeatherView {
   const today = shanghaiDate(at), tomorrow = nextWeatherDate(today);
+  const scenery = roomAtmosphere(state.settings, state.forecasts, today);
   const forecast = state.forecasts.find(f => f.date === tomorrow) ?? state.forecasts.at(-1);
   const stale = !forecast || forecast.date !== tomorrow;
   const attemptedToday = !!state.attempt && state.attempt.date >= today;
@@ -154,7 +157,7 @@ export function weatherView(state: WeatherState, at: number, loading = false): W
     : '还没有上海明天的预报；每天成功获取一次，失败后最多补查两次。';
   if (stale && forecast) message += ` 缓存为 ${forecast.date}，不作为明天预报。`;
   return { ...state.settings, city: SHANGHAI_WEATHER.city, timeZone: SHANGHAI_WEATHER.timeZone,
-    activePreset: state.settings.preset === 'auto' ? !stale ? forecast!.preset : 'clear' : state.settings.preset,
+    activePreset: scenery.preset, scenery,
     status, stale, forecast: forecast ? clone(forecast) : undefined, message,
     reminders: !stale && state.settings.enabled ? weatherReminders(forecast!, state.forecasts.find(f => f.date === today)) : [],
     lastAttemptDate: state.attempt?.date,
